@@ -8,6 +8,11 @@ The architecture is the L1 GPT (RoPE, GQA, RMSNorm, SwiGLU, pre-norm) plus three
 Unlike L1, the model takes a flat list of tokens (N,) and each token's position (N,), with no batch dimension.
 A continuous-batching engine packs sequences of different lengths, at different positions, into one forward pass,
 so every token carries its own position.
+
+The KV cache is paged, as in vLLM. KVCache holds one pool of fixed-size blocks per layer, allocated once.
+Each forward pass gets an AttentionMetadata saying where to write each new token's keys and values
+(slot_mapping) and where each sequence's history lives (block_tables). Which blocks a sequence gets is
+the block manager's decision; the model only reads and writes the slots it's given.
 """
 import json
 from dataclasses import dataclass
@@ -96,11 +101,66 @@ class MLP(nn.Module):
         return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))
 
 
-class Attention(nn.Module):
-    """Causal self-attention with GQA and QK-norm, over one sequence for now (no KV cache yet).
+class KVCache:
+    """Every layer's keys and values, in blocks of block_size tokens. Allocated once at startup, never resized.
 
-    The steps follow Hugging Face's eager attention exactly, so bf16 results round the same way: scores are
-    multiplied by head_dim^-0.5 (not divided by sqrt(head_dim)), and the softmax runs in float32.
+    Shape per layer: (num_blocks, block_size, kv_heads, head_dim), the layout vLLM uses. Within a block, each
+    token's keys for all heads sit together, so writing one token is one contiguous copy. (L2 used
+    (kv_heads, block_size, head_dim).) A slot is one token's place: slot = block_id * block_size + offset.
+    """
+
+    def __init__(self, cfg, num_blocks, block_size, dtype=torch.bfloat16, device="cpu"):
+        shape = (cfg.layers, num_blocks, block_size, cfg.kv_heads, cfg.head_dim)
+        self.k = torch.zeros(shape, dtype=dtype, device=device)
+        self.v = torch.zeros(shape, dtype=dtype, device=device)
+        self.num_blocks, self.block_size = num_blocks, block_size
+
+    def layer(self, i):
+        return self.k[i], self.v[i]
+
+    def nbytes(self):
+        return self.k.nbytes + self.v.nbytes
+
+
+@dataclass
+class AttentionMetadata:
+    """What attention needs to know about one forward pass of S packed sequences and N tokens.
+
+    The engine builds this every step from the block manager's tables. For example, sequence 0 prefills
+    3 prompt tokens while sequence 1 decodes 1 token after 9 cached ones:
+        query_start  = [0, 3, 4]     sequence i's new tokens are rows query_start[i] : query_start[i+1]
+        context_lens = [3, 10]       tokens sequence i can attend to after this step (cached + new)
+        block_tables = [[5], [2, 7, 0]]   physical blocks holding sequence i's tokens, in order (block_size 4)
+        slot_mapping = [20, 21, 22, 1]    where each new token's K/V is written: 5*4+0, 5*4+1, 5*4+2, then 0*4+1
+    """
+    slot_mapping: torch.Tensor     # (N,) long, on the model's device
+    query_start: list              # S + 1 ints
+    context_lens: list             # S ints
+    block_tables: list             # S lists of block ids
+
+
+def attend(q, k, v, q_pos, k_pos):
+    """Causal GQA attention for one sequence. q: (T, heads, head_dim); k, v: (S, kv_heads, head_dim).
+
+    Same steps and rounding as Hugging Face's eager attention: scores are multiplied by head_dim^-0.5
+    (not divided by sqrt(head_dim)), and the softmax runs in float32.
+    """
+    q, k, v = q.transpose(0, 1), k.transpose(0, 1), v.transpose(0, 1)          # heads first
+    group = q.shape[0] // k.shape[0]                # GQA: each K/V head is shared by `group` query heads
+    k, v = k.repeat_interleave(group, dim=0), v.repeat_interleave(group, dim=0)
+    scores = (q @ k.transpose(-2, -1)) * q.shape[-1] ** -0.5                   # (heads, T, S)
+    causal = k_pos[None, :] <= q_pos[:, None]                                  # key position <= query position
+    scores = scores.masked_fill(~causal, float("-inf"))
+    att = scores.softmax(-1, dtype=torch.float32).to(q.dtype)
+    return (att @ v).transpose(0, 1)                                           # (T, heads, head_dim)
+
+
+class Attention(nn.Module):
+    """Causal self-attention with GQA and QK-norm.
+
+    Without a cache, the N tokens are one sequence attending to each other (used to check against Hugging Face).
+    With a cache, new keys and values are written to their slots first, then each sequence's queries attend to
+    its whole history, read back through its block table.
     """
 
     def __init__(self, cfg):
@@ -113,21 +173,29 @@ class Attention(nn.Module):
         self.q_norm = RMSNorm(cfg.head_dim, cfg.eps)    # QK-norm: normalizes each head's 128 values
         self.k_norm = RMSNorm(cfg.head_dim, cfg.eps)
 
-    def forward(self, x, positions, rope):
+    def forward(self, x, positions, rope, cache=None, meta=None):
         N = x.shape[0]
         q = self.q_norm(self.q_proj(x).view(N, self.heads, self.head_dim))          # (N, heads, head_dim)
         k = self.k_norm(self.k_proj(x).view(N, self.kv_heads, self.head_dim))       # (N, kv_heads, head_dim)
         v = self.v_proj(x).view(N, self.kv_heads, self.head_dim)
         q, k = apply_rope(q, *rope, positions), apply_rope(k, *rope, positions)
-        q, k, v = q.transpose(0, 1), k.transpose(0, 1), v.transpose(0, 1)          # heads first: (h, N, head_dim)
-        group = self.heads // self.kv_heads             # GQA: each K/V head is shared by `group` query heads
-        k, v = k.repeat_interleave(group, dim=0), v.repeat_interleave(group, dim=0)
-        scores = (q @ k.transpose(-2, -1)) * self.head_dim ** -0.5                 # (heads, N, N)
-        causal = positions[None, :] <= positions[:, None]                          # key position <= query position
-        scores = scores.masked_fill(~causal, float("-inf"))
-        att = scores.softmax(-1, dtype=torch.float32).to(q.dtype)
-        out = (att @ v).transpose(0, 1).reshape(N, -1)                              # heads back side by side
-        return self.o_proj(out)
+        if cache is None:
+            return self.o_proj(attend(q, k, v, positions, positions).reshape(N, -1))
+
+        k_cache, v_cache = cache                        # each (num_blocks, block_size, kv_heads, head_dim)
+        bs = k_cache.shape[1]
+        k_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = k      # write first, so a token
+        v_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = v      # attends to itself too
+        out = torch.empty_like(q)
+        for i, n in enumerate(meta.context_lens):      # one sequence at a time; a Triton kernel replaces this in A3
+            rows = slice(meta.query_start[i], meta.query_start[i + 1])
+            blocks = meta.block_tables[i][: -(-n // bs)]                           # ceil(n / bs) blocks hold n tokens
+            # Gather this sequence's blocks into a contiguous copy, as L2 did. A paged-attention kernel reads
+            # the blocks in place instead, which is the point of A3.
+            ks = k_cache[blocks].flatten(0, 1)[:n]                                 # (n, kv_heads, head_dim)
+            vs = v_cache[blocks].flatten(0, 1)[:n]
+            out[rows] = attend(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
+        return self.o_proj(out.reshape(N, -1))
 
 
 class DecoderLayer(nn.Module):
@@ -138,8 +206,8 @@ class DecoderLayer(nn.Module):
         self.input_layernorm, self.self_attn = RMSNorm(cfg.d, cfg.eps), Attention(cfg)
         self.post_attention_layernorm, self.mlp = RMSNorm(cfg.d, cfg.eps), MLP(cfg)
 
-    def forward(self, x, positions, rope):
-        x = x + self.self_attn(self.input_layernorm(x), positions, rope)
+    def forward(self, x, positions, rope, cache=None, meta=None):
+        x = x + self.self_attn(self.input_layernorm(x), positions, rope, cache, meta)
         return x + self.mlp(self.post_attention_layernorm(x))
 
 
@@ -160,11 +228,15 @@ class Qwen3(nn.Module):
         self.register_buffer("cos", cos, persistent=False)  # float32 always; cast per use in apply_rope
         self.register_buffer("sin", sin, persistent=False)
 
-    def forward(self, tokens, positions):
-        """tokens, positions: (N,). Returns logits (N, vocab)."""
+    def forward(self, tokens, positions, cache=None, meta=None):
+        """tokens, positions: (N,). Returns logits (N, vocab).
+
+        cache=None: the N tokens are one sequence, attended to in full. With a KVCache and AttentionMetadata:
+        the N tokens are the new tokens of several sequences, attending to everything cached for them.
+        """
         x = self.embed_tokens(tokens)
-        for layer in self.layers:
-            x = layer(x, positions, (self.cos, self.sin))
+        for i, layer in enumerate(self.layers):
+            x = layer(x, positions, (self.cos, self.sin), cache.layer(i) if cache else None, meta)
         return self.lm_head(self.norm(x))
 
 
