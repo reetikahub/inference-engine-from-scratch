@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Downloaded weights and profiler traces
+weights/
+*.pt
+*.safetensors
+*.nsys-rep
+traces/
