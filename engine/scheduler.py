@@ -1,0 +1,94 @@
+"""Which sequences run in each step, and each sequence's life: waiting -> running -> finished.
+
+The engine calls two methods every step:
+
+    batch = scheduler.schedule()            # [(seq, slots), ...]: who runs, and where their new tokens' K/V go
+    ...                                     # the engine runs the model and samples one token per sequence
+    scheduler.postprocess(seqs, tokens)     # record the tokens; finish and free the sequences that are done
+
+One step mixes decodes (running sequences, 1 new token each) with prefills (newly admitted sequences, their whole
+prompt). That's continuous batching: when a sequence finishes, its place is refilled at the next step, not when
+the whole batch is done.
+
+Policy for A0 (no chunked prefill and no preemption; both come in A2):
+    1. Every running sequence decodes one token.
+    2. Then waiting sequences are admitted in arrival order while all three limits hold:
+         - at most max_num_seqs sequences running
+         - at most max_num_tokens new tokens in the step (a decode counts 1, a prefill its prompt length)
+         - reserved blocks <= the block manager's num_blocks, where each running sequence reserves its worst case,
+           ceil((len(prompt) + max_tokens) / block_size) blocks
+       The first waiting sequence that doesn't fit stops admission for this step: no skipping ahead (FCFS).
+
+Reserving the worst case means a running sequence can never run out of blocks halfway through, so A0 needs no
+preemption. The price is memory: most requests stop before max_tokens, so reserved blocks sit unused, and fewer
+requests run at once than the cache could hold. A2 drops the reservation and preempts instead.
+"""
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class Status(Enum):
+    WAITING = "waiting"
+    RUNNING = "running"
+    FINISHED = "finished"
+
+
+@dataclass
+class Sequence:
+    """One request. tokens = prompt + output; the first num_cached of them have their K/V in the cache."""
+    seq_id: int
+    prompt: list
+    max_tokens: int                 # stop after this many output tokens
+    temperature: float = 0.0        # 0 means greedy
+    top_p: float = 1.0
+    output: list = field(default_factory=list)
+    status: Status = Status.WAITING
+    num_cached: int = 0
+    finish_reason: str = None       # "stop" (a stop token) or "length" (max_tokens)
+
+    @property
+    def tokens(self):
+        return self.prompt + self.output
+
+    @property
+    def num_new(self):
+        """Tokens to run through the model this step: the whole prompt at first, then 1 (the last sampled token)."""
+        return len(self.prompt) + len(self.output) - self.num_cached
+
+
+class Scheduler:
+    """Attributes the tests read: waiting (list, arrival order) and running (list)."""
+
+    def __init__(self, block_manager, max_num_seqs, max_num_tokens, eos_token_ids=()):
+        """Raises ValueError if max_num_tokens < max_num_seqs (every running sequence's decode must fit in a step)."""
+        raise NotImplementedError
+
+    def add(self, seq):
+        """Queue a new request at the back of waiting.
+
+        Raises ValueError for a request that could never run: max_tokens < 1, a prompt longer than max_num_tokens,
+        or a worst case needing more blocks than the cache has.
+        """
+        raise NotImplementedError
+
+    def has_work(self):
+        """True while anything is waiting or running."""
+        raise NotImplementedError
+
+    def schedule(self):
+        """Choose this step's sequences and reserve slots for their new tokens with block_manager.append.
+
+        Returns [(seq, slots), ...]: running sequences first, then newly admitted ones, each in order. slots has
+        seq.num_new entries. Admitted sequences move from waiting to running. Returns [] when nothing can run.
+        """
+        raise NotImplementedError
+
+    def postprocess(self, seqs, tokens):
+        """Record one sampled token per scheduled sequence (in schedule()'s order). Returns the sequences that
+        finished this step.
+
+        For each sequence: everything it ran this step is now cached; the token joins its output. It finishes
+        with reason "stop" if the token is a stop token, else "length" if it has max_tokens outputs. A finished
+        sequence leaves running and its blocks are freed.
+        """
+        raise NotImplementedError
