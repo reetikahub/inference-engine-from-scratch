@@ -25,7 +25,7 @@ requests run at once than the cache could hold. A2 drops the reservation and pre
 """
 from dataclasses import dataclass, field
 from enum import Enum
-
+import math
 
 class Status(Enum):
     WAITING = "waiting"
@@ -61,7 +61,17 @@ class Scheduler:
 
     def __init__(self, block_manager, max_num_seqs, max_num_tokens, eos_token_ids=()):
         """Raises ValueError if max_num_tokens < max_num_seqs (every running sequence's decode must fit in a step)."""
-        raise NotImplementedError
+        self.block_manager = block_manager
+        self.max_num_seqs = max_num_seqs
+        self.max_num_tokens = max_num_tokens
+        self.waiting = []
+        self.running = []
+        self.eos_token_ids = set(eos_token_ids)
+        if max_num_tokens < max_num_seqs:
+            raise ValueError
+        
+    def _worst_case_blocks(self, seq):
+        return math.ceil((len(seq.prompt) + seq.max_tokens) / self.block_manager.block_size)
 
     def add(self, seq):
         """Queue a new request at the back of waiting.
@@ -69,11 +79,17 @@ class Scheduler:
         Raises ValueError for a request that could never run: max_tokens < 1, a prompt longer than max_num_tokens,
         or a worst case needing more blocks than the cache has.
         """
-        raise NotImplementedError
+        if seq.max_tokens<1 or len(seq.prompt) > self.max_num_tokens or self._worst_case_blocks(seq)>self.block_manager.num_blocks:
+            raise ValueError
+        else: 
+            self.waiting.append(seq)
+            seq.status =  Status.WAITING
 
     def has_work(self):
         """True while anything is waiting or running."""
-        raise NotImplementedError
+        if len(self.waiting)>0 or len(self.running)>0:
+            return True
+        return False
 
     def schedule(self):
         """Choose this step's sequences and reserve slots for their new tokens with block_manager.append.
@@ -81,7 +97,32 @@ class Scheduler:
         Returns [(seq, slots), ...]: running sequences first, then newly admitted ones, each in order. slots has
         seq.num_new entries. Admitted sequences move from waiting to running. Returns [] when nothing can run.
         """
-        raise NotImplementedError
+        allocated = []
+        max_tokens_this_step = 0
+        max_seqs_this_step = 0
+        reserved_blocks = 0
+        for seq in self.running:
+            slots = self.block_manager.append(seq.seq_id, 1)
+            allocated.append((seq, slots))
+            max_tokens_this_step += 1
+            max_seqs_this_step += 1
+            reserved_blocks += self._worst_case_blocks(seq)
+
+        while self.waiting:
+            seq = self.waiting[0]
+            blocks_left = self.block_manager.num_blocks - reserved_blocks
+            if max_seqs_this_step<self.max_num_seqs and max_tokens_this_step+seq.num_new<= self.max_num_tokens and self._worst_case_blocks(seq)<=blocks_left:
+                slots = self.block_manager.append(seq.seq_id, seq.num_new)
+                allocated.append((seq, slots))
+                seq.status = Status.RUNNING
+                self.running.append(seq)
+                self.waiting.pop(0)
+                max_seqs_this_step += 1
+                max_tokens_this_step += seq.num_new
+                reserved_blocks += self._worst_case_blocks(seq)
+            else: 
+                break       
+        return allocated
 
     def postprocess(self, seqs, tokens):
         """Record one sampled token per scheduled sequence (in schedule()'s order). Returns the sequences that
@@ -91,4 +132,21 @@ class Scheduler:
         with reason "stop" if the token is a stop token, else "length" if it has max_tokens outputs. A finished
         sequence leaves running and its blocks are freed.
         """
-        raise NotImplementedError
+        finished_sequences = []
+        for seq,token in zip(seqs, tokens):
+            seq.num_cached = seq.num_cached + seq.num_new
+            seq.output.append(token)
+
+            if token in self.eos_token_ids:
+                seq.finish_reason = "stop"
+
+            elif len(seq.output) >= seq.max_tokens:
+                seq.finish_reason = "length"
+
+            if seq.finish_reason:
+                self.running.remove(seq)
+                self.block_manager.free(seq.seq_id)
+                seq.status = Status.FINISHED
+                finished_sequences.append(seq)
+
+        return finished_sequences
