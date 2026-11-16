@@ -74,6 +74,24 @@ def test_finished_place_refilled_next_step():
     assert [(s, len(slots)) for s, slots in batch] == [(seqs[1], 1), (seqs[2], 4)]    # a decode and a prefill
 
 
+def test_static_mode_waits_for_the_whole_batch():
+    """Static batching: same setup as the test above, but sequence 2 must wait until the batch of 0 and 1 has
+    completely finished, even though sequence 0's place is free from step 2 on."""
+    bm = BlockManager(64, 4)
+    sched = Scheduler(bm, max_num_seqs=2, max_num_tokens=64, eos_token_ids=(EOS,), static=True)
+    seqs = [request(0, 3, 1), request(1, 3, 3), request(2, 4, 5)]
+    for s in seqs:
+        sched.add(s)
+    batch, finished = run_step(sched)
+    assert [s for s, _ in batch] == seqs[:2] and finished == [seqs[0]]
+    batch, _ = run_step(sched)
+    assert [s for s, _ in batch] == [seqs[1]]           # continuous mode would admit sequence 2 here
+    batch, finished = run_step(sched)
+    assert [s for s, _ in batch] == [seqs[1]] and finished == [seqs[1]]
+    batch, _ = run_step(sched)
+    assert [(s, len(slots)) for s, slots in batch] == [(seqs[2], 4)]   # the next batch starts only now
+
+
 def test_max_num_seqs():
     _, sched = make(max_num_seqs=3)
     for i in range(5):

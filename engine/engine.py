@@ -33,13 +33,13 @@ def sample(logits, temperature, top_p, generator=None):
 
 class Engine:
     def __init__(self, model, num_blocks, block_size=16, max_num_seqs=32, max_num_tokens=2048,
-                 eos_token_ids=(), seed=0):
+                 eos_token_ids=(), seed=0, static=False):
         self.model = model
         param = next(model.parameters())
         self.device = param.device
         self.cache = KVCache(model.cfg, num_blocks, block_size, param.dtype, self.device)
         self.blocks = BlockManager(num_blocks, block_size)
-        self.scheduler = Scheduler(self.blocks, max_num_seqs, max_num_tokens, eos_token_ids)
+        self.scheduler = Scheduler(self.blocks, max_num_seqs, max_num_tokens, eos_token_ids, static=static)
         self.generator = torch.Generator().manual_seed(seed)          # sampling runs on the CPU
         self.next_id = 0
 
@@ -53,6 +53,7 @@ class Engine:
     def step(self):
         """Run one forward pass. Returns the sequences that finished in it."""
         batch = self.scheduler.schedule()
+        self.last_batch_size = len(batch)               # for experiments: how full each step was
         if not batch:
             return []
         tokens, positions, slots, query_start = [], [], [], [0]

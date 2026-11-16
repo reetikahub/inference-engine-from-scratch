@@ -59,11 +59,12 @@ class Sequence:
 class Scheduler:
     """Attributes the tests read: waiting (list, arrival order) and running (list)."""
 
-    def __init__(self, block_manager, max_num_seqs, max_num_tokens, eos_token_ids=()):
+    def __init__(self, block_manager, max_num_seqs, max_num_tokens, eos_token_ids=(), static=False):
         """Raises ValueError if max_num_tokens < max_num_seqs (every running sequence's decode must fit in a step)."""
         self.block_manager = block_manager
         self.max_num_seqs = max_num_seqs
         self.max_num_tokens = max_num_tokens
+        self.static = static
         self.waiting = []
         self.running = []
         self.eos_token_ids = set(eos_token_ids)
@@ -108,6 +109,9 @@ class Scheduler:
             max_seqs_this_step += 1
             reserved_blocks += self._worst_case_blocks(seq)
 
+        if self.static==True and len(self.running)>0:
+            return allocated
+        
         while self.waiting:
             seq = self.waiting[0]
             blocks_left = self.block_manager.num_blocks - reserved_blocks
