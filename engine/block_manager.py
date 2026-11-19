@@ -55,6 +55,7 @@ class BlockManager:
 
         Raises MemoryError if there aren't enough free blocks; in that case nothing changes (invariant 3).
         """
+        if n == 0: return []
         num_blocks = self.blocks_needed(seq_id, n)
         start = self.num_tokens(seq_id)
         if num_blocks>0:
