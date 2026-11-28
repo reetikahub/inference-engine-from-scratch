@@ -124,3 +124,69 @@ Each K/V element is read once and used by the 4 query heads due to GQA, each doi
 6. 70% of peak bandwith = 2.345TB/s, and 60% of peak FLOP/s = 593TFLOPs/s. 
 prefill = time at peak compute = 13.2ms (for 512 tokens), 112.9ms (for 4096 tokens) time to read weights = 6.985ms.
 For ques 4. step time ~ time to read weigths + KV cache. we need to read 16.68GB for B=1, 18.79GB for B=8, and 35.7GB at B=64. ~ 7.1ms (B=1), 8ms (B=8), 15.22ms (B=64). Token/s = 140 (B=1), 1000 (B=8), 4204 (B=64)
+
+## A1: Predictions for GPU session 1 (Day 8, before running anything)
+
+Day 6 predicted the ideal: what the hardware allows. These are about what *this code* will do on the H100. Write a
+number and one line of reasoning for each; Day 10 compares them with `results/raw/day9-*.log`.
+
+**Useful facts:** a kernel launch costs about 5 us of CPU time. Your attention loops over sequences in Python
+(`engine/model.py:190`): for each sequence and layer, about 15 small kernels (index the blocks for K and for V,
+flatten, repeat_interleave, two matmuls, scale, mask, softmax, cast, copy into `out`, ...). Outside attention, each
+layer runs about 60 kernels whatever the batch: 4 RMSNorms of about 7 kernels each (cast, pow, mean, add, rsqrt,
+multiply, cast back, weight), RoPE on q and k (about 10 each), 7 projections, SiLU, the gating multiply, 2 residual
+adds. Qwen3-8B: 36 layers.
+`experiments/common.py` counts 15.1 GB of matmul weights, not Day 6's 16.38 GB (the embedding is a lookup).
+
+**Questions**
+1. Correctness (`check_hf.py`, bf16): what max |logit difference| do you expect against transformers, and will
+   the top-1 token agree everywhere? Will all four 32-token greedy outputs be identical? Why might one split?
+2. Redo Day 6's decode memory time at batch 1, 8 and 64 with 15.1 GB of weights. How much does it change?
+3. Kernel launches per decode step for your engine at batch 1, 8 and 64 (2,048 context). At 5 us each, how long
+   does launching take? Compare with your answer to 2: at which batch sizes is the step **launch-bound** rather
+   than memory-bound? What will `profile_step.py` show as GPU idle time?
+4. The attention gather: `k_cache[blocks].flatten(0, 1)` makes a contiguous **copy** of each sequence's keys (and
+   values) before attending. At batch 64, how many bytes of KV traffic is that per step, compared with reading the
+   cache once (19.3 GB)? What does it do to the decode time and the MBU?
+5. Engine vs transformers (sdpa) for decode: which is faster at batch 1, and at batch 64? By roughly how much?
+   (Hint: HF's attention is one batched kernel call per layer on a contiguous cache, whatever the batch.)
+6. Prefill at 4,096 with your eager attention: the scores are (32 heads x 4,096 x 4,096) per layer, written and
+   read in bf16 and again in fp32 for the softmax. How many bytes per layer, and over 36 layers? Does prefill
+   stay compute-bound? Predict the MFU for your engine and for transformers (sdpa never writes the scores out).
+7. Top of the profiler table: which operation will take the most GPU time at batch 1? At batch 64?
+8. Cost: the session takes about 20 minutes plus setup. At roughly $2.50–3/hour for an H100, what's your budget
+   for this session, and when do you stop the pod even if something's broken?
+
+**Answers**
+1. I expect small |logit differences| between the two, because my engine and HF dont have the exact same shapes, and different shapes will round differently. So a + (b+c) ~ (a+b)+c but may not be same in floating point. In bf16, the spacing is 2^-7 =  0.0078125, and at 16, its 0.125, and its nearly 2 at high value (near 256). Since logits are typically around 10-40, a max difference of abput 0.1-0.5 is possible. top-1 agrees at at least 95% of positions. 1-2 words or None may flip when logits are close by.
+My engine runs it in batch of 4, but HF runs it alone. The same token can get slighlty different logit depending upon what else is in the batch. So all four 32-token greedy outputs may not be identical. whenever two tokens are very close in value, small differences in logits can pick one over the other, changing the output token picked. Lack of Batch invariance due to server load can cause the outputs to differ slightly. 
+In practice, the batch size changes the order of additions. The GPU's matmul library (cuBLAS) picks a different kernel for each matrix shape. Each output number is a long dot product: for 8B, the MLP's down-projection sums 12,288 products per output. Different kernels split that sum differently:
+
+- Large batch (many rows): there's plenty of parallel work across rows, so each thread block sums a whole dot product in one long sequence.
+- Small batch (1–8 rows): there isn't enough work to fill 132 streaming multiprocessors, so the kernel uses split-K. It cuts the 12,288-long sum into chunks, computes them in parallel and adds the partial sums at the end.
+- Tile sizes also vary with shape, and they change how the products are grouped.
+2. Bytes read = 15.1GB + B*147.456KB*2048. At B=1, 0.30198GB, total = 15.4GB, B=8, 15.1+2.415G = 17.515GB, at B=64, 15.1+19.32, total = 34.42GB. 
+Time to read weights = 4.59ms, B=8, 5.23ms, B=64 = 10.27ms. B=1, 218 tok/s, B=8, 1529.6 tok/s, B=64, 6231.7 tok/s
+3. Total kernels at every batch size, 
+At BS=1, 36*(60+15*b) = 2700, BS=8, 36*(60+120) = 6480, BS=64, 36*(60+960) = 36720. In all steps, we're overhead bound. In our case, the 15 attention kernels scale with batch size, but the other 60 kernels are fixed. If no of kernel launches were independent of context size then larger batch size would tend to become more memory bound than overhead bound. In this case, we're still overhead bound.
+4. ks = k_cache[blocks].flatten(0, 1)[:n]                                 # (n, kv_heads, head_dim)
+   vs = v_cache[blocks].flatten(0, 1)[:n]
+   read, write is 1x for gather operation
+   k, v = k.repeat_interleave(group, dim=0), v.repeat_interleave(group, dim=0)
+   read 1x, write 4x.
+   scores = (q @ k.transpose(-2, -1)) * q.shape[-1] ** -0.5                   # (heads, T, S)
+   read 4x, writing the scores are small
+Total 4x+4x+1x+1x+1x = 11x read/write the original KV cache. compared to reading kV cache once, its 11*19.3gb traffic. total traffic = 15.1+212.3=227.4G. 
+- Reported MBU = ideal bytes/measured time = 34.4GB/184ms = 187 GB/s. 
+- Bandwidth actually used  = actual bytes/measured time 184ms. (227.4)G/184ms = 1.24 TB/s. A low MBU means the code is moving more bytes than what it needs to.
+GPU idle time is the time the GPU is waiting for the kernels to launch. There are total 1020 kernels that are launched per step since we're iterating over batch.
+5. At batch size 1 total no of kernel launches are the same. Since we're overhead bound, launching kernels itself take 13.5ms. Reading parameters takes 13.5ms. Predicting around 10-20ms for batch size1.
+
+At batch size 64, HF is a batched kernel call and ours is an iteration over batches. Overhead of hugging face stays at 13.5ms, where ours grow to 184ms. In HF, we need to calculate time to read memory. We have 15.1gb+3*19.3gb. 19.3gb is 1 time read from kv cache but in HF transformer there's an additional read/write so 2x more, total time= 73gb/3.35tb/s = 22ms. We're overhead bound so max(184m,63m)/22ms = 8x more.
+
+6. per layer scores are bf16, and then fp32 for the softmax. bytes written = bf16 (scores), fp32 (softmax). 16*4096*4096*32/8 + 32*4096*4096*32/8 =  3.22 GBytes. we're also reading to compute the mask, softmax before cast that's bf16, and reading to cpmoute att @v (fp32). 2x read bf16, 2x read fp32. So that 2*3.22Gbytes per layer for read. Overall 116G for write and 232G for reading over 36 layers. Time taken for read/write = 103ms. Compute time = 68ms. So pre-fill is memory bound now. 
+For length = 4096 tokens, FLOPs = 2*7.57B*4096 + 4*36*4096^2*4096/2 = 66.961TFLOPs. Time to compute = 66.961/989 = 67ms.
+MFU = (66.961Tflops)/(103ms+68ms) = 391 TFLOPs/s. MFU = 39%
+For HG we dont write out the scores. MFU = (66.961Tflops)/(68ms) = 984 TFLOPs/s. MFU = 99%. In real systems it would be 65-70% MFU.
+7. BS=1, reading parameters should take the longest so that's the matmul and the GEMM kernels. BS=64, reading KV cache should take the longest, in particular the repeat_interleave step is 1x read and 4x write, and batch multiplication for attention is 4x read, expect those to show up at the top.
+8. Maybe 1 hr of budget, so $3/hr. If something goes wrong we should finish setup, and download weights etc and then check prefill/decode time. The first experiment should run within 30mins. If pod setup doesnt finish is half an hour, stop and debug. Also after that run check_hf to ensure our implemenation is correct.
