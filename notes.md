@@ -190,3 +190,67 @@ MFU = (66.961Tflops)/(103ms+68ms) = 391 TFLOPs/s. MFU = 39%
 For HG we dont write out the scores. MFU = (66.961Tflops)/(68ms) = 984 TFLOPs/s. MFU = 99%. In real systems it would be 65-70% MFU.
 7. BS=1, reading parameters should take the longest so that's the matmul and the GEMM kernels. BS=64, reading KV cache should take the longest, in particular the repeat_interleave step is 1x read and 4x write, and batch multiplication for attention is 4x read, expect those to show up at the top.
 8. Maybe 1 hr of budget, so $3/hr. If something goes wrong we should finish setup, and download weights etc and then check prefill/decode time. The first experiment should run within 30mins. If pod setup doesnt finish is half an hour, stop and debug. Also after that run check_hf to ensure our implemenation is correct.
+## A1: Day 10 analysis (explain every gap of more than 2x)
+
+Measured numbers: `results.md`, section "A1: Roofline sweep". Plot: `results/roofline-h100-qwen3-8b.png`.
+For each gap, write the cause in one or two lines, with the number that shows it.
+
+**Evidence you'll need** (from `results/raw/`)
+- Profile, batch 1: "Self CPU time total" 229 ms and "Self CUDA time total" 39 ms over 3 steps, wall 76.6 ms per step.
+- Kernel launches per step: 3,106 / 6,634 / 34,786. Unprofiled step times: 40.1 / 101.4 / 598.8 ms.
+- The weight matmuls (`aten::mm`) take about 6.1 ms per step at batch 1 and at batch 8.
+- HF: decode b1 25.6 ms, decode b8 25.0 ms, prefill 512 26.6 ms.
+
+**Gaps**
+1. Engine decode is about 3x slower than your launch-bound prediction at every batch size (40 vs 13.5, 101 vs 32,
+   599 vs 184 ms). The ratio is the same at all three sizes: what does that tell you about which assumption is off?
+   Compute the real cost per launch from the unprofiled times.
+2. Is the engine's decode step CPU-bound or GPU-bound? Use the batch-1 profile's CPU and CUDA totals per step.
+3. HF decode: b1 (25.6 ms) and b8 (25.0 ms) take the same time, and HF prefill 512 (26.6 ms) too, though prefill 512
+   does about 500x the FLOPs of decode b1. What sets that ~25 ms floor? Is your engine's prefill 512 (37.2 ms) on
+   the same kind of floor?
+4. Prefill 512: both implementations are about 2-3x the Day 6 prediction (13.2 ms), and you predicted
+   compute-bound. Using 3, what bound is prefill 512 actually under?
+5. HF decode b64: 76 ms vs your ~22 ms. Is it launch time, the KV-cache `torch.cat` copies, or something in sdpa
+   with GQA? Which number in the table would you check first, and what would you measure on the next GPU session?
+6. Engine prefill 4096: 425 ms vs your ~171 ms. Recount the bytes for the attention scores with every pass
+   (scale, mask, softmax in fp32, cast, `att @ v`), and the `repeat_interleave` of K and V at 4,096 tokens.
+7. The matmuls alone reach 15.1 GB / 6.1 ms = about 2.5 TB/s (74% of peak). Why does that matter for A3: what
+   would decode at batch 64 cost if everything outside the matmuls cost nothing?
+8. Not a gap but a miss: you predicted a 0.1-0.5 logit difference on the GPU, and got exactly 0. What did your
+   prediction assume that didn't happen? (Hint: what are the shapes of the matmuls in each implementation?)
+9. Your Q6 prediction for HF prefill 4096 was 99% MFU; it measured 48%. Which assumption was off?
+
+**Answers**
+1. there's a fixed time for kernel launches that's independent of batch size, and a batch dependent launch time for attention related kernels. It seems that the launch overhead is off. We have 60 fixed+ 15*B
+(40 vs 13.5, 101 vs 32,
+   599 vs 184 ms)
+60*fixed_time+15*1*bt = 40ms (for the 36 layers)
+60*fixed_time+15*8*bt = 101ms
+60*fixed_time+15*64*bt = 599ms
+bt = 0.58ms, ft = 0.52ms (for all 36 layers)
+Therefore time to launch a kernel is not 5us, but ~550us/36 = 15us.
+Counts were right, each launch costs 3x more.
+2. Self CPU time total: 229.328ms
+Self CUDA time total: 39.344ms
+So batch 1 is CPU bound as CPU time is 5.8x larger than CUDA time.
+Also its cpu bound at every batch size, and GPU is mostly idle (~83%)
+3. Looks like HF decode BS=1, BS=8 may be overhead bound, which sets the floor. If it werent overhead bound, I'd except some scaling in time with batch size to fetch the kv cache memory. Also prefill at context length=512 is still at 25ms despite having many more FLOPs than decode. This means prefill at 512 context length is also overhead bound. We just calculated that 40ms is the time taken to launch kernels for my engine. So my 37.5ms for prefill at 512 context length is actually overhead bound, not compute or memory bound. GPU work for prefill = 7.75 TFLOP which take about 8ms at peak, 13ms at 60%. Thats well under the 25ms floor, so it waits for CPU.
+4. Prefill for both implementations is overhead bound. For HF, its close to 25ms. For our engine its close to 37.5ms which is close to the 40ms we calculated as time taken to launch kernels (at BS=1).
+5. Since 22ms is the time taken to fetch 15.1G parameters and 19.3G of KV cache. If the time is actually 76ms then it must be reading more from the KV cache. It could be the KV-cache torch.cat copies, or something in sdpa with GQA where we are doing extra writes of shared KV which is causing increasing in read/write KV cache bytes. I would check the overhead number (bs=1, or small context prefill) and check if bs=64 is also overhead limited. Since its 25ms, its not overhead bound. Therefore it is memory limited. On the next GPU session, we should check how many read/writes of KV cache are happening by checking which layer in attention is taking time. 76ms = (15.1+19.3*x)/3.35 
+x = 12.4. So we're doing 12x more read/write for cache. torch.cat maybe 1x+1x more read/write. If kv cache is handled by interleaving thats 4x+4x more read/write. that's total 10x more fetches. Next time, check how much time goes into cat/copy kernels compared to sdpa kernel.
+6. scale is 1x read, 1x write, mask is 1x read, 1x write, softmax is 1x read, 1x write 3*16*4096*4096*32/8 = 3.22GBytes. This is all in bf16. Then cast, and att@v is 2x read, write in fp32. 2*32*4096*4096*32/8 = 4.294GBytes. 
+Per layer, one bf16 scores tensor is 32 × 4096² × 2 B ≈ 1.07 GB:
+  - the QKᵀ matmul writes the scores (1.07 GB)
+  - *scale reads and writes them (2.15 GB)
+  - masked_fill reads and writes them (2.15 GB)
+  - softmax reads bf16 and writes fp32 (1.07 + 2.15 GB)
+  - .to() reads fp32 and writes bf16 (2.15 + 1.07 GB)
+  - att @ v reads them (1.07 GB)
+
+Total over 36 layers = 270.5 GBytes (x2 for read and write). This should take 160ms to read. Additionally KV cache is 147KB*4096*4 ~ 2.4GB to write the kv cache. This is small. And the FLOPs we computed were an additional 68ms. Total = 160m+68m = 228ms. - The engine also computes the full T×S scores, not the causal half, so attention FLOPs double to about 9.9 TFLOP (about 15 ms). Total = 160m+68m+15ms ~ 250ms. This covers some of the gap. When we compute softmax we need to read/write multiple times, first to compute the max, then read again and divide by max, and then compute att @v. These can add additional read/write cycles.
+7. At B64, we need to read 15.1 GB of weights+ 19.3 GB of KV cache. if everthing ran at 2.5 TB/s. we need 13.76ms. thats 4651 tok/s. Now we actually measured 599ms. so 106.8 tok/s.
+8. I predicted that different shapes will result in slightly different floating point rounding. So for example if we have batch size 1 vs batch size 4 the matmuls would have different shape, and lack of batch invariance might result in 2 logits being close enough and a different logit being picked. I did predict this with low probability. In part1, we compared batch size 1, so same cuBLAS kernels were selected and we got bit-identical results. Part 2 changed shapes, here either floating point rounding was small, or logits werent close enough that a different one got picked after rounding. its also possible that kernels reduce each row in the same way. we can compare engine logits at 1 and 64 to check if we still get 0 difference. That would mean that batch invariance doesnt flip the output.
+9. If we're operating at peak FLOPs/s then we would reach a perfect MFU. in this case, we had 66TFLOPs operations, but we're not operating at peak FLOPs/s. In reality we need additional read/writes, cpu launches etc, so realistically we're operating at lower FLOPs/s.
+- bf16 GEMMs on an H100 reach about 60-75% efficiency, not 100%
+- RMS Norm, RopE, SiLUxmul, and the residual adds are memory-bound kernels whose time adds to the matmul instead of being max(compute, memory) always. These result into lower efficiency.

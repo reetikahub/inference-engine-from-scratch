@@ -36,3 +36,35 @@ Continuous batching: 1.20× faster in total, 1.25× lower mean latency; all 64 o
 | Shortest output first | 306 | 124 | 280 | best mean latency; long requests wait longest. Needs the output length, unknown in advance |
 | Longest output first | 262 | 199 | 259 | best total time (bound: 258); no long tail. Worst mean latency |
 | Shortest prompt first | 326 | 154 | 261 | no effect: prompt and output lengths are unrelated in this workload |
+
+## A1: Roofline sweep, GPU session 1 (H100 SXM, Qwen3-8B bf16)
+
+Forward pass only (no scheduler or sampling), median of 5 after 2 warm-ups. Decode: every sequence has 2,048 tokens
+of context. Predicted: the Day 6 worksheet (Q6, at 60% of peak FLOP/s and 70% of peak bandwidth) and the Day 9
+predictions (engine decode: 5 us per kernel launch). Raw logs: `results/raw/` (see its README). Plot:
+`results/roofline-h100-qwen3-8b.png`. MFU and MBU use the ideal FLOPs and bytes (`experiments/common.py`).
+
+| GPU | Model | Point | Impl | Predicted | Measured | tok/s | MFU | MBU |
+|---|---|---|---|---|---|---|---|---|
+| H100 SXM | Qwen3-8B bf16 | prefill 512 | engine | 13.2 ms | 37.2 ms | 13,778 | 21.3% | 12.2% |
+| H100 SXM | Qwen3-8B bf16 | prefill 512 | transformers sdpa | 13.2 ms | 26.6 ms | 19,226 | 29.7% | 17.1% |
+| H100 SXM | Qwen3-8B bf16 | prefill 4096 | engine | ~171 ms (68 compute + 103 scores), MFU 39% | 424.6 ms | 9,646 | 15.9% | 1.1% |
+| H100 SXM | Qwen3-8B bf16 | prefill 4096 | transformers sdpa | 112.9 ms | 141.6 ms | 28,925 | 47.8% | 3.3% |
+| H100 SXM | Qwen3-8B bf16 | decode b1 | engine | 13.5 ms (launch-bound) | 40.1 ms | 25 | 0.0% | 11.5% |
+| H100 SXM | Qwen3-8B bf16 | decode b1 | transformers sdpa | 10-20 ms | 25.6 ms | 39 | 0.1% | 18.0% |
+| H100 SXM | Qwen3-8B bf16 | decode b8 | engine | 32 ms (launch-bound) | 101.4 ms | 79 | 0.1% | 5.2% |
+| H100 SXM | Qwen3-8B bf16 | decode b8 | transformers sdpa | (not predicted) | 25.0 ms | 319 | 0.5% | 20.9% |
+| H100 SXM | Qwen3-8B bf16 | decode b64 | engine | 184 ms (launch-bound) | 598.8 ms | 107 | 0.2% | 1.7% |
+| H100 SXM | Qwen3-8B bf16 | decode b64 | transformers sdpa | ~22 ms (memory-bound) | 76.1 ms | 841 | 1.4% | 13.5% |
+
+Correctness on the GPU: logits identical to transformers (max |difference| 0.0000, predicted 0.1-0.5), and all
+four 32-token greedy outputs identical.
+
+Profile of one engine decode step (2,048 context; the profiler roughly doubles wall time, so these are for the
+breakdown, not the timing):
+
+| Batch | Kernel launches (predicted) | GPU kernel time | Profiled wall time | GPU idle | Top ops by GPU time |
+|---|---|---|---|---|---|
+| 1 | 3,106 (2,700) | 13.1 ms | 76.6 ms | 83% | `aten::mm` 47%, `copy_` 18% |
+| 8 | 6,634 (6,480) | 38.6 ms | 217.7 ms | 82% | `copy_` 40%, `bmm` 19%, `mm` 16% |
+| 64 | 34,786 (36,720) | 238.8 ms | 1,388.6 ms | 83% | `copy_` 50%, `bmm` 25%, `index` 8% |
