@@ -32,15 +32,15 @@ PEAKS = {"H100": (989e12, 3.35e12), "A100": (312e12, 2.0e12)}     # dense bf16 F
 
 
 def engine_runner(model):
-    @torch.no_grad()
+    # no_grad must wrap the timed call itself, not the function that builds it: otherwise every forward pass
+    # records a backward graph and keeps all activations alive (81 GB at prefill 4096 on the first GPU run)
     def prefill(length):
         tokens, positions, cache, meta = prefill_inputs(model, length)
-        return lambda: model(tokens, positions, cache, meta)
+        return torch.no_grad()(lambda: model(tokens, positions, cache, meta))
 
-    @torch.no_grad()
     def decode(batch, context):
         tokens, positions, cache, meta = decode_inputs(model, batch, context)
-        return lambda: model(tokens, positions, cache, meta)
+        return torch.no_grad()(lambda: model(tokens, positions, cache, meta))
 
     return prefill, decode
 
@@ -80,8 +80,11 @@ def measure(name, run, cost, args, peaks):
     for phase, length, batch, (flops, nbytes), make, make_args in points:
         try:
             seconds = timed(make(*make_args), args.device, args.warmup, args.repeat)
-        except torch.OutOfMemoryError:
-            print(f"{name:>8} {phase:>7} len {length:5} batch {batch:3}: out of memory")
+        except torch.OutOfMemoryError as e:
+            held = torch.cuda.memory_allocated() / 1e9 if args.device.startswith("cuda") else 0
+            print(f"{name:>8} {phase:>7} len {length:5} batch {batch:3}: out of memory ({held:.1f} GB allocated) "
+                  f"{str(e).splitlines()[0][:160]}")
+            del e
             gc.collect(); torch.cuda.empty_cache()
             continue
         row = dict(impl=name, phase=phase, length=length, batch=batch, seconds=seconds, flops=flops, bytes=nbytes,

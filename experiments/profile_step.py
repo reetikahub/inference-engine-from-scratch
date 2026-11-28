@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 import torch
+from torch.autograd import DeviceType
 from torch.profiler import ProfilerActivity, profile, record_function
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -65,7 +66,9 @@ def main():
 
     print(f"wall time per step       {wall * 1e3:8.2f} ms")
     if gpu:
-        busy = sum(e.self_device_time_total for e in events) / args.steps / 1e6       # microseconds -> seconds
+        # kernel rows only: the "decode_step" annotation also reports device time (whole steps), so leave it out
+        kernels = [e for e in events if e.device_type == DeviceType.CUDA and e.key != "decode_step"]
+        busy = sum(e.self_device_time_total for e in kernels) / args.steps / 1e6       # microseconds -> seconds
         launches = sum(e.count for e in events if e.key in LAUNCHES) / args.steps
         print(f"GPU busy (kernel time)   {busy * 1e3:8.2f} ms  ({busy / wall:.0%} of wall)")
         print(f"GPU idle                 {(wall - busy) * 1e3:8.2f} ms  (waiting on Python and kernel launches)")

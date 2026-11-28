@@ -1,0 +1,121 @@
+=== check-hf
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 8312.07it/s]
+Qwen3-8B torch.bfloat16 on cuda
+
+1. Logits, each prompt alone (no cache)
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'The key idea behind paged attention is'
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'def fibonacci(n):'
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'In 1969, the first humans to walk on the Moon were'
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'The three primary colors are'
+
+2. Greedy generation, 32 tokens: Engine (all prompts batched) vs HF generate (one at a time)
+   identical                        'The key idea behind paged attention is'
+      ours: ' to reduce the memory usage by only storing the attention keys and values for the most recent $k$ tokens, where $k$ is a hyperparameter. This'
+   identical                        'def fibonacci(n):'
+      ours: '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
+   identical                        'In 1969, the first humans to walk on the Moon were'
+      ours: ' the Apollo 11 astronauts. The mission was a success, and the astronauts left behind a plaque on the lunar surface. The plaque was made of a special'
+   identical                        'The three primary colors are'
+      ours: ' red, yellow, and blue. When you mix two primary colors, you get a secondary color. What are the three secondary colors? Also, what happens when'
+=== profile-b1
+USDT:2026-11-28 04:56:07 1729:1729 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-28 04:56:08 1729:1729 SyncActivityProfilerHandler.cpp:46] profiler_stop
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: decode, batch 1, context 2048, 3 steps profiled
+
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       decode_step         0.00%       0.000us         0.00%       0.000us       0.000us     227.398ms       577.97%     227.398ms      75.799ms             3  
+                                          aten::mm         6.43%      14.746ms         9.00%      20.639ms      27.192us      18.425ms        46.83%      18.425ms      24.275us           759  
+            nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       7.983ms        20.29%       7.983ms      36.959us           216  
+                                       aten::copy_         4.04%       9.266ms         9.45%      21.681ms      10.010us       7.089ms        18.02%       7.089ms       3.273us          2166  
+     nvjet_sm90_tst_64x8_64x16_2x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       7.028ms        17.86%       7.028ms      21.691us           324  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us       4.817ms        12.24%       4.817ms      22.300us           216  
+                                         aten::mul         5.17%      11.863ms         8.48%      19.446ms       9.972us       3.487ms         8.86%       3.487ms       1.788us          1950  
+                                         aten::bmm         4.36%       9.991ms         4.88%      11.194ms      51.826us       2.848ms         7.24%       2.848ms      13.184us           216  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us       2.161ms         5.49%       2.161ms       2.001us          1080  
+std::enable_if<true, void>::type internal::gemv...         0.00%       0.000us         0.00%       0.000us       0.000us       1.704ms         4.33%       1.704ms      15.781us           108  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 229.328ms
+Self CUDA time total: 39.344ms
+
+wall time per step          76.56 ms
+GPU busy (kernel time)     102.03 ms  (133% of wall)
+GPU idle                   -25.47 ms  (waiting on Python and kernel launches)
+kernel launches per step     3106  (-8.2 us idle each)
+trace: traces/decode-Qwen3-8B-b1-c2048-cuda.json (open at https://ui.perfetto.dev)
+=== profile-b8
+USDT:2026-11-28 04:56:18 1883:1883 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-28 04:56:19 1883:1883 SyncActivityProfilerHandler.cpp:46] profiler_stop
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: decode, batch 8, context 2048, 3 steps profiled
+
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       decode_step         0.00%       0.000us         0.00%       0.000us       0.000us     650.627ms       562.05%     650.627ms     216.876ms             3  
+                                       aten::copy_         4.87%      31.803ms        13.15%      85.808ms      10.447us      46.069ms        39.80%      46.069ms       5.609us          8214  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us      38.730ms        33.46%      38.730ms      22.413us          1728  
+                                         aten::bmm         8.38%      54.685ms         9.71%      63.400ms      36.690us      22.540ms        19.47%      22.540ms      13.044us          1728  
+                                          aten::mm         2.36%      15.426ms         3.28%      21.408ms      28.206us      18.646ms        16.11%      18.646ms      24.566us           759  
+std::enable_if<true, void>::type internal::gemv...         0.00%       0.000us         0.00%       0.000us       0.000us      13.515ms        11.67%      13.515ms      15.642us           864  
+std::enable_if<!(false), void>::type internal::...         0.00%       0.000us         0.00%       0.000us       0.000us       9.025ms         7.80%       9.025ms      10.445us           864  
+                                       aten::index         3.77%      24.575ms         5.98%      39.048ms      18.078us       8.184ms         7.07%       8.184ms       3.789us          2160  
+            nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       8.028ms         6.93%       8.028ms      37.165us           216  
+     nvjet_sm90_tst_64x8_64x16_2x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       7.132ms         6.16%       7.132ms      22.012us           324  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 652.616ms
+Self CUDA time total: 115.759ms
+
+wall time per step         217.65 ms
+GPU busy (kernel time)     294.05 ms  (135% of wall)
+GPU idle                   -76.40 ms  (waiting on Python and kernel launches)
+kernel launches per step     6634  (-11.5 us idle each)
+trace: traces/decode-Qwen3-8B-b8-c2048-cuda.json (open at https://ui.perfetto.dev)
+=== profile-b64
+USDT:2026-11-28 04:56:43 2079:2079 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-28 04:56:49 2079:2079 SyncActivityProfilerHandler.cpp:46] profiler_stop
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: decode, batch 64, context 2048, 3 steps profiled
+
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       decode_step         0.00%       0.000us         0.00%       0.000us       0.000us        4.163s       581.04%        4.163s        1.388s             3  
+                                       aten::copy_         5.21%     217.099ms        15.13%     630.047ms      11.132us     360.304ms        50.29%     360.304ms       6.366us         56598  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us     311.722ms        43.51%     311.722ms      22.549us         13824  
+                                         aten::bmm         9.74%     405.502ms        11.59%     482.687ms      34.917us     182.243ms        25.44%     182.243ms      13.183us         13824  
+std::enable_if<true, void>::type internal::gemv...         0.00%       0.000us         0.00%       0.000us       0.000us     109.520ms        15.29%     109.520ms      15.845us          6912  
+std::enable_if<!(false), void>::type internal::...         0.00%       0.000us         0.00%       0.000us       0.000us      72.723ms        10.15%      72.723ms      10.521us          6912  
+                                       aten::index         3.95%     164.547ms         6.40%     266.702ms      18.708us      56.745ms         7.92%      56.745ms       3.980us         14256  
+void at::native::vectorized_gather_kernel<16, l...         0.00%       0.000us         0.00%       0.000us       0.000us      55.469ms         7.74%      55.469ms       4.012us         13827  
+                                          aten::le         1.20%      49.931ms         2.02%      83.994ms      12.152us      22.885ms         3.19%      22.885ms       3.311us          6912  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us      22.885ms         3.19%      22.885ms       3.311us          6912  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.165s
+Self CUDA time total: 716.440ms
+
+wall time per step        1388.60 ms
+GPU busy (kernel time)    1865.22 ms  (134% of wall)
+GPU idle                  -476.62 ms  (waiting on Python and kernel launches)
+kernel launches per step    34786  (-13.7 us idle each)
+trace: traces/decode-Qwen3-8B-b64-c2048-cuda.json (open at https://ui.perfetto.dev)
+=== roofline
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3 (peaks 989 TFLOP/s, 3.35 TB/s)
+matmul weights 15.14 GB, KV cache 147,456 B per token
+  engine prefill len   512 batch   1:   104.56 ms    74.86 TFLOP/s    145.5 GB/s  intensity  514.5       4897 tok/s  MFU   7.6%  MBU   4.3%
+  engine prefill len  4096 batch   1: out of memory
+  engine  decode len  2048 batch   1:    53.34 ms     0.31 TFLOP/s    289.4 GB/s  intensity    1.1         19 tok/s  MFU   0.0%  MBU   8.6%
+  engine  decode len  2048 batch   8: out of memory
+  engine  decode len  2048 batch  64: out of memory
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 7339.03it/s]
+ hf-sdpa prefill len   512 batch   1:    26.63 ms   293.92 TFLOP/s    571.2 GB/s  intensity  514.5      19226 tok/s  MFU  29.7%  MBU  17.1%
+ hf-sdpa prefill len  4096 batch   1:   141.61 ms   472.75 TFLOP/s    111.2 GB/s  intensity 4253.2      28925 tok/s  MFU  47.8%  MBU   3.3%
+ hf-sdpa  decode len  2048 batch   1:    25.59 ms     0.64 TFLOP/s    603.3 GB/s  intensity    1.1         39 tok/s  MFU   0.1%  MBU  18.0%
+ hf-sdpa  decode len  2048 batch   8:    25.04 ms     5.22 TFLOP/s    701.0 GB/s  intensity    7.4        319 tok/s  MFU   0.5%  MBU  20.9%
+ hf-sdpa  decode len  2048 batch  64:    76.08 ms    13.75 TFLOP/s    453.1 GB/s  intensity   30.3        841 tok/s  MFU   1.4%  MBU  13.5%
+
+saved results/raw/roofline-NVIDIA_H100_80GB_HBM3-Qwen3-8B-bfloat16.json
+USDT:2026-11-28 04:59:03 2590:2590 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-28 05:03:37 2590:2590 SyncActivityProfilerHandler.cpp:46] profiler_stop
+name, clocks.max.sm [MHz], power.limit [W]
+NVIDIA H100 80GB HBM3, 1980 MHz, 700.00 W
+done: rsync results/ (and traces/ if you want them) back to the M1, then STOP THE POD

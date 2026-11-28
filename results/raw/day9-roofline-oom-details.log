@@ -1,0 +1,7 @@
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3 (peaks 989 TFLOP/s, 3.35 TB/s)
+matmul weights 15.14 GB, KV cache 147,456 B per token
+  engine prefill len  4096 batch   1: out of memory (81.2 GB allocated) CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 79.18 GiB of which 1.00 GiB is free. Including non-PyTorch memory, this process ha
+  engine  decode len  2048 batch   8: out of memory (82.7 GB allocated) CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 79.18 GiB of which 32.19 MiB is free. Including non-PyTorch memory, this process 
+  engine  decode len  2048 batch  64: out of memory (67.0 GB allocated) CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 79.18 GiB of which 30.19 MiB is free. Including non-PyTorch memory, this process 
+
+saved results/raw/roofline-NVIDIA_H100_80GB_HBM3-Qwen3-8B-bfloat16.json

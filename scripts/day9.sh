@@ -6,6 +6,8 @@ set -euo pipefail
 MODEL=${MODEL:-Qwen3-8B}
 if [ -n "${QUICK:-}" ]; then BATCHES="1 4"; CONTEXT=256; SWEEP=--quick; else BATCHES="1 8 64"; CONTEXT=2048; SWEEP=; fi
 export PATH="$HOME/.local/bin:$PATH"
+# /workspace on RunPod is a network filesystem: keep the venv (thousands of small files) on local disk
+[ -d /workspace ] && export UV_PROJECT_ENVIRONMENT=/root/venv-engine
 mkdir -p results/raw
 run() { local name=$1; shift; echo "=== $name"; uv run python "$@" 2>&1 | tee "results/raw/day9-$name.log"; }
 

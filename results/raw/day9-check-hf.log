@@ -1,0 +1,18 @@
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 8312.07it/s]
+Qwen3-8B torch.bfloat16 on cuda
+
+1. Logits, each prompt alone (no cache)
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'The key idea behind paged attention is'
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'def fibonacci(n):'
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'In 1969, the first humans to walk on the Moon were'
+   max |diff|   0.0000   top-1 agrees at  100% of positions   'The three primary colors are'
+
+2. Greedy generation, 32 tokens: Engine (all prompts batched) vs HF generate (one at a time)
+   identical                        'The key idea behind paged attention is'
+      ours: ' to reduce the memory usage by only storing the attention keys and values for the most recent $k$ tokens, where $k$ is a hyperparameter. This'
+   identical                        'def fibonacci(n):'
+      ours: '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
+   identical                        'In 1969, the first humans to walk on the Moon were'
+      ours: ' the Apollo 11 astronauts. The mission was a success, and the astronauts left behind a plaque on the lunar surface. The plaque was made of a special'
+   identical                        'The three primary colors are'
+      ours: ' red, yellow, and blue. When you mix two primary colors, you get a secondary color. What are the three secondary colors? Also, what happens when'

@@ -3,7 +3,7 @@
 #     bash scripts/pod_setup.sh
 #
 # Getting the code onto the pod (the repo is private, so don't put a GitHub token on a rented machine):
-#     on the M1:  rsync -az --exclude weights --exclude .venv -e "ssh -p <port>" ./ root@<pod-ip>:/workspace/engine
+#     on the M1:  rsync -az --no-owner --no-group --exclude weights --exclude .venv -e "ssh -p <port>" ./ root@<pod-ip>:/workspace/engine
 # Getting results back at the end of the session:
 #     on the M1:  rsync -az -e "ssh -p <port>" root@<pod-ip>:/workspace/engine/results/ ./results/
 set -euo pipefail
@@ -13,6 +13,8 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 # uv: the same lockfile as on the M1, so the same torch and transformers versions
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
+# /workspace on RunPod is a network filesystem: keep the venv (thousands of small files) on local disk
+[ -d /workspace ] && export UV_PROJECT_ENVIRONMENT=/root/venv-engine
 uv sync
 
 uv run python -c "import torch; assert torch.cuda.is_available(), 'no CUDA'; print('torch', torch.__version__, 'on', torch.cuda.get_device_name())"
