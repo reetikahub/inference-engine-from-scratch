@@ -1,7 +1,6 @@
 """Day 10: plot the Day 9 roofline sweep. Achieved FLOP/s against arithmetic intensity, under the H100's roof.
 
-Reads the sweep's text logs, since they're the one record that has both implementations' valid rows (see
-results/raw/README.md): the engine rows from day9-roofline-engine.log, the transformers rows from day9-roofline.log.
+Reads results/raw/day9-roofline.log, the one record with both implementations' valid rows (see results/raw/README.md).
 The FLOPs and bytes behind each point are the ideal ones (experiments/common.py), so a point below the roof is
 time lost to something the ideal doesn't count: launch gaps, extra copies, kernels below peak.
 
@@ -18,7 +17,7 @@ import matplotlib.pyplot as plt                                     # noqa: E402
 
 ROOT = Path(__file__).parent.parent
 RAW = ROOT / "results" / "raw"
-SOURCES = [("engine", RAW / "day9-roofline-engine.log"), ("hf-sdpa", RAW / "day9-roofline.log")]
+SOURCES = [("engine", RAW / "day9-roofline.log"), ("hf-sdpa", RAW / "day9-roofline.log")]
 ROW = re.compile(r"^\s*(\S+)\s+(prefill|decode) len\s+(\d+) batch\s+(\d+):\s+([\d.]+) ms\s+([\d.]+) TFLOP/s\s+"
                  r"([\d.]+) GB/s\s+intensity\s+([\d.]+)\s+(\d+) tok/s\s+MFU\s+([\d.]+)%\s+MBU\s+([\d.]+)%")
 PEAKS = re.compile(r"peaks ([\d.]+) TFLOP/s, ([\d.]+) TB/s")

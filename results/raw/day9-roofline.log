@@ -1,15 +1,12 @@
 Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3 (peaks 989 TFLOP/s, 3.35 TB/s)
 matmul weights 15.14 GB, KV cache 147,456 B per token
-  engine prefill len   512 batch   1:   104.56 ms    74.86 TFLOP/s    145.5 GB/s  intensity  514.5       4897 tok/s  MFU   7.6%  MBU   4.3%
-  engine prefill len  4096 batch   1: out of memory
-  engine  decode len  2048 batch   1:    53.34 ms     0.31 TFLOP/s    289.4 GB/s  intensity    1.1         19 tok/s  MFU   0.0%  MBU   8.6%
-  engine  decode len  2048 batch   8: out of memory
-  engine  decode len  2048 batch  64: out of memory
-Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 7339.03it/s]
+  engine prefill len   512 batch   1:    37.16 ms   210.63 TFLOP/s    409.3 GB/s  intensity  514.5      13778 tok/s  MFU  21.3%  MBU  12.2%
+  engine prefill len  4096 batch   1:   424.64 ms   157.65 TFLOP/s     37.1 GB/s  intensity 4253.2       9646 tok/s  MFU  15.9%  MBU   1.1%
+  engine  decode len  2048 batch   1:    40.14 ms     0.41 TFLOP/s    384.6 GB/s  intensity    1.1         25 tok/s  MFU   0.0%  MBU  11.5%
+  engine  decode len  2048 batch   8:   101.41 ms     1.29 TFLOP/s    173.1 GB/s  intensity    7.4         79 tok/s  MFU   0.1%  MBU   5.2%
+  engine  decode len  2048 batch  64:   598.75 ms     1.75 TFLOP/s     57.6 GB/s  intensity   30.3        107 tok/s  MFU   0.2%  MBU   1.7%
  hf-sdpa prefill len   512 batch   1:    26.63 ms   293.92 TFLOP/s    571.2 GB/s  intensity  514.5      19226 tok/s  MFU  29.7%  MBU  17.1%
  hf-sdpa prefill len  4096 batch   1:   141.61 ms   472.75 TFLOP/s    111.2 GB/s  intensity 4253.2      28925 tok/s  MFU  47.8%  MBU   3.3%
  hf-sdpa  decode len  2048 batch   1:    25.59 ms     0.64 TFLOP/s    603.3 GB/s  intensity    1.1         39 tok/s  MFU   0.1%  MBU  18.0%
  hf-sdpa  decode len  2048 batch   8:    25.04 ms     5.22 TFLOP/s    701.0 GB/s  intensity    7.4        319 tok/s  MFU   0.5%  MBU  20.9%
  hf-sdpa  decode len  2048 batch  64:    76.08 ms    13.75 TFLOP/s    453.1 GB/s  intensity   30.3        841 tok/s  MFU   1.4%  MBU  13.5%
-
-saved results/raw/roofline-NVIDIA_H100_80GB_HBM3-Qwen3-8B-bfloat16.json
