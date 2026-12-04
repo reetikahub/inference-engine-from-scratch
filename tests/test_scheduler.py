@@ -62,6 +62,32 @@ def test_stop_token_finishes_early():
     assert bm.num_free_blocks == 64
 
 
+def test_ignore_eos_runs_to_max_tokens():
+    bm, sched = make()
+    seq = request(0, 5, 3)
+    seq.ignore_eos = True
+    sched.add(seq)
+    for _ in range(3):
+        _, finished = run_step(sched, token=EOS)
+    assert finished == [seq] and seq.finish_reason == "length" and seq.output == [EOS] * 3
+
+
+def test_abort_frees_running_and_drops_waiting():
+    """A client disconnects: its request leaves the scheduler wherever it is, and its blocks come back."""
+    bm, sched = make(max_num_seqs=1)
+    running, waiting = request(0, 6, 10), request(1, 3, 10)
+    sched.add(running)
+    sched.add(waiting)
+    run_step(sched)
+    assert running.status == Status.RUNNING and waiting.status == Status.WAITING
+    sched.abort(running)
+    sched.abort(waiting)
+    assert running.finish_reason == waiting.finish_reason == "abort"
+    assert sched.running == [] and sched.waiting == [] and not sched.has_work()
+    assert bm.num_free_blocks == 64
+    sched.abort(running)                                # aborting twice does nothing
+
+
 def test_finished_place_refilled_next_step():
     """Continuous batching: sequence 0 finishes after step 1, and sequence 2 takes its place in step 2."""
     _, sched = make(max_num_seqs=2)

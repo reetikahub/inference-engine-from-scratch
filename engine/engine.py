@@ -43,8 +43,8 @@ class Engine:
         self.generator = torch.Generator().manual_seed(seed)          # sampling runs on the CPU
         self.next_id = 0
 
-    def add_request(self, prompt, max_tokens, temperature=0.0, top_p=1.0):
-        seq = Sequence(self.next_id, list(prompt), max_tokens, temperature, top_p)
+    def add_request(self, prompt, max_tokens, temperature=0.0, top_p=1.0, ignore_eos=False):
+        seq = Sequence(self.next_id, list(prompt), max_tokens, temperature, top_p, ignore_eos=ignore_eos)
         self.next_id += 1
         self.scheduler.add(seq)
         return seq

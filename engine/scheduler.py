@@ -45,6 +45,7 @@ class Sequence:
     status: Status = Status.WAITING
     num_cached: int = 0
     finish_reason: str = None       # "stop" (a stop token) or "length" (max_tokens)
+    ignore_eos: bool = False        # benchmarks: always generate exactly max_tokens
 
     @property
     def tokens(self):
@@ -85,6 +86,19 @@ class Scheduler:
         else: 
             self.waiting.append(seq)
             seq.status =  Status.WAITING
+
+    def abort(self, seq):
+        """Drop a request whose client went away: out of waiting or running, its blocks freed, reason "abort".
+        A sequence that already finished is left as it is."""
+        if seq.status == Status.FINISHED:
+            return
+        if seq.status == Status.RUNNING:
+            self.running.remove(seq)
+            self.block_manager.free(seq.seq_id)
+        else:
+            self.waiting.remove(seq)
+        seq.status = Status.FINISHED
+        seq.finish_reason = "abort"
 
     def has_work(self):
         """True while anything is waiting or running."""
@@ -141,7 +155,7 @@ class Scheduler:
             seq.num_cached = seq.num_cached + seq.num_new
             seq.output.append(token)
 
-            if token in self.eos_token_ids:
+            if token in self.eos_token_ids and not seq.ignore_eos:
                 seq.finish_reason = "stop"
 
             elif len(seq.output) >= seq.max_tokens:
