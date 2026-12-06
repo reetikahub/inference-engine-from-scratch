@@ -210,3 +210,94 @@ def test_random_workload():
         assert s.status == Status.FINISHED
         assert len(s.output) == s.max_tokens or s.output[-1] == EOS
         assert s.finish_reason == ("stop" if s.output[-1] == EOS else "length")
+
+
+# ---- prefix caching in the scheduler (Day 15) ----
+
+S = list(range(200, 212))       # a 12-token "system prompt": 3 full blocks of 4
+
+
+def make_cached(**kw):
+    bm = BlockManager(kw.pop("num_blocks", 64), 4)
+    return bm, Scheduler(bm, kw.pop("max_num_seqs", 8), kw.pop("max_num_tokens", 64), eos_token_ids=(EOS,),
+                         prefix_caching=True)
+
+
+def test_cached_prompt_tokens_are_skipped():
+    bm, sched = make_cached()
+    sched.add(Sequence(0, S + [1], 1))
+    run_step(sched)                                     # prefills, finishes, and its blocks stay cached
+    seq = Sequence(1, S + [2], 3)
+    sched.add(seq)
+    [(got, slots)] = sched.schedule()
+    assert got is seq and len(slots) == 1               # only the 13th token runs through the model
+    assert slots == slots_from_table(bm.block_table(1), 12, 1, 4)
+    assert seq.num_cached == 12 and seq.num_new == 1 and seq.cached_prompt_tokens == 12
+
+
+def test_shares_with_a_running_sequence():
+    bm, sched = make_cached()
+    sched.add(Sequence(0, S + [1], 10))
+    run_step(sched)
+    sched.add(Sequence(1, S + [2], 10))
+    batch, _ = run_step(sched)
+    assert [len(slots) for _, slots in batch] == [1, 1]  # a decode, and a 1-token prefill
+    assert bm.block_table(1)[:3] == bm.block_table(0)[:3]
+    assert [bm.ref_count(b) for b in bm.block_table(0)[:3]] == [2, 2, 2]
+
+
+def test_cached_tokens_free_up_the_token_budget():
+    """Budget 16: two 13-token prompts can't both prefill in one step (26 tokens), but with 12 of each cached
+    they need 1 token each."""
+    _, sched = make_cached(max_num_tokens=16)
+    sched.add(Sequence(0, S + [1], 1))
+    run_step(sched)
+    sched.add(Sequence(1, S + [2], 1))
+    sched.add(Sequence(2, S + [3], 1))
+    batch, _ = run_step(sched)
+    assert [(s.seq_id, len(slots)) for s, slots in batch] == [(1, 1), (2, 1)]
+
+
+def test_failed_admission_undoes_the_share():
+    """B matches 1 cached block but still needs 9 tokens, and A's 14-token prefill leaves 2 in the budget: B
+    waits. Its share must be undone (no table, the cached block still free), and next step it's admitted."""
+    bm, sched = make_cached(max_num_tokens=16)
+    sched.add(Sequence(0, S[:4] + [1], 1))              # caches S's first block
+    run_step(sched)
+    a, b = Sequence(1, list(range(500, 514)), 5), Sequence(2, S + [2], 5)
+    sched.add(a)
+    sched.add(b)
+    batch, _ = run_step(sched)
+    assert [s for s, _ in batch] == [a]
+    assert b.status == Status.WAITING and b.num_cached == 0 and sched.waiting == [b]
+    with pytest.raises(KeyError):
+        bm.block_table(2)
+    assert bm.num_free_blocks == 64 - 4                 # only A's 4 blocks are in use
+    batch, _ = run_step(sched)
+    assert [(s, len(slots)) for s, slots in batch] == [(a, 1), (b, 9)]
+    assert b.cached_prompt_tokens == 4
+
+
+def test_a_finished_reply_is_cached_for_the_next_turn():
+    """6 prompt tokens + 3 outputs: the K/V of the first 8 are in the cache when it finishes (the last output was
+    sampled but never run). The next turn sends the whole conversation back and reuses both blocks."""
+    _, sched = make_cached()
+    first = Sequence(0, S[:6], 3)
+    sched.add(first)
+    for _ in range(3):
+        run_step(sched)
+    assert first.status == Status.FINISHED
+    nxt = Sequence(1, first.tokens + [9], 2)            # S[:6] + 3 replies + the user's next message
+    sched.add(nxt)
+    batch, _ = run_step(sched)
+    assert len(batch[0][1]) == 2 and nxt.cached_prompt_tokens == 8
+
+
+def test_prefix_caching_is_off_by_default():
+    _, sched = make()
+    sched.add(Sequence(0, S + [1], 1))
+    run_step(sched)
+    seq = Sequence(1, S + [2], 1)
+    sched.add(seq)
+    batch, _ = run_step(sched)
+    assert len(batch[0][1]) == 13 and seq.cached_prompt_tokens == 0

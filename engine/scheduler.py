@@ -22,6 +22,19 @@ Policy for A0 (no chunked prefill and no preemption; both come in A2):
 Reserving the worst case means a running sequence can never run out of blocks halfway through, so A0 needs no
 preemption. The price is memory: most requests stop before max_tokens, so reserved blocks sit unused, and fewer
 requests run at once than the cache could hold. A2 drops the reservation and preempts instead.
+
+Prefix caching (A2, Day 15; only when prefix_caching=True):
+    - Admission: a waiting sequence that passes the max_num_seqs and block checks first calls
+      block_manager.share_prefix(seq_id, seq.prompt). The tokens it returns are already in the cache: set
+      seq.num_cached (and seq.cached_prompt_tokens) to it, so seq.num_new and the token-budget check count only the
+      rest, and append slots for just those. If the token budget then doesn't fit, undo the share
+      (block_manager.free, num_cached back to 0): the sequence stays first in waiting and tries again next step.
+    - postprocess: after a sequence's tokens are recorded, block_manager.cache_full_blocks(seq_id,
+      seq.tokens[:seq.num_cached]) registers the blocks that are now full. The token just sampled isn't included:
+      its K/V are computed in the next step. Register BEFORE freeing a finished sequence, so its blocks (its reply
+      too) stay cached for the next request: a chat's next turn starts with this whole conversation.
+    - The worst-case reservation still counts every block a sequence's table could reach, shared ones included.
+      Shared blocks are counted once per sharer: safe, just conservative. Day 17 replaces the reservation anyway.
 """
 from dataclasses import dataclass, field
 from enum import Enum
@@ -46,6 +59,7 @@ class Sequence:
     num_cached: int = 0
     finish_reason: str = None       # "stop" (a stop token) or "length" (max_tokens)
     ignore_eos: bool = False        # benchmarks: always generate exactly max_tokens
+    cached_prompt_tokens: int = 0   # prompt tokens found in the prefix cache at admission (not recomputed)
 
     @property
     def tokens(self):
@@ -60,8 +74,10 @@ class Sequence:
 class Scheduler:
     """Attributes the tests read: waiting (list, arrival order) and running (list)."""
 
-    def __init__(self, block_manager, max_num_seqs, max_num_tokens, eos_token_ids=(), static=False):
+    def __init__(self, block_manager, max_num_seqs, max_num_tokens, eos_token_ids=(), static=False,
+                 prefix_caching=False):
         """Raises ValueError if max_num_tokens < max_num_seqs (every running sequence's decode must fit in a step)."""
+        self.prefix_caching = prefix_caching
         self.block_manager = block_manager
         self.max_num_seqs = max_num_seqs
         self.max_num_tokens = max_num_tokens
@@ -129,15 +145,23 @@ class Scheduler:
         while self.waiting:
             seq = self.waiting[0]
             blocks_left = self.block_manager.num_blocks - reserved_blocks
-            if max_seqs_this_step<self.max_num_seqs and max_tokens_this_step+seq.num_new<= self.max_num_tokens and self._worst_case_blocks(seq)<=blocks_left:
-                slots = self.block_manager.append(seq.seq_id, seq.num_new)
-                allocated.append((seq, slots))
-                seq.status = Status.RUNNING
-                self.running.append(seq)
-                self.waiting.pop(0)
-                max_seqs_this_step += 1
-                max_tokens_this_step += seq.num_new
-                reserved_blocks += self._worst_case_blocks(seq)
+            if max_seqs_this_step<self.max_num_seqs and self._worst_case_blocks(seq)<=blocks_left:
+                cached = self.block_manager.share_prefix(seq.seq_id, seq.prompt)
+                seq.num_cached = cached
+                if max_tokens_this_step+seq.num_new<= self.max_num_tokens:
+                    slots = self.block_manager.append(seq.seq_id, seq.num_new)
+                    allocated.append((seq, slots))
+                    seq.status = Status.RUNNING
+                    self.running.append(seq)
+                    self.waiting.pop(0)
+                    max_seqs_this_step += 1
+                    max_tokens_this_step += seq.num_new
+                    reserved_blocks += self._worst_case_blocks(seq)
+                    seq.cached_prompt_tokens = cached
+                else: 
+                    self.block_manager.free(seq.seq_id)
+                    seq.num_cached = 0
+                    break
             else: 
                 break       
         return allocated
@@ -154,6 +178,8 @@ class Scheduler:
         for seq,token in zip(seqs, tokens):
             seq.num_cached = seq.num_cached + seq.num_new
             seq.output.append(token)
+            if self.prefix_caching:
+                self.block_manager.cache_full_blocks(seq.seq_id, seq.tokens[:seq.num_cached])
 
             if token in self.eos_token_ids and not seq.ignore_eos:
                 seq.finish_reason = "stop"

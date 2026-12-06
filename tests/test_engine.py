@@ -84,3 +84,24 @@ def test_stop_token(model, prompts):
     while engine.scheduler.has_work():
         engine.step()
     assert seq.output == [first] and seq.finish_reason == "stop"
+
+
+@needs_weights
+def test_prefix_caching_matches_alone(model, prompts):
+    """Day 15's done-when: requests sharing a system prompt skip its cached tokens and still produce exactly
+    what each produces alone. The first request fills the cache; the rest arrive after it finished."""
+    tok = AutoTokenizer.from_pretrained(WEIGHTS)
+    system = tok("You are a concise assistant. Answer every question in one short sentence.\n").input_ids
+    shared = [system + p for p in prompts]              # token ids joined, so the prefix is exactly the same
+    engine = Engine(model, num_blocks=64, block_size=4, max_num_seqs=3, max_num_tokens=64)
+    first = engine.add_request(shared[0], MAX_TOKENS[0])
+    while engine.scheduler.has_work():
+        engine.step()
+    rest = [engine.add_request(p, n) for p, n in zip(shared[1:], MAX_TOKENS[1:])]
+    while engine.scheduler.has_work():
+        engine.step()
+    assert first.cached_prompt_tokens == 0
+    for seq, p, n in zip([first] + rest, shared, MAX_TOKENS):
+        assert seq.output == alone(model, p, n)
+    assert all(seq.cached_prompt_tokens >= len(system) // 4 * 4 for seq in rest)
+    assert engine.blocks.num_free_blocks == 64          # cached blocks are free: any request may evict them

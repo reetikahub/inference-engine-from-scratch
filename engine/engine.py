@@ -33,13 +33,14 @@ def sample(logits, temperature, top_p, generator=None):
 
 class Engine:
     def __init__(self, model, num_blocks, block_size=16, max_num_seqs=32, max_num_tokens=2048,
-                 eos_token_ids=(), seed=0, static=False):
+                 eos_token_ids=(), seed=0, static=False, prefix_caching=True):
         self.model = model
         param = next(model.parameters())
         self.device = param.device
         self.cache = KVCache(model.cfg, num_blocks, block_size, param.dtype, self.device)
         self.blocks = BlockManager(num_blocks, block_size)
-        self.scheduler = Scheduler(self.blocks, max_num_seqs, max_num_tokens, eos_token_ids, static=static)
+        self.scheduler = Scheduler(self.blocks, max_num_seqs, max_num_tokens, eos_token_ids, static=static,
+                                   prefix_caching=prefix_caching)
         self.generator = torch.Generator().manual_seed(seed)          # sampling runs on the CPU
         self.next_id = 0
 
@@ -91,3 +92,4 @@ class Engine:
         while self.scheduler.has_work():
             self.step()
         return [seq.output for seq in seqs]
+
