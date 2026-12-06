@@ -301,3 +301,155 @@ def test_prefix_caching_is_off_by_default():
     sched.add(seq)
     batch, _ = run_step(sched)
     assert len(batch[0][1]) == 13 and seq.cached_prompt_tokens == 0
+
+
+# ---- chunked prefill (Day 16) ----
+
+def make_chunked(num_blocks=64, max_num_seqs=8, max_num_tokens=8, prefix_caching=False):
+    bm = BlockManager(num_blocks, 4)
+    return bm, Scheduler(bm, max_num_seqs, max_num_tokens, eos_token_ids=(EOS,), prefix_caching=prefix_caching,
+                         chunked_prefill=True)
+
+
+def sizes(batch):
+    """[(seq_id, tokens it runs this step), ...]"""
+    return [(s.seq_id, len(slots)) for s, slots in batch]
+
+
+def test_long_prompt_runs_in_chunks():
+    """Budget 8, a 20-token prompt: chunks of 8, 8 and 4. The tokens sampled after the first two chunks are thrown
+    away (here stop tokens: they must not finish it); the first real output comes after the last chunk."""
+    bm, sched = make_chunked()
+    seq = request(0, 20, 2)
+    sched.add(seq)                                      # longer than the budget: fine with chunking
+
+    for step, start in enumerate([0, 8]):
+        batch, finished = run_step(sched, token=EOS)
+        assert batch[0][1] == slots_from_table(bm.block_table(0), start, 8, 4)
+        assert seq.num_scheduled == 8 and seq.num_cached == start + 8
+        assert seq.output == [] and finished == [] and seq.status == Status.RUNNING
+
+    batch, _ = run_step(sched)
+    assert batch[0][1] == slots_from_table(bm.block_table(0), 16, 4, 4)
+    assert seq.num_cached == 20 and seq.output == [TOKEN]
+
+    batch, finished = run_step(sched)                   # a normal decode
+    assert sizes(batch) == [(0, 1)] and finished == [seq] and seq.output == [TOKEN, TOKEN]
+    assert bm.num_free_blocks == 64
+
+
+def test_add_with_chunking():
+    _, sched = make_chunked(num_blocks=4, max_num_tokens=8)
+    sched.add(request(0, 12, 4))                        # 12 > 8 is fine: ceil(16 / 4) = 4 blocks
+    with pytest.raises(ValueError):
+        sched.add(request(1, 14, 4))                    # 5 blocks never fit, chunked or not
+
+
+def test_decodes_go_first_and_the_chunk_takes_the_rest():
+    _, sched = make_chunked()
+    sched.add(request(0, 4, 10))
+    run_step(sched)
+    b = request(1, 20, 2)
+    sched.add(b)
+    assert sizes(run_step(sched)[0]) == [(0, 1), (1, 7)]
+    assert sizes(run_step(sched)[0]) == [(0, 1), (1, 7)]
+    assert b.output == []
+    assert sizes(run_step(sched)[0]) == [(0, 1), (1, 6)]
+    assert b.num_cached == 20 and b.output == [TOKEN]
+
+
+def test_a_new_request_gets_what_is_left():
+    """Two 6-token prompts, budget 8: A prefills whole, B gets the 2 tokens left and finishes its prompt next step,
+    after A's decode."""
+    _, sched = make_chunked()
+    a, b = request(0, 6, 3), request(1, 6, 3)
+    sched.add(a)
+    sched.add(b)
+    assert sizes(run_step(sched)[0]) == [(0, 6), (1, 2)]
+    assert b.status == Status.RUNNING and b.output == [] and a.output == [TOKEN]
+    assert sizes(run_step(sched)[0]) == [(0, 1), (1, 4)]
+    assert b.output == [TOKEN]
+
+
+def test_a_prefill_in_progress_goes_before_new_requests():
+    """A's 20-token prompt takes the whole budget for two steps; C (4 tokens) waits, FCFS, and is never admitted
+    with 0 tokens. Step 3: A's last 4, then C's 4."""
+    bm, sched = make_chunked()
+    a, c = request(0, 20, 2), request(1, 4, 2)
+    sched.add(a)
+    sched.add(c)
+    for _ in range(2):
+        assert sizes(run_step(sched)[0]) == [(0, 8)]
+        assert c.status == Status.WAITING and bm.num_tokens(1) == 0
+    assert sizes(run_step(sched)[0]) == [(0, 4), (1, 4)]
+    assert sizes(run_step(sched)[0]) == [(0, 1), (1, 1)]
+
+
+def test_chunks_after_a_prefix_cache_hit():
+    """S (12 tokens, 3 blocks) is cached by a first request. A 22-token prompt starting with S needs only its
+    last 10 tokens: chunks of 8 and 2."""
+    _, sched = make_chunked(prefix_caching=True)
+    sched.add(Sequence(0, S + [1], 1))
+    assert sizes(run_step(sched)[0]) == [(0, 8)]
+    assert sizes(run_step(sched)[0]) == [(0, 5)]       # 13 tokens, then it finishes; its 3 full blocks stay cached
+    seq = Sequence(1, S + list(range(1, 11)), 1)
+    sched.add(seq)
+    assert sizes(run_step(sched)[0]) == [(1, 8)]
+    assert seq.cached_prompt_tokens == 12 and seq.output == []
+    assert sizes(run_step(sched)[0]) == [(1, 2)]
+    assert seq.output == [TOKEN]
+
+
+def test_a_chunks_blocks_are_shareable_once_computed():
+    """A's first chunk computes 2 full blocks of S, registered at once: B, arriving while A is still in prefill,
+    shares them. A's third block isn't computed yet, so B can't have it."""
+    _, sched = make_chunked(prefix_caching=True)
+    a, b = Sequence(0, S + [1], 4), Sequence(1, S + [2], 4)
+    sched.add(a)
+    run_step(sched)                                     # A: tokens 0-7
+    sched.add(b)
+    assert sizes(run_step(sched)[0]) == [(0, 5), (1, 3)]
+    assert b.cached_prompt_tokens == 8
+
+
+def test_random_workload_chunked():
+    """Like test_random_workload, with prompts up to 3x the budget."""
+    rng = random.Random(1)
+    num_blocks, bs, max_seqs, budget = 40, 4, 6, 16
+    bm, sched = make_chunked(num_blocks, max_seqs, budget)
+    seqs = [request(i, rng.randint(1, 48), rng.randint(1, 15)) for i in range(60)]
+    for s in seqs:
+        sched.add(s)
+    admitted = []
+    for _ in range(10_000):
+        if not sched.has_work():
+            break
+        batch = sched.schedule()
+        assert batch, "work is waiting but nothing was scheduled"
+        assert len(sched.running) <= max_seqs
+        assert sum(len(slots) for _, slots in batch) <= budget
+        assert sum(math.ceil((len(s.prompt) + s.max_tokens) / bs) for s in sched.running) <= num_blocks
+        all_slots = [x for _, slots in batch for x in slots]
+        assert len(all_slots) == len(set(all_slots))
+        before = {}
+        for s, slots in batch:
+            assert s.status == Status.RUNNING
+            assert 1 <= len(slots) == s.num_scheduled <= s.num_new
+            assert bm.num_tokens(s.seq_id) == s.num_cached + s.num_scheduled
+            assert slots == slots_from_table(bm.block_table(s.seq_id), s.num_cached, s.num_scheduled, bs)
+            if s.num_cached == 0:
+                admitted.append(s.seq_id)
+            before[s.seq_id] = len(s.output)
+        tokens = [EOS if rng.random() < 0.05 else TOKEN for _ in batch]
+        finished = sched.postprocess([s for s, _ in batch], tokens)
+        for s, _ in batch:                              # a token only once the whole prompt is in
+            assert len(s.output) == before[s.seq_id] + (s.num_cached >= len(s.prompt))
+        for s in finished:
+            assert s.status == Status.FINISHED and s not in sched.running
+    else:
+        pytest.fail("never finished")
+    assert admitted == list(range(60))
+    assert bm.num_free_blocks == num_blocks
+    for s in seqs:
+        assert s.status == Status.FINISHED and s.num_cached >= len(s.prompt)
+        assert len(s.output) == s.max_tokens or s.output[-1] == EOS

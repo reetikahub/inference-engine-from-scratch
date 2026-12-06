@@ -33,14 +33,14 @@ def sample(logits, temperature, top_p, generator=None):
 
 class Engine:
     def __init__(self, model, num_blocks, block_size=16, max_num_seqs=32, max_num_tokens=2048,
-                 eos_token_ids=(), seed=0, static=False, prefix_caching=True):
+                 eos_token_ids=(), seed=0, static=False, prefix_caching=True, chunked_prefill=False):
         self.model = model
         param = next(model.parameters())
         self.device = param.device
         self.cache = KVCache(model.cfg, num_blocks, block_size, param.dtype, self.device)
         self.blocks = BlockManager(num_blocks, block_size)
         self.scheduler = Scheduler(self.blocks, max_num_seqs, max_num_tokens, eos_token_ids, static=static,
-                                   prefix_caching=prefix_caching)
+                                   prefix_caching=prefix_caching, chunked_prefill=chunked_prefill)
         self.generator = torch.Generator().manual_seed(seed)          # sampling runs on the CPU
         self.next_id = 0
 
@@ -59,12 +59,13 @@ class Engine:
             return []
         tokens, positions, slots, query_start = [], [], [], [0]
         for seq, seq_slots in batch:
-            tokens += seq.tokens[seq.num_cached:]
-            positions += range(seq.num_cached, len(seq.tokens))
+            end = seq.num_cached + seq.num_scheduled    # a prefill chunk may stop short of the prompt's end
+            tokens += seq.tokens[seq.num_cached:end]
+            positions += range(seq.num_cached, end)
             slots += seq_slots
             query_start.append(len(tokens))
         seqs = [seq for seq, _ in batch]
-        context_lens = [len(seq.tokens) for seq in seqs]
+        context_lens = [seq.num_cached + seq.num_scheduled for seq in seqs]
         block_tables = [self.blocks.block_table(seq.seq_id) for seq in seqs]
         width = max(len(t) for t in block_tables)                       # pad every table to the longest
         meta = AttentionMetadata(

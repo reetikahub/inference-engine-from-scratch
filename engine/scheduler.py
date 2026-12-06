@@ -35,6 +35,29 @@ Prefix caching (A2, Day 15; only when prefix_caching=True):
       too) stay cached for the next request: a chat's next turn starts with this whole conversation.
     - The worst-case reservation still counts every block a sequence's table could reach, shared ones included.
       Shared blocks are counted once per sharer: safe, just conservative. Day 17 replaces the reservation anyway.
+
+Chunked prefill (A2, Day 16; only when chunked_prefill=True). Without it, a 2000-token prompt is prefilled in one
+step, and every running sequence waits for that step: one long prefill freezes every stream (the stall in
+test_bench's test_a_stall_shows_in_itl_not_tpot). With it, max_num_tokens caps every step, so it caps how long a
+step takes, and a prompt longer than the budget is prefilled over several steps, a chunk at a time, next to the
+decodes (SARATHI; vLLM V1 and SGLang do it by default).
+
+    - seq.num_scheduled is how many tokens a sequence runs this step: schedule() sets it for every sequence it
+      returns, and len(slots) == seq.num_scheduled. Without chunking it's always seq.num_new. With chunking it's
+      min(seq.num_new, budget left), so a sequence can be RUNNING with part of its prompt not yet computed.
+    - The order a step is filled in:
+        1. running sequences, in running order, min(seq.num_new, budget left) tokens each: 1 for a decode, the
+           next chunk for one still in prefill. Only the most recently admitted sequence can be mid-prefill (its
+           chunk took all the budget that was left, so nothing was admitted after it), so it's last in running:
+           the decodes come first, and at most max_num_seqs - 1 of them leave it at least 1 token, because
+           max_num_tokens >= max_num_seqs. So every running sequence runs every step.
+        2. waiting sequences, admitted as before (max_num_seqs, the reservation, FCFS), while budget is left; a
+           new one's first chunk is min(num_new, budget left), after any prefix-cache share. A sequence is never
+           admitted with 0 tokens: with no budget left, admission stops.
+    - postprocess: num_cached goes up by num_scheduled. A sequence whose prompt isn't finished yet (num_cached <
+      len(prompt)) gets no token: the sampled one is thrown away (its logits came from the middle of the
+      prompt), it can't finish, and a stop token there means nothing. Its full blocks are still registered.
+    - add(): a prompt longer than max_num_tokens is fine now; the worst-case-blocks check still applies.
 """
 from dataclasses import dataclass, field
 from enum import Enum
@@ -60,6 +83,7 @@ class Sequence:
     finish_reason: str = None       # "stop" (a stop token) or "length" (max_tokens)
     ignore_eos: bool = False        # benchmarks: always generate exactly max_tokens
     cached_prompt_tokens: int = 0   # prompt tokens found in the prefix cache at admission (not recomputed)
+    num_scheduled: int = 0          # tokens it runs in the current step (set by schedule(); <= num_new)
 
     @property
     def tokens(self):
@@ -75,9 +99,10 @@ class Scheduler:
     """Attributes the tests read: waiting (list, arrival order) and running (list)."""
 
     def __init__(self, block_manager, max_num_seqs, max_num_tokens, eos_token_ids=(), static=False,
-                 prefix_caching=False):
+                 prefix_caching=False, chunked_prefill=False):
         """Raises ValueError if max_num_tokens < max_num_seqs (every running sequence's decode must fit in a step)."""
         self.prefix_caching = prefix_caching
+        self.chunked_prefill = chunked_prefill
         self.block_manager = block_manager
         self.max_num_seqs = max_num_seqs
         self.max_num_tokens = max_num_tokens
@@ -97,7 +122,9 @@ class Scheduler:
         Raises ValueError for a request that could never run: max_tokens < 1, a prompt longer than max_num_tokens,
         or a worst case needing more blocks than the cache has.
         """
-        if seq.max_tokens<1 or len(seq.prompt) > self.max_num_tokens or self._worst_case_blocks(seq)>self.block_manager.num_blocks:
+        if seq.max_tokens<1 or self._worst_case_blocks(seq)>self.block_manager.num_blocks:
+            raise ValueError
+        if len(seq.prompt) > self.max_num_tokens and not self.chunked_prefill:
             raise ValueError
         else: 
             self.waiting.append(seq)
@@ -129,13 +156,18 @@ class Scheduler:
         seq.num_new entries. Admitted sequences move from waiting to running. Returns [] when nothing can run.
         """
         allocated = []
-        max_tokens_this_step = 0
         max_seqs_this_step = 0
         reserved_blocks = 0
+        budget_left = self.max_num_tokens
         for seq in self.running:
-            slots = self.block_manager.append(seq.seq_id, 1)
+            if self.chunked_prefill:
+                n = min(seq.num_new, budget_left)
+            else: 
+                n = 1
+            seq.num_scheduled = n
+            slots = self.block_manager.append(seq.seq_id, n)
             allocated.append((seq, slots))
-            max_tokens_this_step += 1
+            budget_left = budget_left - n
             max_seqs_this_step += 1
             reserved_blocks += self._worst_case_blocks(seq)
 
@@ -148,14 +180,20 @@ class Scheduler:
             if max_seqs_this_step<self.max_num_seqs and self._worst_case_blocks(seq)<=blocks_left:
                 cached = self.block_manager.share_prefix(seq.seq_id, seq.prompt)
                 seq.num_cached = cached
-                if max_tokens_this_step+seq.num_new<= self.max_num_tokens:
-                    slots = self.block_manager.append(seq.seq_id, seq.num_new)
+                n = 0
+                if self.chunked_prefill and seq.num_new>0 and budget_left>0:
+                    n = min(seq.num_new, budget_left)
+                if self.chunked_prefill==False and seq.num_new<= budget_left: 
+                    n = seq.num_new
+                if n>0:
+                    seq.num_scheduled = n
+                    slots = self.block_manager.append(seq.seq_id, n)
                     allocated.append((seq, slots))
                     seq.status = Status.RUNNING
                     self.running.append(seq)
                     self.waiting.pop(0)
                     max_seqs_this_step += 1
-                    max_tokens_this_step += seq.num_new
+                    budget_left = budget_left - n
                     reserved_blocks += self._worst_case_blocks(seq)
                     seq.cached_prompt_tokens = cached
                 else: 
@@ -176,11 +214,14 @@ class Scheduler:
         """
         finished_sequences = []
         for seq,token in zip(seqs, tokens):
-            seq.num_cached = seq.num_cached + seq.num_new
-            seq.output.append(token)
+            seq.num_cached = seq.num_cached + seq.num_scheduled
             if self.prefix_caching:
                 self.block_manager.cache_full_blocks(seq.seq_id, seq.tokens[:seq.num_cached])
-
+            
+            if seq.num_cached < len(seq.prompt):
+                continue
+            
+            seq.output.append(token)
             if token in self.eos_token_ids and not seq.ignore_eos:
                 seq.finish_reason = "stop"
 

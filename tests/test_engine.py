@@ -105,3 +105,22 @@ def test_prefix_caching_matches_alone(model, prompts):
         assert seq.output == alone(model, p, n)
     assert all(seq.cached_prompt_tokens >= len(system) // 4 * 4 for seq in rest)
     assert engine.blocks.num_free_blocks == 64          # cached blocks are free: any request may evict them
+
+
+@needs_weights
+@pytest.mark.parametrize("prefix_caching", [False, True])
+def test_chunked_prefill_matches_alone(model, prompts, prefix_caching):
+    """Day 16's done-when: with a budget of 8 tokens a step, every prompt (system prompt + question, 20+ tokens)
+    is prefilled in chunks next to other requests' decodes, and still produces exactly what it produces alone."""
+    tok = AutoTokenizer.from_pretrained(WEIGHTS)
+    system = tok("You are a concise assistant. Answer every question in one short sentence.\n").input_ids
+    shared = [system + p for p in prompts]
+    engine = Engine(model, num_blocks=64, block_size=4, max_num_seqs=3, max_num_tokens=8,
+                    prefix_caching=prefix_caching, chunked_prefill=True)
+    seqs = [engine.add_request(p, n) for p, n in zip(shared, MAX_TOKENS)]
+    while engine.scheduler.has_work():
+        engine.step()
+    assert min(len(p) for p in shared) > 8               # every prompt really was chunked
+    for seq, p, n in zip(seqs, shared, MAX_TOKENS):
+        assert seq.output == alone(model, p, n)
+    assert engine.blocks.num_free_blocks == 64

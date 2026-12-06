@@ -185,7 +185,7 @@ def error(message, status=400):
 
 
 def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, block_size=16, max_num_seqs=32,
-               max_num_tokens=2048, seed=0, prefix_caching=True):
+               max_num_tokens=2048, seed=0, prefix_caching=True, chunked_prefill=False):
     model_path = Path(model_path)
     model_name = model_path.name
     tokenizer = AutoTokenizer.from_pretrained(model_path)
@@ -194,7 +194,7 @@ def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, bl
     eos = eos if isinstance(eos, list) else [eos]
     model = load(model_path, dtype, device)
     engine = AsyncEngine(Engine(model, num_blocks, block_size, max_num_seqs, max_num_tokens, eos, seed,
-                                prefix_caching=prefix_caching))
+                                prefix_caching=prefix_caching, chunked_prefill=chunked_prefill))
 
     @contextlib.asynccontextmanager
     async def lifespan(app):
@@ -284,6 +284,7 @@ def main():
     ap.add_argument("--max-num-seqs", type=int, default=32)
     ap.add_argument("--max-num-tokens", type=int, default=2048)
     ap.add_argument("--no-prefix-caching", action="store_true")
+    ap.add_argument("--chunked-prefill", action="store_true", help="split long prompts across steps (Day 16)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
@@ -293,7 +294,8 @@ def main():
     path = Path(args.model) if Path(args.model).exists() else ROOT / "weights" / args.model
     dtype = DTYPES[args.dtype or ("bf16" if args.device.startswith("cuda") else "fp32")]
     app = create_app(path, args.device, dtype, args.num_blocks, args.block_size, args.max_num_seqs,
-                     args.max_num_tokens, prefix_caching=not args.no_prefix_caching)
+                     args.max_num_tokens, prefix_caching=not args.no_prefix_caching,
+                     chunked_prefill=args.chunked_prefill)
     print(f"{path.name} {dtype} on {args.device}: {args.num_blocks} blocks of {args.block_size} tokens, "
           f"max {args.max_num_seqs} sequences and {args.max_num_tokens} tokens per step", flush=True)
     uvicorn.run(app, host=args.host, port=args.port)
