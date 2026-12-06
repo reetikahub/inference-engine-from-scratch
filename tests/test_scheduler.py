@@ -453,3 +453,159 @@ def test_random_workload_chunked():
     for s in seqs:
         assert s.status == Status.FINISHED and s.num_cached >= len(s.prompt)
         assert len(s.output) == s.max_tokens or s.output[-1] == EOS
+
+
+# ---- preemption by recompute (Day 17) ----
+
+def make_preempt(num_blocks, max_num_seqs=8, max_num_tokens=64, prefix_caching=False, chunked_prefill=False):
+    bm = BlockManager(num_blocks, 4)
+    return bm, Scheduler(bm, max_num_seqs, max_num_tokens, eos_token_ids=(EOS,), prefix_caching=prefix_caching,
+                         chunked_prefill=chunked_prefill, preemption=True)
+
+
+def run_until(sched, seq):
+    """Step until seq is in a batch; returns that batch."""
+    for _ in range(100):
+        batch, _ = run_step(sched)
+        if seq in [s for s, _ in batch]:
+            return batch
+    pytest.fail("never scheduled")
+
+
+def test_the_newest_is_preempted_and_recomputed():
+    """4 blocks. A and B (4-token prompts, up to 12 outputs) reserve 4 blocks each in the worst case, so the old
+    policy ran them one at a time. Now both start, holding 1 block each. They decode until both need a third
+    block at position 8: A is older, so B is preempted, and recomputes its 9 tokens once A is done."""
+    bm, sched = make_preempt(num_blocks=4)
+    a, b = request(0, 4, 12), request(1, 4, 12)
+    sched.add(a)
+    sched.add(b)
+    assert sizes(run_step(sched)[0]) == [(0, 4), (1, 4)]
+    for _ in range(4):                                  # positions 4-7: a second block each, then no more free
+        assert sizes(run_step(sched)[0]) == [(0, 1), (1, 1)]
+    assert bm.num_free_blocks == 0 and sched.num_preemptions == 0
+
+    assert sizes(run_step(sched)[0]) == [(0, 1)]        # A needs block 3: B is preempted
+    assert sched.num_preemptions == 1
+    assert b.status == Status.WAITING and sched.waiting == [b] and b not in sched.running
+    assert b.num_cached == 0 and bm.num_tokens(1) == 0 and b.output == [TOKEN] * 5    # its output is kept
+
+    assert sizes(run_until(sched, b)) == [(1, 9)]       # prompt + 5 outputs, all recomputed in one step
+    assert a.status == Status.FINISHED and len(b.output) == 6
+    while sched.has_work():
+        run_step(sched)
+    assert len(a.output) == len(b.output) == 12 and bm.num_free_blocks == 4
+    assert sched.num_preemptions == 1
+
+
+def test_a_sequence_preempts_itself_when_it_is_the_newest():
+    """3 blocks: A's 6-token prompt takes 2, B's 4 tokens take 1. A's next token fits in its second block; B's
+    needs a new block, and B is the newest, so B preempts itself and A runs alone."""
+    _, sched = make_preempt(num_blocks=3)
+    a, b = request(0, 6, 2), request(1, 4, 4)
+    sched.add(a)
+    sched.add(b)
+    run_step(sched)
+    assert sizes(run_step(sched)[0]) == [(0, 1)]
+    assert b.status == Status.WAITING and sched.num_preemptions == 1 and b.output == [TOKEN]
+    assert a.status == Status.FINISHED
+    assert sizes(run_step(sched)[0]) == [(1, 5)]
+
+
+def test_admission_waits_for_blocks_and_never_preempts():
+    """4 blocks: A's 12-token prompt takes 3, so B's 8 tokens (2 blocks) don't fit. B waits (its share undone),
+    and A is not preempted to make room."""
+    bm, sched = make_preempt(num_blocks=4)
+    a, b = request(0, 12, 4), request(1, 8, 4)
+    sched.add(a)
+    sched.add(b)
+    assert sizes(run_step(sched)[0]) == [(0, 12)]
+    assert b.status == Status.WAITING and bm.num_tokens(1) == 0
+    for _ in range(3):
+        assert sizes(run_step(sched)[0]) == [(0, 1)]
+    assert sizes(run_step(sched)[0]) == [(1, 8)]
+    assert sched.num_preemptions == 0
+
+
+def test_recompute_reuses_its_cached_blocks():
+    """With prefix caching, a preempted sequence's freed blocks stay cached: when B comes back, its first block
+    (its whole prompt) is still there, so it recomputes 1 token instead of 5. The share must use all its tokens,
+    not just its prompt."""
+    _, sched = make_preempt(num_blocks=3, prefix_caching=True)
+    a, b = request(0, 6, 2), Sequence(1, [300, 301, 302, 303], 4)       # not a prefix of A's prompt
+    sched.add(a)
+    sched.add(b)
+    run_step(sched)
+    run_step(sched)                                     # B preempts itself; A finishes
+    assert sizes(run_step(sched)[0]) == [(1, 1)]
+    assert b.cached_prompt_tokens == 4 and len(b.output) == 2
+
+
+def test_a_chunked_recompute_gets_its_token_at_the_end():
+    """Budget 4, 2 seats, 4 blocks. B is preempted with 4 prompt tokens + 3 outputs. Its recompute takes 2 chunks
+    (4, then 3): after the first it's past its prompt but not done, so it gets no token yet."""
+    _, sched = make_preempt(num_blocks=4, max_num_seqs=2, max_num_tokens=4, chunked_prefill=True)
+    a, b = request(0, 4, 6), request(1, 4, 12)
+    sched.add(a)
+    sched.add(b)
+    assert sizes(run_step(sched)[0]) == [(0, 4)]
+    assert sizes(run_step(sched)[0]) == [(0, 1), (1, 3)]
+    for _ in range(3):
+        assert sizes(run_step(sched)[0]) == [(0, 1), (1, 1)]
+    assert sizes(run_step(sched)[0]) == [(0, 1)]        # A needs a third block: B is preempted, and not
+    assert sched.num_preemptions == 1 and len(b.output) == 3    # readmitted in the same step (that would thrash)
+    assert a.status == Status.FINISHED
+
+    assert sizes(run_until(sched, b)) == [(1, 4)]
+    assert len(b.output) == 3                           # past its prompt, but tokens 4-6 aren't computed yet
+    assert sizes(run_step(sched)[0]) == [(1, 3)]
+    assert len(b.output) == 4
+
+
+def test_add_with_preemption():
+    _, sched = make_preempt(num_blocks=4, max_num_tokens=10)
+    sched.add(request(0, 6, 4))
+    with pytest.raises(ValueError):
+        sched.add(request(1, 6, 5))                     # 11 tokens: a recompute wouldn't fit in one step
+    _, sched = make_preempt(num_blocks=4, max_num_tokens=10, chunked_prefill=True)
+    sched.add(request(0, 6, 10))                        # chunked: only the blocks matter (16 tokens, 4 blocks)
+
+
+@pytest.mark.parametrize("chunked", [False, True])
+@pytest.mark.parametrize("prefix_caching", [False, True])
+def test_random_workload_with_preemption(chunked, prefix_caching):
+    """A cache far too small for everyone: many preemptions. The fake model's token is 10 + the position it's
+    sampled at, so a recompute that dropped or repeated a token shows up in the final outputs."""
+    rng = random.Random(2)
+    num_blocks, bs, max_seqs, budget = 12, 4, 6, (16 if chunked else 40)
+    bm, sched = make_preempt(num_blocks, max_seqs, budget, prefix_caching, chunked)
+    seqs = [request(i, rng.randint(1, 20), rng.randint(1, 20)) for i in range(40)]
+    for s in seqs:
+        sched.add(s)
+    admitted = []
+    for _ in range(10_000):
+        if not sched.has_work():
+            break
+        batch = sched.schedule()
+        assert batch, "work is waiting but nothing was scheduled"
+        assert len(sched.running) <= max_seqs
+        assert sum(len(slots) for _, slots in batch) <= budget
+        all_slots = [x for _, slots in batch for x in slots]
+        assert len(all_slots) == len(set(all_slots))
+        for s in sched.waiting:
+            assert s.num_cached == 0 and bm.num_tokens(s.seq_id) == 0
+        for s, slots in batch:
+            assert s.status == Status.RUNNING
+            assert 1 <= len(slots) == s.num_scheduled <= s.num_new
+            assert slots == slots_from_table(bm.block_table(s.seq_id), s.num_cached, s.num_scheduled, bs)
+            if s.seq_id not in admitted:
+                admitted.append(s.seq_id)
+        sched.postprocess([s for s, _ in batch], [10 + s.num_cached + s.num_scheduled for s, _ in batch])
+    else:
+        pytest.fail("never finished")
+    assert sched.num_preemptions > 0
+    assert admitted == list(range(40))
+    assert bm.num_free_blocks == num_blocks
+    for s in seqs:
+        assert s.status == Status.FINISHED
+        assert s.output == [10 + len(s.prompt) + i for i in range(s.max_tokens)]

@@ -124,3 +124,17 @@ def test_chunked_prefill_matches_alone(model, prompts, prefix_caching):
     for seq, p, n in zip(seqs, shared, MAX_TOKENS):
         assert seq.output == alone(model, p, n)
     assert engine.blocks.num_free_blocks == 64
+
+
+@needs_weights
+@pytest.mark.parametrize("chunked_prefill, prefix_caching", [(False, False), (True, True)])
+def test_preemption_matches_alone(model, prompts, chunked_prefill, prefix_caching):
+    """Day 17's done-when: a cache far too small for 3 requests at once forces preemptions, and every recomputed
+    request still produces exactly what it produces alone."""
+    engine = Engine(model, num_blocks=10, block_size=4, max_num_seqs=3, max_num_tokens=32,
+                    prefix_caching=prefix_caching, chunked_prefill=chunked_prefill, preemption=True)
+    outputs = engine.generate(prompts, MAX_TOKENS)
+    assert engine.scheduler.num_preemptions > 0
+    for p, n, out in zip(prompts, MAX_TOKENS, outputs):
+        assert out == alone(model, p, n)
+    assert engine.blocks.num_free_blocks == 10
