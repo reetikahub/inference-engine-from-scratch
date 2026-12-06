@@ -136,8 +136,9 @@ class AttentionMetadata:
     slot_mapping: torch.Tensor     # (N,) long, on the model's device
     query_start: list              # S + 1 ints
     context_lens: list             # S ints
-    block_tables: list             # S lists of block ids
-
+    block_tables: list             # S list
+    block_table: torch.Tensor = None # (S, max_blocks)
+    context_lens_t: torch.Tensor = None 
 
 def attend(q, k, v, q_pos, k_pos):
     """Causal GQA attention for one sequence. q: (T, heads, head_dim); k, v: (S, kv_heads, head_dim).
@@ -186,17 +187,35 @@ class Attention(nn.Module):
         bs = k_cache.shape[1]
         k_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = k      # write first, so a token
         v_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = v      # attends to itself too
-        out = torch.empty_like(q)
-        for i, n in enumerate(meta.context_lens):      # one sequence at a time; a Triton kernel replaces this in A3
-            rows = slice(meta.query_start[i], meta.query_start[i + 1])
-            blocks = meta.block_tables[i][: -(-n // bs)]                           # ceil(n / bs) blocks hold n tokens
-            # Gather this sequence's blocks into a contiguous copy, as L2 did. A paged-attention kernel reads
-            # the blocks in place instead, which is the point of A3.
-            ks = k_cache[blocks].flatten(0, 1)[:n]                                 # (n, kv_heads, head_dim)
-            vs = v_cache[blocks].flatten(0, 1)[:n]
-            out[rows] = attend(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
+        if N == len(meta.context_lens):
+            out = paged_decode_attention(q, k_cache, v_cache, meta.block_table, meta.context_lens_t)
+        else:
+            out = torch.empty_like(q)
+            for i, n in enumerate(meta.context_lens):      # one sequence at a time; a Triton kernel replaces this in A3
+                rows = slice(meta.query_start[i], meta.query_start[i + 1])
+                blocks = meta.block_tables[i][: -(-n // bs)]                           # ceil(n / bs) blocks hold n tokens
+                # Gather this sequence's blocks into a contiguous copy, as L2 did. A paged-attention kernel reads
+                # the blocks in place instead, which is the point of A3.
+                ks = k_cache[blocks].flatten(0, 1)[:n]                                 # (n, kv_heads, head_dim)
+                vs = v_cache[blocks].flatten(0, 1)[:n]
+                out[rows] = attend(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
         return self.o_proj(out.reshape(N, -1))
 
+
+def paged_decode_attention(q, k_cache, v_cache, block_table, context_lens):
+    k_cache_flat = k_cache[block_table] # (batch_size, num_blocks, slots, kv_heads, head_dim)
+    batch_size, num_blocks, slots, kv_heads, head_dim = k_cache_flat.shape
+    k_cache_flat = k_cache_flat.view(batch_size, num_blocks*slots, kv_heads, head_dim)
+    mask = torch.arange(num_blocks * slots, device=context_lens.device)[None, :] < context_lens[:, None]
+    q_heads = q.shape[1]
+    q = q.view(batch_size, kv_heads, q_heads//kv_heads, head_dim) #  (B, kv_heads, group, head_dim).
+    att = torch.matmul(q, k_cache_flat.permute(0,2,3,1)) # (B, kv, group, hd) @ (B, kv, hd, L) gives (B, kv, group, L).
+    att = att * head_dim ** -0.5  # (batch_size, kv_heads, groups, L)
+    att = att.masked_fill(~mask[:,None,None,:], float("-inf"))
+    att = att.softmax(-1, dtype=torch.float32).to(q.dtype)
+    v_cache_flat = v_cache[block_table].view(batch_size, num_blocks*slots, kv_heads, head_dim).permute(0,2,1,3)  # (B, kv_heads, L, head_dim)
+    output = att @ v_cache_flat 
+    return output.reshape(batch_size, q_heads, head_dim)
 
 class DecoderLayer(nn.Module):
     """Pre-norm, as in L1: x + attn(norm(x)), then x + mlp(norm(x))."""

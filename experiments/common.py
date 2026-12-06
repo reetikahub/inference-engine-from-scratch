@@ -56,7 +56,9 @@ def prefill_inputs(model, length, block_size=16):
     tokens = torch.randint(1000, 100_000, (length,), device=device)
     positions = torch.arange(length, device=device)
     meta = AttentionMetadata(slot_mapping=positions.clone(), query_start=[0, length],      # blocks 0..nb-1 in
-                             context_lens=[length], block_tables=[list(range(nb))])        # order: slot = position
+                             context_lens=[length], block_tables=[list(range(nb))],        # order: slot = position
+                             block_table=torch.arange(nb, device=device)[None],
+                             context_lens_t=torch.tensor([length], device=device))
     return tokens, positions, cache, meta
 
 
@@ -72,7 +74,9 @@ def decode_inputs(model, batch, context, block_size=16):
     tables = [list(range(i * nb, (i + 1) * nb)) for i in range(batch)]
     slots = [t[context // block_size] * block_size + context % block_size for t in tables]
     meta = AttentionMetadata(slot_mapping=torch.tensor(slots, device=device), query_start=list(range(batch + 1)),
-                             context_lens=[context + 1] * batch, block_tables=tables)
+                             context_lens=[context + 1] * batch, block_tables=tables,
+                             block_table=torch.tensor(tables, device=device),             # all the same length
+                             context_lens_t=torch.full((batch,), context + 1, device=device))
     tokens = torch.randint(1000, 100_000, (batch,), device=device)
     positions = torch.full((batch,), context, device=device)
     return tokens, positions, cache, meta

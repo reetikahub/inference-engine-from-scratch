@@ -68,3 +68,20 @@ breakdown, not the timing):
 | 1 | 3,106 (2,700) | 13.1 ms | 76.6 ms | 83% | `aten::mm` 47%, `copy_` 18% |
 | 8 | 6,634 (6,480) | 38.6 ms | 217.7 ms | 82% | `copy_` 40%, `bmm` 19%, `mm` 16% |
 | 64 | 34,786 (36,720) | 238.8 ms | 1,388.6 ms | 83% | `copy_` 50%, `bmm` 25%, `index` 8% |
+
+## A1 follow-up: batched decode attention (M1)
+
+`paged_decode_attention` replaces the Python loop over sequences for decode steps: one gather of every sequence's
+blocks, one mask from `context_lens`, and GQA by viewing q as (B, kv_heads, group, head_dim) instead of
+`repeat_interleave`. Measured with `experiments/decode_speed.py` (ops = operations dispatched per decode step).
+
+| Device | Model | Context | Batch | Ops before | Ops after | tok/s before | tok/s after |
+|---|---|---|---|---|---|---|---|
+| M1 CPU | Qwen3-0.6B fp32 | 512 | 1 | 3,453 | 3,033 | 5 | 9 |
+| M1 CPU | Qwen3-0.6B fp32 | 512 | 8 | 12,245 | 3,033 | 13 | 18 |
+| M1 CPU | Qwen3-0.6B fp32 | 512 | 32 | 42,485 | 3,033 | 10 | 29 |
+| M1 CPU | Qwen3-0.6B fp32 | 512 | 64 | (not run) | 3,033 | (not run) | 13 |
+
+Ops per step no longer grow with the batch. Batch 64 is probably limited by memory on the 16 GB M1 (a 7.5 GB fp32
+KV cache plus 2.4 GB of weights; not confirmed). The GPU gain should be larger: there each op costs about 15 us of
+launch time (Day 10). To be measured in the next GPU session.

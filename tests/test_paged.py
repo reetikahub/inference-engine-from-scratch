@@ -49,8 +49,12 @@ def step(model, cache, seqs):
             positions.append(p)
             slots.append(s.table[p // BLOCK_SIZE] * BLOCK_SIZE + p % BLOCK_SIZE)
         query_start.append(len(tokens))
+    lens, tables = [len(s.tokens) for s in seqs], [s.table for s in seqs]
+    width = max(len(t) for t in tables)
     meta = AttentionMetadata(slot_mapping=torch.tensor(slots), query_start=query_start,
-                             context_lens=[len(s.tokens) for s in seqs], block_tables=[s.table for s in seqs])
+                             context_lens=lens, block_tables=tables,
+                             block_table=torch.tensor([t + [0] * (width - len(t)) for t in tables]),
+                             context_lens_t=torch.tensor(lens))
     with torch.no_grad():
         logits = model(torch.tensor(tokens), torch.tensor(positions), cache, meta)
     last = logits[torch.tensor(query_start[1:]) - 1]                          # each sequence's final row

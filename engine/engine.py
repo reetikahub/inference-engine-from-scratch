@@ -63,11 +63,18 @@ class Engine:
             slots += seq_slots
             query_start.append(len(tokens))
         seqs = [seq for seq, _ in batch]
+        context_lens = [len(seq.tokens) for seq in seqs]
+        block_tables = [self.blocks.block_table(seq.seq_id) for seq in seqs]
+        width = max(len(t) for t in block_tables)                       # pad every table to the longest
         meta = AttentionMetadata(
             slot_mapping=torch.tensor(slots, device=self.device),
             query_start=query_start,
-            context_lens=[len(seq.tokens) for seq in seqs],
-            block_tables=[self.blocks.block_table(seq.seq_id) for seq in seqs])
+            context_lens=context_lens,
+            block_tables=block_tables,
+            # the same two, as tensors for the batched decode path: built once per step, shared by every layer
+            block_table=torch.tensor([t + [0] * (width - len(t)) for t in block_tables], device=self.device),
+            context_lens_t=torch.tensor(context_lens, device=self.device),
+        )
         logits = self.model(torch.tensor(tokens, device=self.device),
                             torch.tensor(positions, device=self.device), self.cache, meta)
         last = logits[torch.tensor(query_start[1:], device=self.device) - 1].cpu()   # each sequence's final row
