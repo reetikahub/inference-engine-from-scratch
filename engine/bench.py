@@ -60,6 +60,15 @@ def make_workload(n, prompt_mean, output_mean, seed=0, sigma=0.8, max_len=None):
     return workload
 
 
+def make_shared_prefix_workload(n, prefix_len, suffix_mean, output_mean, seed=0, sigma=0.8, max_len=None):
+    """Like make_workload, but every prompt starts with the same prefix_len tokens: a long system prompt shared by
+    every request, then each request's own question (lognormal, mean suffix_mean). With prefix caching only the
+    first request prefills the prefix; the rest skip it, so TTFT drops."""
+    rng = random.Random(seed)
+    prefix = [rng.randrange(1000, 100_000) for _ in range(prefix_len)]
+    return [(prefix + p, m) for p, m in make_workload(n, suffix_mean, output_mean, seed + 1, sigma, max_len)]
+
+
 async def send(client, url, model, prompt, max_tokens):
     """One streaming request. Never raises: failures are recorded in the result's error."""
     r = RequestResult(len(prompt), max_tokens)
@@ -191,7 +200,10 @@ def main():
     ap.add_argument("--model", default=None, help="the name to send; default: the server's first /v1/models entry")
     ap.add_argument("--rate", type=float, default=math.inf, help="requests per second (default: all at once)")
     ap.add_argument("--num-requests", type=int, default=32)
-    ap.add_argument("--prompt-mean", type=int, default=256)
+    ap.add_argument("--workload", default="sharegpt", choices=["sharegpt", "shared-prefix"],
+                    help="sharegpt: ShareGPT-like lengths; shared-prefix: a --prefix-len system prompt + the same")
+    ap.add_argument("--prefix-len", type=int, default=1024, help="shared-prefix: the system prompt's length")
+    ap.add_argument("--prompt-mean", type=int, default=256, help="the prompt's (shared-prefix: the suffix's) mean")
     ap.add_argument("--output-mean", type=int, default=128)
     ap.add_argument("--max-len", type=int, default=2048, help="cap on any one prompt or output length")
     ap.add_argument("--seed", type=int, default=0)
@@ -199,9 +211,14 @@ def main():
     args = ap.parse_args()
 
     model = args.model or httpx.get(f"{args.url}/v1/models").json()["data"][0]["id"]
-    workload = make_workload(args.num_requests, args.prompt_mean, args.output_mean, args.seed, max_len=args.max_len)
-    print(f"{model} at {args.url}: {args.num_requests} requests at {args.rate} req/s, "
-          f"mean prompt {args.prompt_mean} and output {args.output_mean} tokens")
+    if args.workload == "shared-prefix":
+        workload = make_shared_prefix_workload(args.num_requests, args.prefix_len, args.prompt_mean, args.output_mean,
+                                               args.seed, max_len=args.max_len)
+    else:
+        workload = make_workload(args.num_requests, args.prompt_mean, args.output_mean, args.seed, max_len=args.max_len)
+    print(f"{model} at {args.url}: {args.num_requests} {args.workload} requests at {args.rate} req/s, "
+          f"mean prompt {args.prompt_mean}{f' after a {args.prefix_len}-token prefix' if args.workload == 'shared-prefix' else ''}"
+          f" and output {args.output_mean} tokens")
     results, duration = asyncio.run(run(args.url, model, workload, args.rate, args.seed))
     summary = summarize(results, duration)
     print_summary(summary)

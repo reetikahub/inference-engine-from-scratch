@@ -9,7 +9,7 @@ import asyncio
 import httpx
 import pytest
 
-from engine.bench import RequestResult, make_workload, run, send, summarize
+from engine.bench import RequestResult, make_shared_prefix_workload, make_workload, run, send, summarize
 from tests.conftest import WEIGHTS
 
 approx = lambda x: pytest.approx(x, rel=1e-6, abs=1e-9)    # noqa: E731
@@ -114,6 +114,14 @@ def test_workload_lengths():
     assert min(prompts + outputs) >= 4 and max(prompts + outputs) <= 400
     assert abs(sum(prompts) / len(w) - 100) < 10 and abs(sum(outputs) / len(w) - 50) < 5
     assert sorted(prompts)[len(w) // 2] < 100              # long-tailed: the median is below the mean
+
+
+def test_shared_prefix_workload():
+    w = make_shared_prefix_workload(50, prefix_len=100, suffix_mean=20, output_mean=10, seed=3, max_len=60)
+    prefix = w[0][0][:100]
+    assert all(p[:100] == prefix and 4 <= len(p) - 100 <= 60 for p, _ in w)
+    assert len({tuple(p[100:]) for p, _ in w}) == 50                   # each request's own question
+    assert w == make_shared_prefix_workload(50, prefix_len=100, suffix_mean=20, output_mean=10, seed=3, max_len=60)
 
 
 needs_weights = pytest.mark.skipif(not WEIGHTS.exists(), reason="download Qwen3-0.6B into weights/ first")

@@ -37,37 +37,42 @@ Continuous batching: 1.20× faster in total, 1.25× lower mean latency; all 64 o
 | Longest output first | 262 | 199 | 259 | best total time (bound: 258); no long tail. Worst mean latency |
 | Shortest prompt first | 326 | 154 | 261 | no effect: prompt and output lengths are unrelated in this workload |
 
-## A1: Roofline sweep, GPU session 1 (H100 SXM, Qwen3-8B bf16)
+## A1: Roofline, H100 SXM, Qwen3-8B bf16
 
-Forward pass only (no scheduler or sampling), median of 5 after 2 warm-ups. Decode: every sequence has 2,048 tokens
-of context. Predicted: the Day 6 worksheet (Q6, at 60% of peak FLOP/s and 70% of peak bandwidth) and the Day 9
-predictions (engine decode: 5 us per kernel launch). Raw logs: `results/raw/` (see its README). Plot:
-`results/roofline-h100-qwen3-8b.png`. MFU and MBU use the ideal FLOPs and bytes (`experiments/common.py`).
+Forward pass only (no scheduler or sampling), median of 5 after 2 warm-ups; decode with 2,048 tokens of context
+per sequence. The full Day 9 tables (predictions, MBU, the profiler breakdown) are in `results/raw/README.md`.
+Correctness on the GPU: logits identical to transformers, and all four 32-token greedy outputs identical.
 
-| GPU | Model | Point | Impl | Predicted | Measured | tok/s | MFU | MBU |
-|---|---|---|---|---|---|---|---|---|
-| H100 SXM | Qwen3-8B bf16 | prefill 512 | engine | 13.2 ms | 37.2 ms | 13,778 | 21.3% | 12.2% |
-| H100 SXM | Qwen3-8B bf16 | prefill 512 | transformers sdpa | 13.2 ms | 26.6 ms | 19,226 | 29.7% | 17.1% |
-| H100 SXM | Qwen3-8B bf16 | prefill 4096 | engine | ~171 ms (68 compute + 103 scores), MFU 39% | 424.6 ms | 9,646 | 15.9% | 1.1% |
-| H100 SXM | Qwen3-8B bf16 | prefill 4096 | transformers sdpa | 112.9 ms | 141.6 ms | 28,925 | 47.8% | 3.3% |
-| H100 SXM | Qwen3-8B bf16 | decode b1 | engine | 13.5 ms (launch-bound) | 40.1 ms | 25 | 0.0% | 11.5% |
-| H100 SXM | Qwen3-8B bf16 | decode b1 | transformers sdpa | 10-20 ms | 25.6 ms | 39 | 0.1% | 18.0% |
-| H100 SXM | Qwen3-8B bf16 | decode b8 | engine | 32 ms (launch-bound) | 101.4 ms | 79 | 0.1% | 5.2% |
-| H100 SXM | Qwen3-8B bf16 | decode b8 | transformers sdpa | (not predicted) | 25.0 ms | 319 | 0.5% | 20.9% |
-| H100 SXM | Qwen3-8B bf16 | decode b64 | engine | 184 ms (launch-bound) | 598.8 ms | 107 | 0.2% | 1.7% |
-| H100 SXM | Qwen3-8B bf16 | decode b64 | transformers sdpa | ~22 ms (memory-bound) | 76.1 ms | 841 | 1.4% | 13.5% |
+**Prefill** (one sequence, so the attention change doesn't touch it; Day 9):
 
-Correctness on the GPU: logits identical to transformers (max |difference| 0.0000, predicted 0.1-0.5), and all
-four 32-token greedy outputs identical.
+| Prompt | Engine | transformers sdpa | Engine MFU | sdpa MFU |
+|---|---|---|---|---|
+| 512 | 37.2 ms | 26.6 ms | 21.3% | 29.7% |
+| 4096 | 424.6 ms | 141.6 ms | 15.9% | 47.8% |
 
-Profile of one engine decode step (2,048 context; the profiler roughly doubles wall time, so these are for the
-breakdown, not the timing):
+**Decode**, tok/s (step time). The engine's attention went from a Python loop over sequences (Day 9) to one
+batched gather and attention call (`paged_decode_attention`, Day 11); session 2 measures it on the GPU.
 
-| Batch | Kernel launches (predicted) | GPU kernel time | Profiled wall time | GPU idle | Top ops by GPU time |
-|---|---|---|---|---|---|
-| 1 | 3,106 (2,700) | 13.1 ms | 76.6 ms | 83% | `aten::mm` 47%, `copy_` 18% |
-| 8 | 6,634 (6,480) | 38.6 ms | 217.7 ms | 82% | `copy_` 40%, `bmm` 19%, `mm` 16% |
-| 64 | 34,786 (36,720) | 238.8 ms | 1,388.6 ms | 83% | `copy_` 50%, `bmm` 25%, `index` 8% |
+| Batch | Engine, loop (Day 9) | Engine, batched (session 2) | transformers sdpa (Day 9) |
+|---|---|---|---|
+| 1 | 25 (40.1 ms) | | 39 (25.6 ms) |
+| 8 | 79 (101.4 ms) | | 319 (25.0 ms) |
+| 64 | 107 (598.8 ms) | | 841 (76.1 ms) |
+
+**Engine decode step, profiled** (`torch.profiler`; profiled wall time is about 2x the real one, so use it for
+the breakdown only):
+
+| Batch | Attention | Kernel launches | GPU idle | Top ops by GPU time |
+|---|---|---|---|---|
+| 1 | loop | 3,106 | 83% | `aten::mm` 47%, `copy_` 18% |
+| 8 | loop | 6,634 | 82% | `copy_` 40%, `bmm` 19%, `mm` 16% |
+| 64 | loop | 34,786 | 83% | `copy_` 50%, `bmm` 25%, `index` 8% |
+| 1 | batched | | | |
+| 8 | batched | | | |
+| 64 | batched | | | |
+
+Day 9's finding: the loop engine is launch-bound (the GPU idles 83% of every decode step, at every batch), and
+the gather copies (`copy_`) are the largest GPU cost from batch 8 up.
 
 ## A1 follow-up: batched decode attention (M1)
 
@@ -85,3 +90,44 @@ blocks, one mask from `context_lens`, and GQA by viewing q as (B, kv_heads, grou
 Ops per step no longer grow with the batch. Batch 64 is probably limited by memory on the 16 GB M1 (a 7.5 GB fp32
 KV cache plus 2.4 GB of weights; not confirmed). The GPU gain should be larger: there each op costs about 15 us of
 launch time (Day 10). To be measured in the next GPU session.
+
+## A2/A4: GPU session 2, your engine vs vLLM (H100, Qwen3-8B bf16)
+
+Workloads (`scripts/session2.sh`): ShareGPT-like lengths (prompt mean 512, output mean 128, capped at 1024), and
+a shared-prefix one (the same 1024-token system prompt, then a question of mean 128 tokens). Random token ids,
+`ignore_eos`, Poisson arrivals. Engine ablations at 1 req/s, vLLM ablations at 8 req/s.
+
+### Predictions (written before the session)
+
+1. **Chunked prefill**, engine, budget 2048 with whole prompts vs chunked with budget 512: what happens to p99 ITL
+   and to p50 TTFT? Which gets better, which worse, and by roughly how much?
+   - Prediction: p99 ITL of chunked with budget 512 is much shorter than budget 2048 with whole prompts. With 512, it can be broken into 2-3 chunks, while scheduling decode steps with running chunked pre-fills of newly admitted sequences. There's no long tail in ITL with chunked prefill, but if we stop decoding to schedule a bigger pre-fill, we expect to see long tails.
+   TTFT gets worse with chunking: a prompt now needs 2–3 steps instead of 1.
+2. **Prefix caching**, engine, 1024-token shared prefix + ~128-token questions: TTFT with vs without, roughly what
+   ratio?
+   - Prediction: without shared pre-fix we need to forward pass the whole sequence total 1152 tokens, which may take 1 forward passes. With shared pre-fix we re-use the 1024-token shared prefix, and only need to forward pass the 128-token question. 
+   - A 512-token prefill took 37ms, 1152 might take about 90ms. This includes time to attend over the past 1152 tokens. For prefix caching, we do not need to run fwd pass on 1024-token, but we still need to attend over 1152 tokens. 
+   TTFT also includes queueing time, predict ~1.5-3x improvement with prefix caching.
+3. **Sweep**: the request rate where p99 TTFT passes 1 s, for your engine and for vLLM.
+   - Prediction (engine): With BS=64 on H100, we found 107 tok/s. With looping over sequences for attention, we launched 34,768 kernels, and batched attention uses 3000 operations whatever is the batch size. So 11x reduction in attention step, and overall 8-10x drop to roighly 50-80ms. This is equivalent to 856 tok/s / 128 tok/req ~ 6.67 req/s. The prefill step still goes through loops over sequences, so I predict closer to 4 req/s. each prefill = 37ms. With 6.67 req/s, that's 250ms every sec (1/4) so its a large fraction of overall time.
+   - Prediction (vLLM): 
+   B=64, we measured 841 tok/s for transformers (no vLLM), 
+   B=64, assuming memory bound = 6GB (147KB*640 tokens*B) so 22.4/3.35TB/s =  6.7 ms per step (assume 10ms in practice), 
+  B=256, assuming memory bound = 24GB (147KB*640 tokens*B) so 41/3.35TB/s =  12.2 ms per step (assume 15ms in practice), Token/s = 256/15ms = 17066 tok/s = 133 req/s
+   Prefill = 2*8.2B*512 = 8.4TFLOP which takes about 15ms at 60% MFU. 
+  Assume 50 req/s, prefill time = 750ms, decode time for 128 tokens (128*50 tok) = 375ms. So in 1s, we support close to 50 req/s
+  x req/s *15ms + (128*x)/17066 = 1s, solve for x (x~44 req/s)
+  p99 TTFT passes 1 s at about 70–90% of capacity, so about 35 req/s
+  
+4. **Gap**: the highest output tok/s each server sustains (the knee of its sweep), vLLM's divided by your engine's;
+   and p50 TPOT at a rate both sustain (the same rate gives the same output tok/s while both keep up, so compare
+   latency there).
+   - Prediction: Knee: vLLM ~35–40 req/s ÷ engine ~4 req/s ≈ 8–10x.
+- p50 TPOT at 2–4 req/s:
+  - vLLM's batch stays small (about 4 × 1 s ≈ 4), so its TPOT is about 7–8 ms: one weight read plus CUDA graphs. 7-8ms is time taken to read weights + kv cache
+  - engine is overhead bound, so ~ 45ms.
+  - Ratio ~ 7x
+
+### Results
+
+(paste `results/raw/session2/report.md` here)
