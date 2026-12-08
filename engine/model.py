@@ -132,13 +132,39 @@ class AttentionMetadata:
         context_lens = [3, 10]       tokens sequence i can attend to after this step (cached + new)
         block_tables = [[5], [2, 7, 0]]   physical blocks holding sequence i's tokens, in order (block_size 4)
         slot_mapping = [20, 21, 22, 1]    where each new token's K/V is written: 5*4+0, 5*4+1, 5*4+2, then 0*4+1
+
+    Day 19, the split step. A sequence with exactly one new row (a decode, or a 1-token prefill chunk) is a
+    "decode" here: its one query attends to all context_lens[i] keys, which is what paged_decode_attention computes.
+    Every other sequence is a "prefill" and goes through the per-sequence loop. build() works both lists out once
+    per step, as tensors on the device, so the 36 layers share them. For the example above:
+        decode_rows         = [3]          query row of each decode sequence (row query_start[i])
+        decode_block_table  = [[2, 7, 0]]  their block tables, padded with block 0 to the longest
+        decode_context_lens = [10]
+        prefill_seqs        = [0]          indices of the other sequences, for the loop
     """
     slot_mapping: torch.Tensor     # (N,) long, on the model's device
     query_start: list              # S + 1 ints
     context_lens: list             # S ints
-    block_tables: list             # S list
-    block_table: torch.Tensor = None # (S, max_blocks)
-    context_lens_t: torch.Tensor = None 
+    block_tables: list             # S lists
+    decode_rows: torch.Tensor = None            # (D,) long
+    decode_block_table: torch.Tensor = None     # (D, max_blocks) long
+    decode_context_lens: torch.Tensor = None    # (D,) long
+    prefill_seqs: list = None                   # the S - D other sequence indices
+
+    @classmethod
+    def build(cls, slot_mapping, query_start, context_lens, block_tables, device="cpu"):
+        """The metadata for one step, with the decode/prefill split worked out. slot_mapping: list or tensor."""
+        decode = [i for i in range(len(context_lens)) if query_start[i + 1] - query_start[i] == 1]
+        width = max([len(block_tables[i]) for i in decode], default=1)
+        return cls(
+            slot_mapping=torch.as_tensor(slot_mapping, device=device),
+            query_start=query_start, context_lens=context_lens, block_tables=block_tables,
+            decode_rows=torch.tensor([query_start[i] for i in decode], dtype=torch.long, device=device),
+            decode_block_table=torch.tensor([block_tables[i] + [0] * (width - len(block_tables[i])) for i in decode],
+                                            dtype=torch.long, device=device).view(len(decode), width),
+            decode_context_lens=torch.tensor([context_lens[i] for i in decode], dtype=torch.long, device=device),
+            prefill_seqs=[i for i in range(len(context_lens)) if query_start[i + 1] - query_start[i] != 1],
+        )
 
 def attend(q, k, v, q_pos, k_pos):
     """Causal GQA attention for one sequence. q: (T, heads, head_dim); k, v: (S, kv_heads, head_dim).
@@ -187,18 +213,24 @@ class Attention(nn.Module):
         bs = k_cache.shape[1]
         k_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = k      # write first, so a token
         v_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = v      # attends to itself too
-        if N == len(meta.context_lens):
-            out = paged_decode_attention(q, k_cache, v_cache, meta.block_table, meta.context_lens_t)
-        else:
-            out = torch.empty_like(q)
-            for i, n in enumerate(meta.context_lens):      # one sequence at a time; a Triton kernel replaces this in A3
-                rows = slice(meta.query_start[i], meta.query_start[i + 1])
-                blocks = meta.block_tables[i][: -(-n // bs)]                           # ceil(n / bs) blocks hold n tokens
-                # Gather this sequence's blocks into a contiguous copy, as L2 did. A paged-attention kernel reads
-                # the blocks in place instead, which is the point of A3.
-                ks = k_cache[blocks].flatten(0, 1)[:n]                                 # (n, kv_heads, head_dim)
-                vs = v_cache[blocks].flatten(0, 1)[:n]
-                out[rows] = attend(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
+        # Split the step (Day 19): every one-row sequence in one batched call, only the prefills one at a time.
+        # Before this, a single prefill row in the step sent every sequence through the loop.
+        if not meta.prefill_seqs:                       # all decodes: rows are already in sequence order
+            out = paged_decode_attention(q, k_cache, v_cache, meta.decode_block_table, meta.decode_context_lens)
+            return self.o_proj(out.reshape(N, -1))
+        out = torch.empty_like(q)
+        if len(meta.decode_rows):
+            out[meta.decode_rows] = paged_decode_attention(q[meta.decode_rows], k_cache, v_cache,
+                                                           meta.decode_block_table, meta.decode_context_lens)
+        for i in meta.prefill_seqs:                     # one sequence at a time; a Triton kernel replaces this in A3
+            n = meta.context_lens[i]
+            rows = slice(meta.query_start[i], meta.query_start[i + 1])
+            blocks = meta.block_tables[i][: -(-n // bs)]                               # ceil(n / bs) blocks hold n tokens
+            # Gather this sequence's blocks into a contiguous copy, as L2 did. A paged-attention kernel reads
+            # the blocks in place instead, which is the point of A3.
+            ks = k_cache[blocks].flatten(0, 1)[:n]                                     # (n, kv_heads, head_dim)
+            vs = v_cache[blocks].flatten(0, 1)[:n]
+            out[rows] = attend(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
         return self.o_proj(out.reshape(N, -1))
 
 

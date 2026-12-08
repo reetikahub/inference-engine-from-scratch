@@ -55,31 +55,36 @@ def prefill_inputs(model, length, block_size=16):
     cache = KVCache(model.cfg, nb, block_size, dtype, device)
     tokens = torch.randint(1000, 100_000, (length,), device=device)
     positions = torch.arange(length, device=device)
-    meta = AttentionMetadata(slot_mapping=positions.clone(), query_start=[0, length],      # blocks 0..nb-1 in
-                             context_lens=[length], block_tables=[list(range(nb))],        # order: slot = position
-                             block_table=torch.arange(nb, device=device)[None],
-                             context_lens_t=torch.tensor([length], device=device))
+    meta = AttentionMetadata.build(positions.clone(), [0, length], [length], [list(range(nb))],  # blocks 0..nb-1
+                                   device)                                                       # in order
     return tokens, positions, cache, meta
 
 
-def decode_inputs(model, batch, context, block_size=16):
+def decode_inputs(model, batch, context, block_size=16, prefill=0):
     """`batch` sequences, each with `context` tokens already cached, decoding 1 token each at position `context`.
+    With prefill > 0, one more sequence prefills `prefill` new tokens into an empty cache in the same step: the
+    mixed step that continuous batching runs whenever a request arrives (Day 19).
 
-    Sequence i owns blocks [i*nb, (i+1)*nb), where nb covers context + 1 tokens. Returns (tokens, positions, cache,
-    meta). Calling the model again rewrites the same slots, so the inputs can be reused for repeated timing.
+    Sequence i owns blocks [i*nb, (i+1)*nb), where nb covers context + 1 tokens; the prefill's blocks come after.
+    Returns (tokens, positions, cache, meta). Calling the model again rewrites the same slots, so the inputs can be
+    reused for repeated timing.
     """
     device, dtype = next(model.parameters()).device, next(model.parameters()).dtype
-    nb = blocks_for(context + 1, block_size)
-    cache = KVCache(model.cfg, batch * nb, block_size, dtype, device)
+    nb, npre = blocks_for(context + 1, block_size), blocks_for(prefill, block_size)
+    cache = KVCache(model.cfg, batch * nb + npre, block_size, dtype, device)
     tables = [list(range(i * nb, (i + 1) * nb)) for i in range(batch)]
     slots = [t[context // block_size] * block_size + context % block_size for t in tables]
-    meta = AttentionMetadata(slot_mapping=torch.tensor(slots, device=device), query_start=list(range(batch + 1)),
-                             context_lens=[context + 1] * batch, block_tables=tables,
-                             block_table=torch.tensor(tables, device=device),             # all the same length
-                             context_lens_t=torch.full((batch,), context + 1, device=device))
-    tokens = torch.randint(1000, 100_000, (batch,), device=device)
-    positions = torch.full((batch,), context, device=device)
-    return tokens, positions, cache, meta
+    positions = [context] * batch
+    query_start, context_lens = list(range(batch + 1)), [context + 1] * batch
+    if prefill:
+        tables.append(list(range(batch * nb, batch * nb + npre)))
+        slots += [batch * nb * block_size + p for p in range(prefill)]
+        positions += range(prefill)
+        query_start.append(batch + prefill)
+        context_lens.append(prefill)
+    meta = AttentionMetadata.build(slots, query_start, context_lens, tables, device)
+    tokens = torch.randint(1000, 100_000, (len(positions),), device=device)
+    return tokens, torch.tensor(positions, device=device), cache, meta
 
 
 class Cost:

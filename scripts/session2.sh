@@ -4,6 +4,9 @@
 #     bash scripts/session2.sh                  # everything below, in order
 #     bash scripts/session2.sh engine-prefix    # or one phase at a time
 #
+# Day 19 re-run, after splitting mixed steps (engine phases only, into a new folder so session 2 stays as the "before"):
+#     OUT=results/raw/session2b bash scripts/session2.sh engine-profile engine-chunked engine-prefix engine-sweep
+#
 # Phases (each starts its server, benchmarks it, stops it; JSON + logs go to results/raw/session2/):
 #     engine-profile   Day 9's decode roofline and profiles again, now with batched decode attention (no server)
 #     engine-chunked   chunked prefill off (budget 2048, prompts prefilled whole) vs on (budget 512): p99 TPOT/ITL
@@ -22,7 +25,7 @@ export PATH="$HOME/.local/bin:$PATH"
 [ -d /workspace ] && export UV_PROJECT_ENVIRONMENT=/root/venv-engine     # see pod_setup.sh
 MODEL=${MODEL:-Qwen3-8B}
 WEIGHTS=weights/$MODEL
-OUT=results/raw/session2
+OUT=${OUT:-results/raw/session2}     # Day 19 re-run after the split fix: OUT=results/raw/session2b
 PORT=${PORT:-8000}
 URL=http://127.0.0.1:$PORT
 VLLM_VENV=${VLLM_VENV:-/root/venv-vllm}
@@ -33,14 +36,14 @@ if [ -n "${QUICK:-}" ]; then
   ENGINE="--num-blocks 256"; BIG=256; SMALL=64
   RATES=${RATES:-"0.5 1"}; ABLATION_RATE=${ABLATION_RATE:-0.5}
   DURATION=6; MIN_N=4; MAX_N=8
-  PROFILE="--quick"; PROFILE_BATCHES="1 4"; PROFILE_CONTEXT=256
+  PROFILE="--quick"; PROFILE_BATCHES="1 4"; PROFILE_CONTEXT=256; MIXED="--batch 3 --prefill 32"
 else
   PROMPT=512; OUTPUT=128; MAXLEN=1024; PREFIX=1024; SUFFIX=128
   ENGINE="--num-blocks 20000 --max-num-seqs 64"; BIG=2048; SMALL=512
-  RATES=${RATES:-"0.5 1 2 4 8"}; ABLATION_RATE=${ABLATION_RATE:-1}
+  RATES=${RATES:-"1 2 3 4 6 8"}; ABLATION_RATE=${ABLATION_RATE:-1}
   VLLM_RATES=${VLLM_RATES:-"2 4 8 16 32 48 64"}; VLLM_ABLATION_RATE=${VLLM_ABLATION_RATE:-8}
   DURATION=90; MIN_N=40; MAX_N=400; VLLM_MAX_N=3000
-  PROFILE="--prompt 512 --batch 1 8 64"; PROFILE_BATCHES="1 8 64"; PROFILE_CONTEXT=2048
+  PROFILE="--prompt 512 --batch 1 8 64"; PROFILE_BATCHES="1 8 64"; PROFILE_CONTEXT=2048; MIXED="--batch 63 --prefill 512"
 fi
 VLLM_RATES=${VLLM_RATES:-$RATES}; VLLM_ABLATION_RATE=${VLLM_ABLATION_RATE:-$ABLATION_RATE}; VLLM_MAX_N=${VLLM_MAX_N:-$MAX_N}
 
@@ -95,6 +98,9 @@ phase_engine_profile() {
     uv run python experiments/profile_step.py --model "$MODEL" --batch "$b" --context "$PROFILE_CONTEXT" 2>&1 \
       | tee "$OUT/engine-profile-b$b.log"
   done
+  # the step continuous batching actually runs: a decode batch plus one arriving prompt's prefill (Day 19)
+  uv run python experiments/profile_step.py --model "$MODEL" --context "$PROFILE_CONTEXT" $MIXED 2>&1 \
+    | tee "$OUT/engine-profile-mixed.log"
 }
 phase_engine_chunked() {
   engine chunked-off --max-num-tokens "$BIG"
