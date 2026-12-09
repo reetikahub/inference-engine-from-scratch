@@ -72,10 +72,17 @@ class Engine:
         meta = AttentionMetadata.build(slots, query_start, context_lens, block_tables, self.device)
         logits = self.model(torch.tensor(tokens, device=self.device),
                             torch.tensor(positions, device=self.device), self.cache, meta)
-        last = logits[torch.tensor(query_start[1:], device=self.device) - 1].cpu()   # each sequence's final row
-        next_tokens = sample(last, torch.tensor([seq.temperature for seq in seqs]),
-                             torch.tensor([seq.top_p for seq in seqs]), self.generator)
-        return self.scheduler.postprocess(seqs, next_tokens.tolist())
+        last = logits[torch.tensor(query_start[1:], device=self.device) - 1]          # each sequence's final row
+        # Greedy rows take an argmax on the device. Only rows that sample go to the CPU: sample() sorts the whole
+        # 152k vocabulary per row, about 10 ms a row on the CPU, more than a decode step costs on an H100 (Day 19).
+        next_tokens = last.argmax(-1).tolist()
+        hot = [i for i, seq in enumerate(seqs) if seq.temperature > 0]
+        if hot:
+            sampled = sample(last[hot].cpu(), torch.tensor([seqs[i].temperature for i in hot]),
+                             torch.tensor([seqs[i].top_p for i in hot]), self.generator)
+            for i, token in zip(hot, sampled.tolist()):
+                next_tokens[i] = token
+        return self.scheduler.postprocess(seqs, next_tokens)
 
     def generate(self, prompts, max_tokens, temperature=0.0, top_p=1.0):
         """Run every prompt to completion. prompts: lists of token ids; max_tokens: an int or one per prompt.
