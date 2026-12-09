@@ -1,0 +1,8 @@
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3 (peaks 989 TFLOP/s, 3.35 TB/s)
+matmul weights 15.14 GB, KV cache 147,456 B per token
+  engine prefill len   512 batch   1:    32.32 ms   242.17 TFLOP/s    470.7 GB/s  intensity  514.5      15842 tok/s  MFU  24.5%  MBU  14.0%
+  engine  decode len  2048 batch   1:    26.03 ms     0.63 TFLOP/s    593.0 GB/s  intensity    1.1         38 tok/s  MFU   0.1%  MBU  17.7%
+  engine  decode len  2048 batch   8:    26.97 ms     4.85 TFLOP/s    650.9 GB/s  intensity    7.4        297 tok/s  MFU   0.5%  MBU  19.4%
+  engine  decode len  2048 batch  64:    87.47 ms    11.96 TFLOP/s    394.1 GB/s  intensity   30.3        732 tok/s  MFU   1.2%  MBU  11.8%
+
+saved results/raw/roofline-NVIDIA_H100_80GB_HBM3-Qwen3-8B-bfloat16.json

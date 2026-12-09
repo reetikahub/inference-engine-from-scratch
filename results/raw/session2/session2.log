@@ -1,0 +1,745 @@
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3 (peaks 989 TFLOP/s, 3.35 TB/s)
+matmul weights 15.14 GB, KV cache 147,456 B per token
+  engine prefill len   512 batch   1:    41.42 ms   188.95 TFLOP/s    367.2 GB/s  intensity  514.5      12360 tok/s  MFU  19.1%  MBU  11.0%
+  engine  decode len  2048 batch   1:    36.74 ms     0.44 TFLOP/s    420.2 GB/s  intensity    1.1         27 tok/s  MFU   0.0%  MBU  12.5%
+  engine  decode len  2048 batch   8:    39.01 ms     3.35 TFLOP/s    450.0 GB/s  intensity    7.4        205 tok/s  MFU   0.3%  MBU  13.4%
+  engine  decode len  2048 batch  64:    87.35 ms    11.98 TFLOP/s    394.6 GB/s  intensity   30.3        733 tok/s  MFU   1.2%  MBU  11.8%
+
+saved results/raw/roofline-NVIDIA_H100_80GB_HBM3-Qwen3-8B-bfloat16.json
+USDT:2026-12-07 01:42:54 1994:1994 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-07 01:42:55 1994:1994 SyncActivityProfilerHandler.cpp:46] profiler_stop
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: decode, batch 1, context 2048, 3 steps profiled
+
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       decode_step         0.00%       0.000us         0.00%       0.000us       0.000us     246.146ms       764.92%     246.146ms      82.049ms             3  
+                                          aten::mm         6.48%      16.080ms         9.93%      24.665ms      32.496us      18.463ms        57.38%      18.463ms      24.325us           759  
+            nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       8.091ms        25.14%       8.091ms      37.457us           216  
+     nvjet_sm90_tst_64x8_64x16_2x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       6.970ms        21.66%       6.970ms      21.512us           324  
+                                         aten::mul         5.16%      12.802ms         9.52%      23.630ms      12.118us       3.488ms        10.84%       3.488ms       1.789us          1950  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us       2.162ms         6.72%       2.162ms       2.002us          1080  
+                                       aten::copy_         3.05%       7.583ms         8.16%      20.266ms      12.464us       1.944ms         6.04%       1.944ms       1.195us          1626  
+                                       aten::index         3.34%       8.296ms         5.63%      13.972ms      21.561us       1.656ms         5.15%       1.656ms       2.555us           648  
+            nvjet_sm90_tst_384x8_64x4_2x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       1.237ms         3.84%       1.237ms     412.202us             3  
+     nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       1.226ms         3.81%       1.226ms       5.678us           216  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 248.291ms
+Self CUDA time total: 32.179ms
+
+wall time per step          83.06 ms
+GPU busy (kernel time)      10.73 ms  (13% of wall)
+GPU idle                    72.33 ms  (waiting on Python and kernel launches)
+kernel launches per step     3034  (23.8 us idle each)
+trace: traces/decode-Qwen3-8B-b1-c2048-cuda.json (open at https://ui.perfetto.dev)
+USDT:2026-12-07 01:43:06 2148:2148 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-07 01:43:06 2148:2148 SyncActivityProfilerHandler.cpp:46] profiler_stop
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: decode, batch 8, context 2048, 3 steps profiled
+
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       decode_step         0.00%       0.000us         0.00%       0.000us       0.000us     229.038ms       385.20%     229.038ms      76.346ms             3  
+                                       aten::copy_         3.49%       8.076ms         8.21%      18.999ms      10.315us      20.903ms        35.16%      20.903ms      11.348us          1842  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us      18.748ms        31.53%      18.748ms      86.798us           216  
+                                          aten::mm         6.20%      14.343ms        10.37%      23.994ms      31.613us      18.512ms        31.13%      18.512ms      24.390us           759  
+            nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       7.855ms        13.21%       7.855ms      36.365us           216  
+     nvjet_sm90_tst_64x8_64x16_2x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       7.192ms        12.10%       7.192ms      22.199us           324  
+                                       aten::index         3.29%       7.621ms         5.52%      12.762ms      19.695us       5.701ms         9.59%       5.701ms       8.798us           648  
+void at::native::vectorized_gather_kernel<16, l...         0.00%       0.000us         0.00%       0.000us       0.000us       4.448ms         7.48%       4.448ms      20.595us           216  
+                                         aten::mul         5.14%      11.883ms         9.27%      21.449ms      10.999us       4.286ms         7.21%       4.286ms       2.198us          1950  
+                                         aten::bmm         5.53%      12.798ms         6.65%      15.389ms      71.244us       3.315ms         5.58%       3.315ms      15.348us           216  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 231.338ms
+Self CUDA time total: 59.460ms
+
+wall time per step          77.26 ms
+GPU busy (kernel time)      19.82 ms  (26% of wall)
+GPU idle                    57.44 ms  (waiting on Python and kernel launches)
+kernel launches per step     3106  (18.5 us idle each)
+trace: traces/decode-Qwen3-8B-b8-c2048-cuda.json (open at https://ui.perfetto.dev)
+USDT:2026-12-07 01:43:18 2302:2302 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-07 01:43:19 2302:2302 SyncActivityProfilerHandler.cpp:46] profiler_stop
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: decode, batch 64, context 2048, 3 steps profiled
+
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       decode_step         0.00%       0.000us         0.00%       0.000us       0.000us     265.844ms       105.68%     265.844ms      88.615ms             3  
+                                       aten::copy_         3.24%       8.695ms         6.89%      18.482ms      10.034us     153.949ms        61.20%     153.949ms      83.577us          1842  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us     150.508ms        59.83%     150.508ms     696.795us           216  
+                                       aten::index         3.07%       8.243ms         4.92%      13.193ms      20.360us      41.426ms        16.47%      41.426ms      63.928us           648  
+void at::native::vectorized_gather_kernel<16, l...         0.00%       0.000us         0.00%       0.000us       0.000us      40.161ms        15.97%      40.161ms     183.385us           219  
+                                         aten::bmm         5.12%      13.726ms         6.25%      16.764ms      77.610us      21.396ms         8.51%      21.396ms      99.057us           216  
+                                          aten::mm         6.10%      16.355ms         8.29%      22.231ms      29.290us      18.672ms         7.42%      18.672ms      24.601us           759  
+            nvjet_sm90_tst_192x8_64x8_1x1_v_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us      10.617ms         4.22%      10.617ms      98.305us           108  
+           nvjet_sm90_tst_128x8_64x12_1x1_h_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us      10.552ms         4.19%      10.552ms      97.708us           108  
+           nvjet_sm90_tst_96x64_64x10_2x1_v_bz_TNN         0.00%       0.000us         0.00%       0.000us       0.000us       7.932ms         3.15%       7.932ms      36.722us           216  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 268.236ms
+Self CUDA time total: 251.548ms
+
+wall time per step          89.55 ms
+GPU busy (kernel time)      83.85 ms  (94% of wall)
+GPU idle                     5.70 ms  (waiting on Python and kernel launches)
+kernel launches per step     3034  (1.9 us idle each)
+trace: traces/decode-Qwen3-8B-b64-c2048-cuda.json (open at https://ui.perfetto.dev)
+=== chunked-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-num-seqs 64 --max-num-tokens 2048
+--- engine-chunked-off: 90 sharegpt requests at 1 req/s
+Qwen3-8B at http://127.0.0.1:8000: 90 sharegpt requests at 1.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 90, failed 0, in 137.9 s
+throughput: 0.65 req/s, 80.9 output tok/s, 352.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 278.8 | 272.2 | 463.0 |
+| TPOT | 113.8 | 108.7 | 166.0 |
+| ITL | 108.9 | 98.4 | 318.6 |
+| E2E | 13627.9 | 10174.5 | 78375.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.65 | 80.9 | 272.2, 463.0 | 108.7, 166.0 |
+saved results/raw/session2/engine-chunked-off.json
+=== chunked-on: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-num-seqs 64 --max-num-tokens 512 --chunked-prefill
+--- engine-chunked-on: 90 sharegpt requests at 1 req/s
+Qwen3-8B at http://127.0.0.1:8000: 90 sharegpt requests at 1.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 90, failed 0, in 144.8 s
+throughput: 0.62 req/s, 77.0 output tok/s, 335.8 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 360.1 | 299.2 | 914.6 |
+| TPOT | 118.3 | 116.2 | 170.2 |
+| ITL | 114.6 | 99.7 | 300.2 |
+| E2E | 14407.8 | 10483.8 | 85314.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.62 | 77.0 | 299.2, 914.6 | 116.2, 170.2 |
+saved results/raw/session2/engine-chunked-on.json
+=== prefix-on: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-num-seqs 64 --max-num-tokens 2048
+--- engine-prefix-on: 90 shared-prefix requests at 1 req/s
+Qwen3-8B at http://127.0.0.1:8000: 90 shared-prefix requests at 1.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 90, failed 0, in 149.0 s
+throughput: 0.60 req/s, 89.4 output tok/s, 789.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 355.2 | 335.6 | 746.0 |
+| TPOT | 134.1 | 131.5 | 204.7 |
+| ITL | 126.8 | 104.7 | 391.3 |
+| E2E | 18978.1 | 14495.7 | 72871.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.60 | 89.4 | 335.6, 746.0 | 131.5, 204.7 |
+saved results/raw/session2/engine-prefix-on.json
+=== prefix-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-num-seqs 64 --max-num-tokens 2048 --no-prefix-caching
+--- engine-prefix-off: 90 shared-prefix requests at 1 req/s
+Qwen3-8B at http://127.0.0.1:8000: 90 shared-prefix requests at 1.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 90, failed 0, in 156.0 s
+throughput: 0.58 req/s, 85.3 output tok/s, 753.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 610.1 | 577.8 | 1601.6 |
+| TPOT | 208.8 | 219.9 | 330.6 |
+| ITL | 190.2 | 144.7 | 635.5 |
+| E2E | 28546.2 | 23935.1 | 99356.8 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.58 | 85.3 | 577.8, 1601.6 | 219.9, 330.6 |
+saved results/raw/session2/engine-prefix-off.json
+=== sweep: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-num-seqs 64 --max-num-tokens 2048 --chunked-prefill
+--- engine-sweep-0.5: 45 sharegpt requests at 0.5 req/s
+Qwen3-8B at http://127.0.0.1:8000: 45 sharegpt requests at 0.5 req/s, mean prompt 512 and output 128 tokens
+
+completed 45, failed 0, in 125.8 s
+throughput: 0.36 req/s, 39.7 output tok/s, 199.8 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 206.5 | 204.8 | 432.4 |
+| TPOT | 96.1 | 94.7 | 117.0 |
+| ITL | 93.1 | 94.7 | 204.8 |
+| E2E | 10402.0 | 8083.0 | 49823.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.36 | 39.7 | 204.8, 432.4 | 94.7, 117.0 |
+saved results/raw/session2/engine-sweep-0.5.json
+--- engine-sweep-1: 90 sharegpt requests at 1 req/s
+Qwen3-8B at http://127.0.0.1:8000: 90 sharegpt requests at 1.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 90, failed 0, in 148.4 s
+throughput: 0.61 req/s, 75.2 output tok/s, 327.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 297.7 | 294.9 | 605.5 |
+| TPOT | 122.3 | 121.7 | 167.7 |
+| ITL | 118.5 | 100.3 | 333.5 |
+| E2E | 14865.6 | 10945.8 | 88993.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.61 | 75.2 | 294.9, 605.5 | 121.7, 167.7 |
+saved results/raw/session2/engine-sweep-1.json
+--- engine-sweep-2: 180 sharegpt requests at 2 req/s
+Qwen3-8B at http://127.0.0.1:8000: 180 sharegpt requests at 2.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 180, failed 0, in 209.9 s
+throughput: 0.86 req/s, 104.8 output tok/s, 489.9 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 14606.8 | 1166.7 | 60863.1 |
+| TPOT | 434.7 | 479.6 | 709.4 |
+| ITL | 406.7 | 301.6 | 1014.4 |
+| E2E | 63883.5 | 65305.6 | 157226.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.86 | 104.8 | 1166.7, 60863.1 | 479.6, 709.4 |
+saved results/raw/session2/engine-sweep-2.json
+--- engine-sweep-4: 360 sharegpt requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 360 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 360, failed 0, in 429.7 s
+throughput: 0.84 req/s, 110.6 output tok/s, 501.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 109950.8 | 109420.5 | 269974.5 |
+| TPOT | 546.0 | 578.9 | 703.3 |
+| ITL | 511.9 | 306.1 | 1151.7 |
+| E2E | 176950.7 | 177538.2 | 356234.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.84 | 110.6 | 109420.5, 269974.5 | 578.9, 703.3 |
+saved results/raw/session2/engine-sweep-4.json
+--- engine-sweep-8: 400 sharegpt requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 400 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 400, failed 0, in 456.6 s
+throughput: 0.88 req/s, 115.1 output tok/s, 523.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 148504.8 | 149982.4 | 348875.0 |
+| TPOT | 540.1 | 560.1 | 685.4 |
+| ITL | 508.5 | 306.1 | 1196.3 |
+| E2E | 214725.4 | 212078.8 | 410904.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.88 | 115.1 | 149982.4, 348875.0 | 560.1, 685.4 |
+saved results/raw/session2/engine-sweep-8.json
+Using CPython 3.12.3 interpreter at: /usr/local/bin/python
+Creating virtual environment at: /root/venv-vllm
+Activate with: source /root/venv-vllm/bin/activate
+Using Python 3.12.3 environment at: /root/venv-vllm
+Resolved 199 packages in 1.80s
+Downloading opencv-python-headless (60.8MiB)
+Downloading pycountry (7.7MiB)
+Downloading grpcio (7.0MiB)
+Downloading cryptography (4.7MiB)
+Downloading numba (3.6MiB)
+Downloading anthropic (2.8MiB)
+Downloading openai (2.4MiB)
+Downloading nvidia-curand (56.8MiB)
+Downloading numpy (15.8MiB)
+Downloading mistral-common (6.3MiB)
+Downloading nvidia-cuda-runtime (2.1MiB)
+Downloading z3-solver (27.9MiB)
+Downloading llvmlite (53.7MiB)
+Downloading nvidia-cutlass-dsl-libs-cu13 (87.7MiB)
+Downloading nvidia-nvvm (71.7MiB)
+Downloading instanttensor (7.0MiB)
+Downloading pynvvideocodec (41.2MiB)
+Downloading torchcodec (9.5MiB)
+Downloading cuda-bindings (8.0MiB)
+Downloading oss-harmony (3.4MiB)
+Downloading nccl4py (3.5MiB)
+Downloading nvidia-cutlass-dsl-libs-base (2.9MiB)
+Downloading outlines-core (2.2MiB)
+Downloading nvidia-cuda-cccl (3.9MiB)
+Downloading nvidia-cusolver (191.6MiB)
+Downloading nvidia-cusparse (139.2MiB)
+Downloading nvidia-cuda-cupti (10.2MiB)
+Downloading nvidia-cuda-nvcc (44.8MiB)
+Downloading fastsafetensors (2.6MiB)
+Downloading flashinfer-python (76.1MiB)
+Downloading llguidance (2.9MiB)
+Downloading uvloop (4.3MiB)
+Downloading tilelang (48.2MiB)
+Downloading apache-tvm-ffi (2.6MiB)
+Downloading nccl-extensions (25.7MiB)
+Downloading transformers (12.4MiB)
+Downloading torchvision (7.1MiB)
+Downloading cuda-core (6.3MiB)
+Downloading vllm (228.0MiB)
+Downloading nvidia-nvjitlink (44.5MiB)
+Downloading nvidia-cublas (403.5MiB)
+Downloading triton (236.5MiB)
+Downloading tokenspeed-triton (90.5MiB)
+Downloading torch (528.9MiB)
+Downloading nvidia-cutlass-dsl-libs-cu12 (87.5MiB)
+Downloading nvidia-cufft (204.2MiB)
+Downloading nvidia-nvshmem-cu13 (57.6MiB)
+Downloading nvidia-cudnn-cu13 (527.5MiB)
+Downloading nvidia-cudnn-frontend (28.3MiB)
+Downloading nvidia-cuda-nvrtc (86.0MiB)
+ Downloading nvidia-cuda-runtime
+Downloading aiohttp (1.8MiB)
+ Downloading outlines-core
+Downloading torchaudio (1.7MiB)
+ Downloading apache-tvm-ffi
+Downloading sentencepiece (1.6MiB)
+ Downloading fastsafetensors
+Downloading nvidia-cutlass-dsl-libs-core (1.6MiB)
+ Downloading nvidia-cutlass-dsl-libs-base
+Downloading xgrammar (1.3MiB)
+ Downloading llguidance
+Downloading nvidia-cufile (1.2MiB)
+ Downloading oss-harmony
+Downloading tiktoken (1.1MiB)
+ Downloading nccl4py
+Downloading setuptools (1.0MiB)
+ Downloading numba
+ Downloading openai
+ Downloading torchaudio
+ Downloading aiohttp
+ Downloading sentencepiece
+ Downloading nvidia-cufile
+ Downloading xgrammar
+ Downloading nvidia-cutlass-dsl-libs-core
+ Downloading uvloop
+ Downloading nvidia-cuda-cccl
+ Downloading tiktoken
+ Downloading setuptools
+ Downloading cryptography
+ Downloading mistral-common
+ Downloading cuda-core
+ Downloading instanttensor
+ Downloading grpcio
+ Downloading anthropic
+ Downloading torchvision
+ Downloading pycountry
+ Downloading cuda-bindings
+ Downloading torchcodec
+ Downloading nvidia-cuda-cupti
+ Downloading transformers
+ Downloading numpy
+ Downloading nccl-extensions
+ Downloading z3-solver
+ Downloading nvidia-cudnn-frontend
+ Downloading pynvvideocodec
+ Downloading nvidia-nvjitlink
+ Downloading nvidia-cuda-nvcc
+ Downloading tilelang
+ Downloading llvmlite
+ Downloading nvidia-curand
+ Downloading nvidia-nvshmem-cu13
+ Downloading opencv-python-headless
+ Downloading nvidia-nvvm
+ Downloading flashinfer-python
+ Downloading nvidia-cuda-nvrtc
+ Downloading nvidia-cutlass-dsl-libs-cu12
+ Downloading nvidia-cutlass-dsl-libs-cu13
+ Downloading tokenspeed-triton
+ Downloading nvidia-cusparse
+ Downloading nvidia-cusolver
+ Downloading nvidia-cufft
+ Downloading vllm
+ Downloading triton
+ Downloading nvidia-cublas
+ Downloading nvidia-cudnn-cu13
+ Downloading torch
+Prepared 169 packages in 45.52s
+Installed 199 packages in 633ms
+ + agent-detector==2.0.0
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.5
+ + aiosignal==1.4.0
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anthropic==2.17.0
+ + anyio==4.16.0
+ + apache-tvm-ffi==0.1.11
+ + astor==0.8.1
+ + attrs==26.1.0
+ + blake3==1.0.12
+ + cachetools==8.0.5
+ + cbor2==6.3.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + compressed-tensors==0.17.0
+ + cryptography==51.0.1
+ + cuda-bindings==13.5.0
+ + cuda-core==1.2.2
+ + cuda-pathfinder==1.9.1
+ + cuda-python==13.5.0
+ + cuda-tile==1.8.1
+ + cuda-toolkit==13.0.3.0
+ + depyf==0.20.0
+ + detect-installer==0.2.1
+ + dill==0.4.1
+ + dnspython==2.9.2
+ + docstring-parser==0.18.0
+ + einops==0.8.2
+ + email-validator==2.4.0
+ + fastapi==0.136.3
+ + fastapi-cli==0.0.34
+ + fastapi-cloud-cli==0.29.0
+ + fastar==0.12.0
+ + fastsafetensors==0.5.0
+ + filelock==4.3.3
+ + flashinfer-python==0.7.3
+ + frozenlist==1.8.0
+ + fsspec==2026.9.0
+ + googleapis-common-protos==1.76.0
+ + grpcio==1.86.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore==1.0.9
+ + httpcore2==2.18.0
+ + httptools==0.9.0
+ + httpx==0.29.0
+ + httpx2==2.18.0
+ + huggingface-hub==2.6.0
+ + humming-kernels==0.1.19
+ + idna==3.21
+ + ijson==3.6.0
+ + instanttensor==0.2.3
+ + interegular==0.3.3
+ + jinja2==3.1.6
+ + jiter==0.19.0
+ + jmespath==1.1.0
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + lark==1.2.2
+ + llguidance==1.7.6
+ + llvmlite==0.47.0
+ + lm-format-enforcer==0.11.3
+ + loguru==0.8.0
+ + markdown-it-py==4.3.0
+ + markupsafe==3.0.4
+ + mcp==2.3.0
+ + mcp-types==2.3.0
+ + mdurl==0.1.2
+ + mistral-common==1.13.1
+ + ml-dtypes==0.7.0
+ + model-hosting-container-standards==0.1.16
+ + mpmath==1.3.0
+ + msgspec==0.23.0
+ + multidict==7.2.1
+ + nccl-extensions==0.3.0
+ + nccl4py==0.7.0
+ + networkx==3.7
+ + ninja==1.13.2
+ + numba==0.65.0
+ + numpy==2.3.5
+ + nvidia-cublas==13.1.1.3
+ + nvidia-cuda-cccl==13.3.5.0.6
+ + nvidia-cuda-crt==13.5.37
+ + nvidia-cuda-cupti==13.0.85
+ + nvidia-cuda-nvcc==13.5.37
+ + nvidia-cuda-nvrtc==13.0.88
+ + nvidia-cuda-runtime==13.0.96
+ + nvidia-cudnn-cu13==9.24.0.43
+ + nvidia-cudnn-frontend==1.34.0
+ + nvidia-cufft==12.0.0.61
+ + nvidia-cufile==1.15.1.6
+ + nvidia-curand==10.4.0.35
+ + nvidia-cusolver==12.0.4.66
+ + nvidia-cusparse==12.6.3.3
+ + nvidia-cusparselt-cu13==0.8.1
+ + nvidia-cutlass-dsl==4.8.0
+ + nvidia-cutlass-dsl-libs-base==4.8.0
+ + nvidia-cutlass-dsl-libs-core==4.8.0
+ + nvidia-cutlass-dsl-libs-cu12==4.8.0
+ + nvidia-cutlass-dsl-libs-cu13==4.8.0
+ + nvidia-ml-py==13.615.71
+ + nvidia-nccl-cu13==2.30.7
+ + nvidia-nvjitlink==13.5.37
+ + nvidia-nvshmem-cu13==3.4.5
+ + nvidia-nvtx==13.0.85
+ + nvidia-nvvm==13.5.37
+ + nvtx==0.2.15
+ + openai==3.65.0
+ + opencv-python-headless==5.1.0.95
+ + opentelemetry-api==1.46.1
+ + opentelemetry-exporter-http-transport==0.67b1
+ + opentelemetry-exporter-otlp==1.46.1
+ + opentelemetry-exporter-otlp-common==0.67b1
+ + opentelemetry-exporter-otlp-proto-common==1.46.1
+ + opentelemetry-exporter-otlp-proto-grpc==1.46.1
+ + opentelemetry-exporter-otlp-proto-http==1.46.1
+ + opentelemetry-proto==1.46.1
+ + opentelemetry-sdk==1.46.1
+ + opentelemetry-semantic-conventions==0.67b1
+ + opentelemetry-semantic-conventions-ai==0.5.1
+ + orjson==3.13.0
+ + oss-harmony==0.0.12
+ + outlines-core==0.2.14
+ + packaging==26.4
+ + partial-json-parser==0.2.1.1.post7
+ + pillow==13.0.0
+ + prometheus-client==0.26.0
+ + prometheus-fastapi-instrumentator==8.1.0
+ + propcache==0.5.4
+ + protobuf==7.36.2
+ + psutil==7.2.2
+ + py-cpuinfo==9.0.0
+ + pybase64==1.5.2
+ + pycountry==26.2.16
+ + pycparser==3.12
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-extra-types==2.11.1
+ + pydantic-settings==2.16.4
+ + pygments==2.21.0
+ + pyjwt==2.15.1
+ + pynvvideocodec==2.0.4
+ + python-dotenv==1.2.4
+ + python-json-logger==4.2.0
+ + python-multipart==0.0.34
+ + pyyaml==6.0.4
+ + pyzmq==27.3.0
+ + quack-kernels==0.6.5
+ + referencing==0.37.0
+ + regex==2026.12.6
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-toolkit==0.20.6
+ + rignore==0.8.1
+ + rpds-py==2026.9.1
+ + safetensors==0.8.0
+ + sentencepiece==0.2.3
+ + sentry-sdk==3.0.2
+ + setproctitle==1.3.8
+ + setuptools==80.10.2
+ + shellingham==1.5.4
+ + six==1.17.0
+ + sniffio==1.3.1
+ + sse-starlette==3.7.1
+ + starlette==1.10.0
+ + supervisor==4.3.0
+ + sympy==1.14.0
+ + tabulate==0.10.0
+ + tiktoken==0.14.0
+ + tilelang==0.1.12
+ + tokenizers==0.23.3
+ + tokenspeed-mla==2.0.3
+ + tokenspeed-triton==3.9.10.post20261028
+ + torch==2.14.0
+ + torch-c-dlpack-ext==0.1.5
+ + torchaudio==2.11.0
+ + torchcodec==1.0.0
+ + torchvision==0.29.0
+ + tqdm==4.70.1
+ + transformers==5.22.2
+ + triton==3.8.0
+ + truststore==0.10.5
+ + typer==0.29.3
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.0
+ + uvicorn==0.55.0
+ + uvloop==0.23.0
+ + vllm==0.34.0
+ + watchfiles==1.3.0
+ + websockets==17.4
+ + xgrammar==0.2.8
+ + yarl==1.25.1
+ + z3-solver==4.15.4.0
+vllm 0.34.0
+=== vllm: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-model-len 4096
+--- vllm-sweep-2: 180 sharegpt requests at 2 req/s
+Qwen3-8B at http://127.0.0.1:8000: 180 sharegpt requests at 2.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 180, failed 0, in 83.3 s
+throughput: 2.16 req/s, 264.0 output tok/s, 1234.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 29.9 | 26.8 | 68.2 |
+| TPOT | 6.6 | 6.5 | 7.2 |
+| ITL | 6.6 | 6.4 | 10.2 |
+| E2E | 825.1 | 662.9 | 4274.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 2.16 | 264.0 | 26.8, 68.2 | 6.5, 7.2 |
+saved results/raw/session2/vllm-sweep-2.json
+--- vllm-sweep-4: 360 sharegpt requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 360 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 360, failed 0, in 91.3 s
+throughput: 3.94 req/s, 520.4 output tok/s, 2358.1 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 25.3 | 23.4 | 41.4 |
+| TPOT | 6.6 | 6.6 | 7.3 |
+| ITL | 6.6 | 6.5 | 10.1 |
+| E2E | 895.0 | 697.5 | 4031.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 3.94 | 520.4 | 23.4, 41.4 | 6.6, 7.3 |
+saved results/raw/session2/vllm-sweep-4.json
+--- vllm-sweep-8: 720 sharegpt requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 720 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 720, failed 0, in 91.3 s
+throughput: 7.89 req/s, 1048.6 output tok/s, 4695.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 25.4 | 23.5 | 49.9 |
+| TPOT | 6.9 | 6.9 | 7.8 |
+| ITL | 7.0 | 6.7 | 17.1 |
+| E2E | 941.7 | 719.2 | 4203.0 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.89 | 1048.6 | 23.5, 49.9 | 6.9, 7.8 |
+saved results/raw/session2/vllm-sweep-8.json
+--- vllm-sweep-16: 1440 sharegpt requests at 16 req/s
+Qwen3-8B at http://127.0.0.1:8000: 1440 sharegpt requests at 16.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 1440, failed 0, in 92.9 s
+throughput: 15.49 req/s, 2040.9 output tok/s, 9246.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 27.9 | 25.3 | 54.7 |
+| TPOT | 7.5 | 7.4 | 9.3 |
+| ITL | 7.5 | 7.1 | 18.9 |
+| E2E | 1013.3 | 759.1 | 4520.1 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 15.49 | 2040.9 | 25.3, 54.7 | 7.4, 9.3 |
+saved results/raw/session2/vllm-sweep-16.json
+--- vllm-sweep-32: 2880 sharegpt requests at 32 req/s
+Qwen3-8B at http://127.0.0.1:8000: 2880 sharegpt requests at 32.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 2880, failed 0, in 94.5 s
+throughput: 30.47 req/s, 3981.5 output tok/s, 17895.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 44.0 | 41.1 | 93.8 |
+| TPOT | 10.4 | 10.3 | 13.8 |
+| ITL | 10.4 | 8.3 | 26.8 |
+| E2E | 1386.5 | 1045.4 | 6051.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 30.47 | 3981.5 | 41.1, 93.8 | 10.3, 13.8 |
+saved results/raw/session2/vllm-sweep-32.json
+--- vllm-sweep-48: 3000 sharegpt requests at 48 req/s
+Qwen3-8B at http://127.0.0.1:8000: 3000 sharegpt requests at 48.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 3000, failed 0, in 67.4 s
+throughput: 44.50 req/s, 5793.7 output tok/s, 26144.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 79.0 | 72.4 | 177.9 |
+| TPOT | 18.4 | 18.4 | 26.3 |
+| ITL | 18.3 | 16.4 | 61.2 |
+| E2E | 2436.5 | 1812.8 | 10636.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 44.50 | 5793.7 | 72.4, 177.9 | 18.4, 26.3 |
+saved results/raw/session2/vllm-sweep-48.json
+--- vllm-sweep-64: 3000 sharegpt requests at 64 req/s
+Qwen3-8B at http://127.0.0.1:8000: 3000 sharegpt requests at 64.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 2895, failed 105, in 66.7 s
+throughput: 43.43 req/s, 5654.2 output tok/s, 25566.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 5256.1 | 4589.4 | 20131.2 |
+| TPOT | 96.8 | 85.0 | 254.3 |
+| ITL | 64.9 | 0.0 | 815.2 |
+| E2E | 14513.7 | 15350.9 | 31829.9 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 43.43 | 5654.2 | 4589.4, 20131.2 | 85.0, 254.3 |
+first error: ConnectError('All connection attempts failed')
+saved results/raw/session2/vllm-sweep-64.json
+--- vllm-prefix-on: 720 shared-prefix requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 720 shared-prefix requests at 8.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 720, failed 0, in 91.0 s
+throughput: 7.91 req/s, 1043.9 output tok/s, 10186.8 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 23.5 | 23.1 | 34.6 |
+| TPOT | 6.9 | 6.9 | 7.5 |
+| ITL | 6.9 | 6.8 | 8.9 |
+| E2E | 929.3 | 696.1 | 4272.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.91 | 1043.9 | 23.1, 34.6 | 6.9, 7.5 |
+saved results/raw/session2/vllm-prefix-on.json
+=== vllm-prefix-off: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-model-len 4096 --no-enable-prefix-caching
+--- vllm-prefix-off: 720 shared-prefix requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 720 shared-prefix requests at 8.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 720, failed 0, in 91.2 s
+throughput: 7.89 req/s, 1041.1 output tok/s, 10159.9 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 49.6 | 45.2 | 102.4 |
+| TPOT | 9.0 | 8.8 | 12.2 |
+| ITL | 8.9 | 7.5 | 25.0 |
+| E2E | 1219.9 | 908.2 | 5573.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.89 | 1041.1 | 45.2, 102.4 | 8.8, 12.2 |
+saved results/raw/session2/vllm-prefix-off.json
+=== vllm-chunked-off: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-model-len 4096 --no-enable-chunked-prefill --max-num-batched-tokens 4096
+--- vllm-chunked-off: 400 sharegpt requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 400 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 400, failed 0, in 51.2 s
+throughput: 7.82 req/s, 1027.8 output tok/s, 4673.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 30.9 | 28.2 | 55.7 |
+| TPOT | 7.4 | 7.3 | 8.3 |
+| ITL | 7.4 | 7.0 | 20.3 |
+| E2E | 994.1 | 767.7 | 4547.8 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.82 | 1027.8 | 28.2, 55.7 | 7.3, 8.3 |
+saved results/raw/session2/vllm-chunked-off.json
+
+| Run | Workload | Rate (req/s) | Done | req/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|---|---|---|
+| engine-chunked-off | sharegpt | 1.0 | 90/90 | 0.65 | 81 | 272, 463 | 109, 166 | 319 |
+| engine-chunked-on | sharegpt | 1.0 | 90/90 | 0.62 | 77 | 299, 915 | 116, 170 | 300 |
+| engine-prefix-on | shared-prefix (1024) | 1.0 | 90/90 | 0.60 | 89 | 336, 746 | 132, 205 | 391 |
+| engine-prefix-off | shared-prefix (1024) | 1.0 | 90/90 | 0.58 | 85 | 578, 1602 | 220, 331 | 636 |
+| engine-sweep-0.5 | sharegpt | 0.5 | 45/45 | 0.36 | 40 | 205, 432 | 95, 117 | 205 |
+| engine-sweep-1 | sharegpt | 1.0 | 90/90 | 0.61 | 75 | 295, 606 | 122, 168 | 334 |
+| engine-sweep-2 | sharegpt | 2.0 | 180/180 | 0.86 | 105 | 1167, 60863 | 480, 709 | 1014 |
+| engine-sweep-4 | sharegpt | 4.0 | 360/360 | 0.84 | 111 | 109421, 269974 | 579, 703 | 1152 |
+| engine-sweep-8 | sharegpt | 8.0 | 400/400 | 0.88 | 115 | 149982, 348875 | 560, 685 | 1196 |
+| vllm-sweep-2 | sharegpt | 2.0 | 180/180 | 2.16 | 264 | 27, 68 | 7, 7 | 10 |
+| vllm-sweep-4 | sharegpt | 4.0 | 360/360 | 3.94 | 520 | 23, 41 | 7, 7 | 10 |
+| vllm-sweep-8 | sharegpt | 8.0 | 720/720 | 7.89 | 1049 | 24, 50 | 7, 8 | 17 |
+| vllm-sweep-16 | sharegpt | 16.0 | 1440/1440 | 15.49 | 2041 | 25, 55 | 7, 9 | 19 |
+| vllm-sweep-32 | sharegpt | 32.0 | 2880/2880 | 30.47 | 3982 | 41, 94 | 10, 14 | 27 |
+| vllm-sweep-48 | sharegpt | 48.0 | 3000/3000 | 44.50 | 5794 | 72, 178 | 18, 26 | 61 |
+| vllm-sweep-64 | sharegpt | 64.0 | 2895/3000 | 43.43 | 5654 | 4589, 20131 | 85, 254 | 815 |
+| vllm-prefix-on | shared-prefix (1024) | 8.0 | 720/720 | 7.91 | 1044 | 23, 35 | 7, 7 | 9 |
+| vllm-prefix-off | shared-prefix (1024) | 8.0 | 720/720 | 7.89 | 1041 | 45, 102 | 9, 12 | 25 |
+| vllm-chunked-off | sharegpt | 8.0 | 400/400 | 7.82 | 1028 | 28, 56 | 7, 8 | 20 |
+done: rsync results/ back to the M1, then STOP THE POD

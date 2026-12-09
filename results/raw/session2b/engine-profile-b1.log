@@ -1,0 +1,26 @@
+USDT:2026-12-08 14:14:31 12279:12279 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-08 14:14:31 12279:12279 SyncActivityProfilerHandler.cpp:46] profiler_stop
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: decode, batch 1, context 2048, 3 steps profiled
+
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       decode_step         0.00%       0.000us         0.00%       0.000us       0.000us     167.547ms       524.43%     167.547ms      55.849ms             3  
+                                          aten::mm         6.35%      10.782ms         9.47%      16.084ms      21.191us      18.190ms        56.93%      18.190ms      23.965us           759  
+            nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       7.757ms        24.28%       7.757ms      35.910us           216  
+     nvjet_sm90_tst_64x8_64x16_2x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       7.003ms        21.92%       7.003ms      21.614us           324  
+                                         aten::mul         5.59%       9.503ms         9.91%      16.830ms       8.631us       3.523ms        11.03%       3.523ms       1.807us          1950  
+void at::native::elementwise_kernel<128, 4, at:...         0.00%       0.000us         0.00%       0.000us       0.000us       2.151ms         6.73%       2.151ms       1.992us          1080  
+                                       aten::copy_         3.11%       5.278ms         8.38%      14.239ms       8.757us       1.967ms         6.16%       1.967ms       1.210us          1626  
+                                       aten::index         3.24%       5.498ms         5.66%       9.612ms      14.834us       1.642ms         5.14%       1.642ms       2.534us           648  
+     nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       1.244ms         3.89%       1.244ms       5.761us           216  
+            nvjet_sm90_tst_384x8_64x4_2x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       1.237ms         3.87%       1.237ms     412.209us             3  
+--------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 169.885ms
+Self CUDA time total: 31.949ms
+
+wall time per step          27.18 ms without the profiler, 56.77 ms with it
+GPU busy (kernel time)      10.65 ms  (19% of wall)
+GPU idle                    46.12 ms  (waiting on Python and kernel launches)
+kernel launches per step     3034  (15.2 us idle each)
+trace: traces/decode-Qwen3-8B-b1-c2048-p0-cuda.json (open at https://ui.perfetto.dev)

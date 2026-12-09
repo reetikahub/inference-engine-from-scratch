@@ -1,0 +1,15 @@
+Qwen3-8B at http://127.0.0.1:8000: 720 shared-prefix requests at 8.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 720, failed 0, in 91.2 s
+throughput: 7.89 req/s, 1041.1 output tok/s, 10159.9 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 49.6 | 45.2 | 102.4 |
+| TPOT | 9.0 | 8.8 | 12.2 |
+| ITL | 8.9 | 7.5 | 25.0 |
+| E2E | 1219.9 | 908.2 | 5573.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.89 | 1041.1 | 45.2, 102.4 | 8.8, 12.2 |
+saved results/raw/session2/vllm-prefix-off.json

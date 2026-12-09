@@ -1,0 +1,15 @@
+Qwen3-8B at http://127.0.0.1:8000: 360 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 360, failed 0, in 429.7 s
+throughput: 0.84 req/s, 110.6 output tok/s, 501.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 109950.8 | 109420.5 | 269974.5 |
+| TPOT | 546.0 | 578.9 | 703.3 |
+| ITL | 511.9 | 306.1 | 1151.7 |
+| E2E | 176950.7 | 177538.2 | 356234.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.84 | 110.6 | 109420.5, 269974.5 | 578.9, 703.3 |
+saved results/raw/session2/engine-sweep-4.json

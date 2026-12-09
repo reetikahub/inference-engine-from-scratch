@@ -1,0 +1,15 @@
+Qwen3-8B at http://127.0.0.1:8000: 90 shared-prefix requests at 1.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 90, failed 0, in 149.0 s
+throughput: 0.60 req/s, 89.4 output tok/s, 789.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 355.2 | 335.6 | 746.0 |
+| TPOT | 134.1 | 131.5 | 204.7 |
+| ITL | 126.8 | 104.7 | 391.3 |
+| E2E | 18978.1 | 14495.7 | 72871.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.60 | 89.4 | 335.6, 746.0 | 131.5, 204.7 |
+saved results/raw/session2/engine-prefix-on.json

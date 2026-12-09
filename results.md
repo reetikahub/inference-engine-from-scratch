@@ -53,11 +53,14 @@ Correctness on the GPU: logits identical to transformers, and all four 32-token 
 **Decode**, tok/s (step time). The engine's attention went from a Python loop over sequences (Day 9) to one
 batched gather and attention call (`paged_decode_attention`, Day 11); session 2 measures it on the GPU.
 
-| Batch | Engine, loop (Day 9) | Engine, batched (session 2) | transformers sdpa (Day 9) |
-|---|---|---|---|
-| 1 | 25 (40.1 ms) | | 39 (25.6 ms) |
-| 8 | 79 (101.4 ms) | | 319 (25.0 ms) |
-| 64 | 107 (598.8 ms) | | 841 (76.1 ms) |
+| Batch | Engine, loop (Day 9) | Engine, batched (session 2) | Same, re-run host (Day 19) | transformers sdpa (Day 9) |
+|---|---|---|---|---|
+| 1 | 25 (40.1 ms) | 27 (36.7 ms) | 38 (26.0 ms) | 39 (25.6 ms) |
+| 8 | 79 (101.4 ms) | 205 (39.0 ms) | 297 (27.0 ms) | 319 (25.0 ms) |
+| 64 | 107 (598.8 ms) | 733 (87.4 ms) | 732 (87.5 ms) | 841 (76.1 ms) |
+
+Same code in the last two engine columns, on two different H100 hosts (EUR-IS-3, then US-MO-1). Batch 1 and 8 are
+launch-bound, so they move with the host CPU; batch 64 is GPU-bound and doesn't.
 
 **Engine decode step, profiled** (`torch.profiler`; profiled wall time is about 2x the real one, so use it for
 the breakdown only):
@@ -67,12 +70,19 @@ the breakdown only):
 | 1 | loop | 3,106 | 83% | `aten::mm` 47%, `copy_` 18% |
 | 8 | loop | 6,634 | 82% | `copy_` 40%, `bmm` 19%, `mm` 16% |
 | 64 | loop | 34,786 | 83% | `copy_` 50%, `bmm` 25%, `index` 8% |
-| 1 | batched | | | |
-| 8 | batched | | | |
-| 64 | batched | | | |
+| 1 | batched | 3,034 | 87% | `aten::mm` 57%, `mul` 11%, `copy_` 6% |
+| 8 | batched | 3,106 | 74% | `copy_` 35%, `mm` 31%, `index` 10% |
+| 64 | batched | 3,034 | 6% | `copy_` 61%, `index` 16%, `bmm` 9% |
+| 63 + one 512-token prefill | split (Day 19) | 3,538 | 29% | `copy_` 54%, `index` 14%, `mm` 12% |
 
 Day 9's finding: the loop engine is launch-bound (the GPU idles 83% of every decode step, at every batch), and
 the gather copies (`copy_`) are the largest GPU cost from batch 8 up.
+
+Session 2: batched attention makes launches flat at ~3,000 per step whatever the batch. Batch 1 and 8 are still
+launch-bound (74–87% idle: CUDA graphs are the fix); batch 64 is now GPU-bound (6% idle), and 77% of its GPU
+time is the block gather (`index`) plus the copies that make the gathered K/V contiguous (`copy_`). A paged
+kernel that reads blocks in place (A3) removes both. The mixed step (Day 19 split) costs 107 ms unprofiled:
+the batched decode step plus one prefill.
 
 ## A1 follow-up: batched decode attention (M1)
 
@@ -130,4 +140,76 @@ a shared-prefix one (the same 1024-token system prompt, then a question of mean 
 
 ### Results
 
-(paste `results/raw/session2/report.md` here)
+Two engine runs. **Before** (session 2, `results/raw/session2/`): the engine as of Day 18. **After** (Day 19,
+`results/raw/session2b/`), with two fixes:
+1. **Split mixed steps** (`b853ea8`). Any step holding a prefill sent every sequence through the per-sequence
+   loop. Under traffic that is nearly every step, so the engine ran at Day 9's loop speed. Now decodes take one
+   batched call and only the prefills loop.
+2. **Greedy sampling on the GPU.** `sample()` ran on the CPU and sorted the whole 152k vocabulary for every row,
+   greedy or not: 100–220 ms per step at batch 12, more than the forward pass. Now greedy rows take an `argmax`
+   on the device. Found during the re-run, on a host whose 208 visible CPUs (22 actually allotted) made PyTorch
+   oversubscribe threads.
+
+The after-run was on a different H100 host. Batch 1 and 8 decode steps were ~30% faster there (A1), so part of
+the low-load gain is the host. vLLM was run once, in session 2.
+
+**Engine sweep, before → after** (ShareGPT-like, chunked prefill on, budget 2048):
+
+| Rate | Done/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|
+| 1 | 0.61 → 0.86 | 75 → 107 | 295, 606 → 81, 126 | 122, 168 → 33, 36 | 334 → 62 |
+| 2 | 0.86 → 2.07 | 105 → 253 | 1167, 60863 → 79, 148 | 480, 709 → 35, 40 | 1014 → 68 |
+| 3 | – → 2.72 | – → 337 | – → 85, 141 | – → 36, 51 | – → 74 |
+| 4 | 0.84 → 3.50 | 111 → 462 | 109421, 269974 → 97, 205 | 579, 703 → 44, 66 | 1152 → 96 |
+| 6 | – → 4.60 | – → 604 | – → 139, 3036 | – → 70, 93 | – → 129 |
+| 8 | 0.88 → 4.95 | 115 → 651 | 149982, 348875 → 2472, 13361 | 560, 685 → 81, 90 | 1196 → 116 |
+
+**vLLM 0.34.0 sweep** (V1, chunked prefill and prefix caching on, CUDA graphs, `torch.compile`):
+
+| Rate | Done/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|
+| 2 | 2.16 | 264 | 27, 68 | 7, 7 | 10 |
+| 4 | 3.94 | 520 | 23, 41 | 7, 7 | 10 |
+| 8 | 7.89 | 1049 | 24, 50 | 7, 8 | 17 |
+| 16 | 15.49 | 2041 | 25, 55 | 7, 9 | 19 |
+| 32 | 30.47 | 3982 | 41, 94 | 10, 14 | 27 |
+| 48 | 44.50 | 5794 | 72, 178 | 18, 26 | 61 |
+| 64 | 43.43 | 5654 | 4589, 20131 | 85, 254 | 815 |
+
+At 64 req/s, 105 of 3,000 requests failed with `ConnectError`: the benchmark client ran out of connections once
+the queue held thousands of open requests. The server logged no errors. That row is past saturation.
+
+**Ablations**, 1 req/s for the engine and 8 req/s for vLLM:
+
+| Run | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|
+| Engine, whole prompts (budget 2048): before → after | 272, 463 → 83, 145 | 109, 166 → 33, 39 | 319 → 65 |
+| Engine, chunked (budget 512): before → after | 299, 915 → 78, 167 | 116, 170 → 30, 34 | 300 → 50 |
+| Engine, prefix caching on: before → after | 336, 746 → 80, 174 | 132, 205 → 33, 38 | 391 → 53 |
+| Engine, prefix caching off: before → after | 578, 1602 → 120, 252 | 220, 331 → 34, 40 | 636 → 89 |
+| vLLM, chunked (sweep at 8 req/s) | 24, 50 | 7, 8 | 17 |
+| vLLM, chunked off | 28, 56 | 7, 8 | 20 |
+| vLLM, prefix caching on | 23, 35 | 7, 7 | 9 |
+| vLLM, prefix caching off | 45, 102 | 9, 12 | 25 |
+
+**Against the predictions** (engine after the fixes):
+
+| | Predicted | Measured |
+|---|---|---|
+| Q1, chunked prefill | p99 ITL much better, TTFT worse | Before: ITL −6%, p99 TTFT 2x worse (mixed steps all looped). After: p99 ITL 65 → 50 ms (−23%), p99 TTFT 145 → 167 ms |
+| Q2, prefix caching | TTFT 1.5–3x better | Engine 1.5x p50, 1.4x p99 (before the fixes: 1.7x, 2.1x). vLLM 2.0x, 2.9x |
+| Q3, knee: engine | ~4 req/s | p99 TTFT passes 1 s between 4 and 6 req/s; ceiling ~5 req/s, ~650 tok/s (before: between 1 and 2 req/s, ~110 tok/s) |
+| Q3, knee: vLLM | ~35 req/s, capacity ~44 | Between 48 and 64 req/s; capacity 44.5 req/s, 5,794 tok/s |
+| Q4, gap at the knee | ~9x | ~9x in peak tok/s (5,794 vs ~650); ~10x in the rate held under 1 s p99 TTFT (48 vs 4). Before the fixes: ~52x |
+| Q4, p50 TPOT at 2 req/s | ~7x | 35 vs 6.5 ms: 5.4x |
+
+**What's left of the gap** (the A3 and session 3 work):
+- **Decode at large batch is GPU-bound on the block gather** (A1: 77% of batch 64's GPU time is `index` and
+  `copy_`). A paged kernel that reads blocks in place should take batch 64 from 87 ms toward the ~20 ms that
+  weights plus KV take at full bandwidth.
+- **Decode at small batch is launch-bound.** About 3,000 kernels per step, with the GPU idle 74–87% at batch 1–8.
+  vLLM's 6.5 ms TPOT is CUDA graphs plus fused kernels.
+- **Prefills still loop, one sequence at a time.** A varlen attention kernel would make every step one call
+  per layer.
+- **Smaller items:** synchronous scheduling (vLLM overlaps CPU work with the GPU step), CPU top-p sampling for
+  non-greedy requests, and max_num_seqs 64 vs 256.
