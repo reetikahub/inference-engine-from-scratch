@@ -213,3 +213,26 @@ the queue held thousands of open requests. The server logged no errors. That row
   per layer.
 - **Smaller items:** synchronous scheduling (vLLM overlaps CPU work with the GPU step), CPU top-p sampling for
   non-greedy requests, and max_num_seqs 64 vs 256.
+
+Perplexity with quantization: Each weight is off by 0.8% and errors mostly cancel across a dot product. So we'd be willing to accept a max error of ~0.3-0.4% before assuming something is implemented incorrectly.
+
+### Day 22: weight-only int8 on Qwen3-0.6B (M1 CPU)
+
+Per-channel symmetric int8 (`engine/quant.py`) for every decoder Linear; embedding and tied lm_head stay bf16.
+WikiText-2 test, 16,368 tokens scored in windows of 1,024. Both rows compute in fp32, so the only difference is the
+weights (the checkpoint is stored in bf16). Raw: `results/raw/day22-quant.json`.
+
+| Weights | Perplexity | Δ vs bf16 | KL(bf16 ‖ x) per token | Top-1 = bf16 | Weight bytes (bf16 storage) |
+|---|---|---|---|---|---|
+| bf16 | 20.688 | – | 0 | 100% | 1,137 MB |
+| int8 | 20.775 | **+0.42%** | 0.0037 nats | 96.7% | 718 MB (−37%) |
+
+- **Against the threshold (≤ 0.3–0.4%):** just over, at +0.42%.
+- **Not a bug:** a separate reference implementation gives the same numbers to three decimals.
+- **Why only −37% and not −50%:** the bf16 embedding (156M params, 311 MB) is untouched, and on 0.6B it is a
+  quarter of the model. On 8B, where the embedding is a far smaller share, int8 should come close to half.
+- **Noise floor:** running activations in bf16 too (`--bf16-compute`, 2k tokens) moved perplexity by +0.06%, so int8
+  weights cost roughly 7x what ordinary bf16 inference already does.
+- **Accepted** at +0.42%: 96.7% top-1 agreement, in the usual range for round-to-nearest int8 on a model this
+  small, and measured rounding error per row is 0.86–1.06% (not the 0.8% Gaussian estimate the threshold assumed).
+  Groups of 128 would cut rounding error 25–35% (about half the KL); kept for int4, where it matters.

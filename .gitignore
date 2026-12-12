@@ -9,3 +9,6 @@ weights/
 *.safetensors
 *.nsys-rep
 traces/
+
+# Downloaded datasets (experiments fetch them on first run)
+data/
