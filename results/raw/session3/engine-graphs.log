@@ -1,0 +1,18 @@
+Qwen3-8B torch.bfloat16 on cuda, decode with 512 tokens of context
+weights: 16.38 GB, GPU memory allocated: 16.40 GB
+
+| Mode | Batch | Step time | tok/s | Ops per step (eager) / checks (compile) |
+|---|---|---|---|---|
+| eager | 1 | 30.87 ms | 32 | 4,403 |
+| eager | 8 | 32.06 ms | 250 | 4,403 |
+| eager | 32 | 32.45 ms | 986 | 4,403 |
+| graph | 1 | 11.14 ms | 90 | – |
+| graph | 8 | 14.06 ms | 569 | – |
+| graph | 32 | 21.11 ms | 1,516 | – |
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+| compile | 1 | 8.60 ms | 116 | graph breaks 0, cudagraph skips 0 |
+| compile | 8 | 19.55 ms | 409 | graph breaks 0, cudagraph skips 0 |
+| compile | 32 | 56.40 ms | 567 | graph breaks 0, cudagraph skips 0 |
+
+peak GPU memory: 22.93 GB

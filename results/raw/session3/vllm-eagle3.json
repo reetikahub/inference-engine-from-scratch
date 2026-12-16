@@ -1,0 +1,29 @@
+{
+  "name": "eagle3",
+  "model": "weights/Qwen3-8B",
+  "quantization": null,
+  "speculative": {
+    "method": "eagle3",
+    "model": "RedHatAI/Qwen3-8B-speculator.eagle3",
+    "num_speculative_tokens": 3
+  },
+  "speed": [
+    {
+      "batch": 1,
+      "output_tokens": 159,
+      "seconds": 0.5142470896244049,
+      "tok_s": 309.1898879119184,
+      "tok_s_per_seq": 309.1898879119184,
+      "acceptance_length": 2.4615384615384617
+    },
+    {
+      "batch": 32,
+      "output_tokens": 3422,
+      "seconds": 0.7096367911435664,
+      "tok_s": 4822.185155430726,
+      "tok_s_per_seq": 150.69328610721018,
+      "acceptance_length": 2.3458646616541357
+    }
+  ],
+  "sample_output": "Robert Boulter is an English actor known for his work in film, television, and theatre. He gained recognition with a guest role on *The Bill* in 2000 and later starred in Simon Stephens' play *Herons* at the Royal Court Theatre in 2001. In 2004, he appeared in *The Long Firm* as \"Craig,\" co-starring Mark Strong and Derek Jacobi. Boulter also performed in Philip Ridley's *Mercury Fur* in 2005, directed by John Tiffany, alongside notable actors like Ben Whishaw and Sophie Stanton."
+}

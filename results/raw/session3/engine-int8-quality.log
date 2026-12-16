@@ -1,0 +1,23 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+window 1/16: bf16 ppl 6.993, int8 ppl 6.997
+window 2/16: bf16 ppl 9.237, int8 ppl 9.252
+window 3/16: bf16 ppl 9.988, int8 ppl 9.974
+window 4/16: bf16 ppl 10.818, int8 ppl 10.805
+window 5/16: bf16 ppl 12.011, int8 ppl 11.991
+window 6/16: bf16 ppl 11.996, int8 ppl 11.972
+window 7/16: bf16 ppl 12.222, int8 ppl 12.194
+window 8/16: bf16 ppl 12.256, int8 ppl 12.233
+window 9/16: bf16 ppl 11.695, int8 ppl 11.664
+window 10/16: bf16 ppl 11.698, int8 ppl 11.674
+window 11/16: bf16 ppl 11.292, int8 ppl 11.271
+window 12/16: bf16 ppl 10.520, int8 ppl 10.504
+window 13/16: bf16 ppl 10.052, int8 ppl 10.036
+window 14/16: bf16 ppl 9.601, int8 ppl 9.589
+window 15/16: bf16 ppl 9.537, int8 ppl 9.521
+window 16/16: bf16 ppl 9.583, int8 ppl 9.572
+
+Qwen3-8B, WikiText-2 test, 16368 tokens scored in windows of 1024, cuda
+
+                  ppl  KL vs bf16  top-1 = bf16   weights    time
+bf16            9.583     0.00000       100.00%   31245MB    3.2s
+int8            9.572     0.00178        98.23%   11379MB    3.7s

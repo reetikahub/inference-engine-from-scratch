@@ -1,0 +1,25 @@
+{
+  "name": "smoke",
+  "model": "weights/Qwen3-8B",
+  "quantization": null,
+  "speculative": null,
+  "perplexity": 9.240163705421086,
+  "ppl_tokens": 2046,
+  "speed": [
+    {
+      "batch": 1,
+      "output_tokens": 16,
+      "seconds": 0.11385800410062075,
+      "tok_s": 140.5259131879756,
+      "tok_s_per_seq": 140.5259131879756
+    },
+    {
+      "batch": 2,
+      "output_tokens": 32,
+      "seconds": 0.12778783682733774,
+      "tok_s": 250.41506918406665,
+      "tok_s_per_seq": 125.20753459203333
+    }
+  ],
+  "sample_output": "Robert Boulter is an English actor known for his work in film, television"
+}

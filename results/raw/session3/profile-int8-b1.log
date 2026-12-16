@@ -1,0 +1,24 @@
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+USDT:2026-12-15 15:48:01 9094:9094 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-15 15:48:01 9094:9094 SyncActivityProfilerHandler.cpp:46] profiler_stop
+=== int8 batch 1
+----------------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                                  Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+----------------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                          triton_poi_fused__to_copy_12         0.00%       0.000us         0.00%       0.000us       0.000us      52.648ms        37.35%      52.648ms      48.749us          1080  
+                                nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      32.663ms        23.17%      32.663ms      30.244us          1080  
+                         nvjet_sm90_tst_64x8_64x16_2x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      22.389ms        15.88%      22.389ms      20.731us          1080  
+                                           triton_poi_fused__to_copy_1         0.00%       0.000us         0.00%       0.000us       0.000us      11.009ms         7.81%      11.009ms      15.290us           720  
+                                nvjet_sm90_tst_384x8_64x4_2x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       4.136ms         2.93%       4.136ms     413.623us            10  
+                                           triton_poi_fused__to_copy_3         0.00%       0.000us         0.00%       0.000us       0.000us       3.366ms         2.39%       3.366ms       4.674us           720  
+                         nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       3.074ms         2.18%       3.074ms       4.270us           720  
+void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat1...         0.00%       0.000us         0.00%       0.000us       0.000us       2.986ms         2.12%       2.986ms       1.659us          1800  
+                   triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_16         0.00%       0.000us         0.00%       0.000us       0.000us       1.141ms         0.81%       1.141ms       3.355us           340  
+                                nvjet_sm90_tst_64x8_64x16_2x1_v_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us       1.072ms         0.76%       1.072ms       2.978us           360  
+                                         triton_poi_fused_index_view_9         0.00%       0.000us         0.00%       0.000us       0.000us       1.067ms         0.76%       1.067ms       2.965us           360  
+                   triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_15         0.00%       0.000us         0.00%       0.000us       0.000us     898.303us         0.64%     898.303us       2.567us           350  
+----------------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 136.895ms
+Self CUDA time total: 140.948ms
+

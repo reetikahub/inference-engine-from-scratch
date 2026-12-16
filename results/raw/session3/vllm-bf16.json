@@ -1,0 +1,39 @@
+{
+  "name": "bf16",
+  "model": "weights/Qwen3-8B",
+  "quantization": null,
+  "speculative": null,
+  "perplexity": 9.591513136280492,
+  "ppl_tokens": 16368,
+  "speed": [
+    {
+      "batch": 1,
+      "output_tokens": 130,
+      "seconds": 0.8659939588978887,
+      "tok_s": 150.11652063421448,
+      "tok_s_per_seq": 150.11652063421448
+    },
+    {
+      "batch": 8,
+      "output_tokens": 867,
+      "seconds": 0.9179675867781043,
+      "tok_s": 944.4777925580237,
+      "tok_s_per_seq": 118.05972406975296
+    },
+    {
+      "batch": 32,
+      "output_tokens": 3426,
+      "seconds": 1.2846446740441024,
+      "tok_s": 2666.8853023885918,
+      "tok_s_per_seq": 83.34016569964349
+    },
+    {
+      "batch": 128,
+      "output_tokens": 13999,
+      "seconds": 2.188572185114026,
+      "tok_s": 6396.407710568908,
+      "tok_s_per_seq": 49.9719352388196
+    }
+  ],
+  "sample_output": "Robert Boulter is an English actor known for his work in film, television, and theatre. He gained recognition with a guest role on *The Bill* in 2000 and later starred in Simon Stephens' play *Herons* at the Royal Court Theatre in 2001. Boulter continued his career with roles in *Judge John Deed* (2002) and the TV episode *Teddy's Story* from *The Long Firm* (2004), where he co-starred with Mark Strong and Derek Jacobi. In 2005, he performed in Philip Ridley's *Mercury Fur* at several London ven"
+}

@@ -107,19 +107,27 @@ class KVCache:
     Shape per layer: (num_blocks, block_size, kv_heads, head_dim), the layout vLLM uses. Within a block, each
     token's keys for all heads sit together, so writing one token is one contiguous copy. (L2 used
     (kv_heads, block_size, head_dim).) A slot is one token's place: slot = block_id * block_size + offset.
+
+    One tensor per layer, not one (layers, ...) tensor. Under torch.compile, a write into a slice of a shared tensor
+    is functionalized into a select_scatter that rebuilds the WHOLE tensor, every layer's cache, once per layer per
+    step, and Inductor doesn't turn it back into an in-place write. Session 3 (8B, batch 32): compile took 56 ms
+    per step with one shared tensor, 12 ms with one per layer. In eager mode the two are the same.
     """
 
     def __init__(self, cfg, num_blocks, block_size, dtype=torch.bfloat16, device="cpu"):
-        shape = (cfg.layers, num_blocks, block_size, cfg.kv_heads, cfg.head_dim)
-        self.k = torch.zeros(shape, dtype=dtype, device=device)
-        self.v = torch.zeros(shape, dtype=dtype, device=device)
+        shape = (num_blocks, block_size, cfg.kv_heads, cfg.head_dim)
+        self.k = [torch.zeros(shape, dtype=dtype, device=device) for _ in range(cfg.layers)]
+        self.v = [torch.zeros(shape, dtype=dtype, device=device) for _ in range(cfg.layers)]
         self.num_blocks, self.block_size = num_blocks, block_size
 
     def layer(self, i):
         return self.k[i], self.v[i]
 
+    def tensors(self):
+        return self.k + self.v
+
     def nbytes(self):
-        return self.k.nbytes + self.v.nbytes
+        return sum(t.nbytes for t in self.tensors())
 
 
 @dataclass

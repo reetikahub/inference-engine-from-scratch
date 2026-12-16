@@ -1,0 +1,25 @@
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+USDT:2026-12-15 15:48:22 9390:9390 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-15 15:48:22 9390:9390 SyncActivityProfilerHandler.cpp:46] profiler_stop
+=== bf16 batch 1
+----------------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                                  Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+----------------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      26.286ms        38.68%      26.286ms      24.339us          1080  
+                         nvjet_sm90_tst_64x8_64x16_2x1_v_bx_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      17.935ms        26.39%      17.935ms      24.909us           720  
+                         nvjet_sm90_tst_64x8_64x16_2x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       4.910ms         7.22%       4.910ms      13.639us           360  
+                                nvjet_sm90_tst_384x8_64x4_2x1_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       4.117ms         6.06%       4.117ms     411.674us            10  
+                         nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       4.064ms         5.98%       4.064ms       5.644us           720  
+void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat1...         0.00%       0.000us         0.00%       0.000us       0.000us       3.094ms         4.55%       3.094ms       1.719us          1800  
+                    triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_6         0.00%       0.000us         0.00%       0.000us       0.000us       1.515ms         2.23%       1.515ms       2.133us           710  
+                                nvjet_sm90_tst_64x8_64x16_2x1_v_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us       1.075ms         1.58%       1.075ms       2.986us           360  
+                                         triton_poi_fused_index_view_4         0.00%       0.000us         0.00%       0.000us       0.000us     954.719us         1.40%     954.719us       2.652us           360  
+                                                         memcpy32_post         0.00%       0.000us         0.00%       0.000us       0.000us     903.412us         1.33%     903.412us       1.255us           720  
+triton_per_fused__to_copy_add_cat_index_index_put_mean_mul_pow_rsqr...         0.00%       0.000us         0.00%       0.000us       0.000us     756.125us         1.11%     756.125us       2.100us           360  
+triton_per_fused__to_copy_add_cat_index_mean_mul_pow_rsqrt_split_su...         0.00%       0.000us         0.00%       0.000us       0.000us     725.304us         1.07%     725.304us       2.015us           360  
+----------------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 64.753ms
+Self CUDA time total: 67.961ms
+
+FOLLOWUP DONE

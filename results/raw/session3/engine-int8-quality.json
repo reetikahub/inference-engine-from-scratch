@@ -1,0 +1,22 @@
+{
+  "model": "Qwen3-8B",
+  "tokens": 16368,
+  "window": 1024,
+  "device": "cuda",
+  "rows": {
+    "bf16": {
+      "perplexity": 9.583366646332149,
+      "kl_vs_bf16": 0.0,
+      "top1_agree_vs_bf16": 1.0,
+      "weight_bytes": 32762941440,
+      "seconds": 3.232472715433687
+    },
+    "int8": {
+      "perplexity": 9.571526859891236,
+      "kl_vs_bf16": 0.0017784084844332869,
+      "top1_agree_vs_bf16": 0.9823435972629521,
+      "weight_bytes": 11931242496,
+      "seconds": 3.673426555469632
+    }
+  }
+}

@@ -236,3 +236,151 @@ weights (the checkpoint is stored in bf16). Raw: `results/raw/day22-quant.json`.
 - **Accepted** at +0.42%: 96.7% top-1 agreement, in the usual range for round-to-nearest int8 on a model this
   small, and measured rounding error per row is 0.86–1.06% (not the 0.8% Gaussian estimate the threshold assumed).
   Groups of 128 would cut rounding error 25–35% (about half the KL); kept for int4, where it matters.
+
+
+## A3/A5: GPU session 3, CUDA graphs, int8 and vLLM quantization/EAGLE (H100, Qwen3-8B)
+
+Script: `scripts/session3.sh`. Context for the engine rows: 512 tokens; batch 1, 8, 32. vLLM rows: B chat requests
+at once (summaries, greedy, up to 256 new tokens), perplexity on the same 16k WikiText-2 tokens as Day 22.
+
+### Predictions (written before the session)
+
+Starting points: the engine's eager decode step at batch 1 and 8 is launch-bound (~3,000 kernels; 26–37 ms
+depending on the host, table above), at 64 GPU-bound (87 ms). Weight bytes: 8B bf16 ≈ 15.1 GB of Linear weights.
+H100: ~3.35 TB/s HBM.
+
+1. **CUDA graphs (`graph` and `compile` modes) vs eager, batch 1, 8, 32.** Step time for each, and why the gain
+   shrinks with batch. What is the floor at batch 1 (weight bytes / bandwidth)? Does `compile` beat `graph`, and why
+   (what does Inductor do that a captured graph doesn't)?
+   - Prediction:In eager CPU launches each operation separately. For this decode we have 3000 ops, and total time = ~33-47ms (36 layers instead of 28 layers which take 27-35ms) only for CPU launching. For batch size 32, gather operation can cost ~35ms. for larger batch size it'll be max of CPU, GPU work, so estimate slightly higher 40-50ms total time.
+ 
+   Step time for graph = Graph doesn't have the big CPU overhead of launching each operation from the CPU, but it pays a fixed price per kernel, about a few us for each kernel in the GPU. It may have multiple read/writes to HBM which compile optimizes though this is small increase in time. For BS=1,8,32 assuming dominated by read/write from memory we can predict ~8-12ms range. This scales with batch size, as bytes read/written scales with batch size. At batch size 32, gather operation gathers KV block in a continuous way that increases GPU work & time. This could lead to 35-45ms of total time.
+
+     Step time for compile = BS=1 (15.1GB),8 (15.1GB+0.75GB) , BS=32 memory-bound (15.1+(147 KB × 512 × 32 = 2.4 GB) kv cache)
+   Assuming 70% MBU, time taken to read weights = 6.4ms(BS=1), 6.75ms (BS=8), 7.46ms (BS=32). Besides we still launch few 100s of kernel, so estimate about 2-3ms for kernel launches. So overall 8.4ms for BS=1, 10ms for BS=32. At batch size 32 if inductor cannot handle compile, then that's about 30ms of GPU work, same as graph. 
+
+   In lower batch size, CPU overhead is a big bottleneck. As batch size grows GPU work grows, and GPU isn't sitting idle and needs more time to finish the work. In this case, CPU time is partly hidden by GPU work. Eager being fully dominated by CPU launch time, the gain over compile is significant at lower batch size, and reduces at higher batch sizes where GPU work grows, and partly hides CPU launch time cost.
+    Floor at batch size = 15.1G/0.6*3.35Tb/s = 7.5ms to fetch weights, assuming 60% MBU. At 100% MBU its 4.5ms.      
+   compile should beat graph as compile fuses kernel. compile wins by running fewer kernels, and so paying the per-kernel minimum time fewer times. Fewer HBM bytes only matters at large batch. Inductor combines a chain of elementwise ops into a fused kernel which a captured graph doesnt. compile implements a lot of optimizations to improve performance. 'graph' simply reduces CPU launch overhead cost, by launching all operations together.
+2. **Int8 weights in your engine, 8B.** Weight memory. Step time eager and compiled at batch 1 and 32: faster or
+   slower than bf16, and why (what does `.to(x.dtype)` cost per call; can Inductor remove it)?
+   Perplexity change on 8B vs the +0.42% on 0.6B.
+   - Prediction: Weight memory: 1.26GB is still in bf16, remaining 13.84GB went from bf16 to int8. So total = 1.26GB+13.84/2 = 8.19G (54%)
+   The table will show different memory numbers. weight_bytes includes the embedding, so expect ~9.4 GB int8 vs ~16.4 GB bf16 (−43%). 8.19 GB counts Linear weights only.
+
+   In eager, we're dominated by CPU overhead of launching 3000 ops. 
+   For Int8Linear, we're launching more operations like .to, scale, 3425 instead of 3033 operations, therefore it is slower than bf16. Also in batch size 32, we're moving more weights around, if we're gpu bound at batch size 32 then the moving of weights will further slow down.
+   Compiled: I expect it to be faster with the fused kernel that loads int8, converts into bf16 in registers and carries out the operation. batch-size 32 will go to cuBLAS which brings back the float copy, and expect that to be slower than bf16. With the copy, the step moves 1.26 + 13.84 × 2.5 (the 5-bytes-per-weight cost) + 2.4 (KV at 512 tokens) ≈ 38 GB. That's about 16 ms at 70% bandwidth, against about 10 ms for compiled bf16.
+   For this batch size 1 ~8.19G weights 6-7ms and batch size 32 ~ 8.19G+kv cache (3GB) - 8-10ms if purely memory limited. And ~16ms for BS=32.
+    `.to(x.dtype)` Additional cost is reading 1 byte, writing 2 bytes and then reading 2 bytes again total 5 bytes moved instead of the prev 2 bytes. 2.5x more cost.
+   Perplexity change on 8B ~ 0.1-0.2% assumption is bigger models are less sensitive to quantization due to redundancy. 
+3. **vLLM bf16 vs FP8 vs AWQ int4.** Weight memory each. Decode tok/s at batch 1 and 128: which wins at which batch,
+   and why (bytes per step vs compute, dequantization cost)? Perplexity change for each.
+   - Prediction:
+     - **Weight memory** (vLLM's "Model loading took" includes the 1.24 GB embedding and the bf16 lm_head):
+       bf16 15.1 + 1.24 ≈ **16.4 GB**; FP8 1.26 (lm_head) + 13.84 / 2 + 1.24 ≈ **9.4 GB**; AWQ 1.26 + 13.84 / 4 +
+       ~0.14 (an fp16 scale and int4 zero per 128 weights) + 1.24 ≈ **6.1 GB**.
+     - **Batch 1: bytes decide, int4 wins, by less than 4x.** Linear weight reads at 3.35 TB/s: 4.5, 2.45, 1.45 ms.
+       vLLM bf16 measured 6.5–7 ms TPOT in session 2, so ~2.5 ms per step doesn't shrink with the weights (kernel
+       floors, sampling, scheduler, bandwidth below peak). Steps 7.0 / 4.95 / 3.95 ms → **~143 / 200 / 250 tok/s**.
+       FP8 also quantizes the activations each step (W8A8), which is negligible at batch 1.
+     - **Batch 128: each kernel takes max(memory time, compute time), and kernels run one after another**, so split
+       the step:
+       - Weight matmuls: 2 × 7.55 G params × 128 tokens = 1.93 TFLOP per step. Intensity (FLOPs per weight byte) vs
+         ridge (peak FLOP/s ÷ 3.35 TB/s): bf16 128 vs 295, memory-bound; FP8 256 vs 590 (FP8 tensor cores, 1,979
+         TFLOP/s), memory-bound; AWQ 512 vs 295, **compute-bound**, because H100 has no int4 tensor cores, so AWQ
+         dequantizes to fp16 and multiplies at fp16 speed. At ~60% of peak FLOP/s: bf16 max(4.5, 3.25) = 4.5 ms;
+         FP8 max(2.45, 1.63) = 2.45 ms; AWQ max(1.45, 3.25) = 3.25 ms + dequantization.
+       - Attention reads the KV cache, the same for every format: 147 KB/token × ~450 tokens (~300 prompt + ~128
+         generated on average) = 66 MB per sequence, 8.5 GB per step = 2.5 ms.
+       - Fixed per-step cost ~3 ms (more than batch 1: scheduling and sampling 128 sequences).
+       - Decode steps: bf16 ~10 ms, FP8 ~8 ms, AWQ ~8.8+ ms → ~12.8k / 16k / 14.5k tok/s.
+       - Prefill is in the measured time too: 128 × ~300 = 38k prompt tokens = 2 × 7.55 G × 38k ≈ 580 TFLOP,
+         compute-bound: ~1 s for bf16 and AWQ, ~0.5 s for FP8, against ~2–2.5 s of decode. Measured end-to-end:
+         **~9k (bf16), ~13k (FP8), ~10k (AWQ) tok/s**. Fewer if summaries stop before 256 tokens, since the batch
+         then shrinks.
+       - **FP8 wins at batch 128**: it cuts bytes *and* FLOPs. AWQ's byte saving is capped by fp16 compute and its
+         dequantization; the KV cache (a quarter of the step for everyone) dilutes all the weight savings.
+     - **Perplexity** vs bf16: FP8 **+0.1–0.5%** (weights and activations both rounded; FP8's exponent tolerates
+       activation outliers); AWQ int4 **+1–4%** (16 levels instead of 256; AWQ's scales and groups of 128 recover
+       most, not all, of round-to-nearest's loss; the paper shows ~+2–3% on 7B Llamas).
+4. **EAGLE-3, 3 draft tokens.** Mean acceptance length. Speedup over vLLM bf16 at batch 1 and at batch 32, and why
+   they differ.
+   - Prediction: I predict a mean acceptance length between 2-2.5. Speedup would be sightly less than the mean acceptance lenght since we need to budget time to verify the new sequence generating. predict 1.6-2x improvement in speed.
+   At batch size 1, since we're memory bound and not compute bound, running the draft model costs 10-15% of a target step. At batch size grows to 32, we're nearing compute bound region, and running the additional draft model could cost extra compute and slowdown. At batch 32 the verify pass handles 32 × 4 = 128 tokens. That's what approaches the compute limit, not mainly the draft. Expect a slower speedup, maybe 1.1-1.6x speedup.
+
+### Results
+
+H100 SXM 80GB (RunPod Secure, EUR-IS-3), torch from `uv.lock`, vLLM 0.35.0. Raw logs and JSON:
+`results/raw/session3/`.
+
+**Engine decode step, Qwen3-8B, 512 tokens of context** (median of 20 steps, ms):
+
+| Batch | eager | graph | compile, shared cache | **compile** | int8 eager | int8 compile, shared | **int8 compile** |
+|---|---|---|---|---|---|---|---|
+| 1 | 30.9 | 11.1 | 8.6 | **7.8** | 38.4 | 15.5 | **14.9** |
+| 8 | 32.1 | 14.1 | 19.6 | **8.9** | 40.6 | 26.9 | **16.3** |
+| 32 | 32.5 | 21.1 | 56.4 | **12.4** | 44.8 | 63.9 | **19.9** |
+
+- Ops per eager step: 4,403 bf16, 5,159 int8 (+17%). Weights 16.38 GB bf16, **9.44 GB int8 (−42%)**. Compile: 0 graph
+  breaks, 0 CUDA-graph skips in every row.
+- **The bug the session found: compile copied the whole KV cache, once per layer, every step.** The cache was one
+  `(layers, ...)` tensor and each layer wrote into its slice `cache.k[i]`. Functionalization turns a write into a
+  slice into a `select_scatter` that rebuilds the whole tensor (20 of them in a 2-layer trace), and Inductor didn't
+  put it back in place. The cost grows with the cache: +1 ms at batch 1, +11 at 8, +44 at 32. **Fix: one tensor
+  per layer** (`KVCache`, committed with these results). Measured on the pod with the same change in the benchmark
+  (`compile-split` in the logs); on the M1 the engine's own trace now has 0 `select_scatter`, and logits and cache
+  writes match eager exactly. The "compile" columns are the fixed runs.
+- **Launch overhead** (eager − graph): 20 ms at batch 1, 11 at batch 32. Eager stays flat from batch 1 to 32
+  (31–32 ms): the CPU is the bottleneck throughout, and the GPU work hides under it.
+- **Fusion** (graph − compile): 3.3 ms at batch 1 (fewer kernels, each with a fixed minimum time), 8.7 ms at batch
+  32 (fewer HBM round trips once activations are big). Compile at batch 1, 7.8 ms, is 1.7x the 4.5 ms weight floor.
+- **Int8 is slower than bf16 even compiled.** Profile at batch 1 (10 steps): `triton_poi_fused__to_copy` kernels
+  take 6.7 ms per step. Inductor converts each int8 weight to a bf16 copy in a kernel of its own, then the matmul
+  is still cuBLAS (`nvjet`) on that copy. The dequantization is never fused into the matmul, so int8 moves 5 bytes
+  per weight against bf16's 2. Weight-only int8 pays off only with a kernel that reads int8 and converts in
+  registers (vLLM's Machete or Marlin, gpt-fast's Triton GEMV).
+- **Int8 quality on 8B** (16,368 WikiText-2 tokens, fp32 compute): perplexity 9.583 → 9.572 (−0.11%, noise), KL
+  0.0018, top-1 agreement 98.2%. Int8 costs effectively nothing on 8B, against +0.42% on 0.6B.
+
+**vLLM, Qwen3-8B** (B chat requests at once, greedy, thinking off; tok/s = output tokens ÷ wall time, prefill
+included; each row is a single run of 0.5–2.2 s):
+
+| | Weights (vLLM log) | Perplexity | Batch 1 | 8 | 32 | 128 tok/s |
+|---|---|---|---|---|---|---|
+| bf16 | 15.27 GiB (16.4 GB) | 9.592 | 150 | 944 | 2,667 | 6,396 |
+| FP8 (W8A8, CutlassFP8ScaledMM) | 9.06 GiB (9.7 GB) | 9.598 (+0.06%) | **223** | **1,344** | 3,638 | **8,739** |
+| AWQ int4 (Machete) | 5.78 GiB (6.2 GB) | 10.171 (+6.0%) | 207 | 1,308 | **3,711** | 6,822 |
+| EAGLE-3, 3 draft tokens | 17.17 GiB (18.4 GB) | – | **309 (2.06x)** | – | **4,822 (1.81x)** | – |
+
+- EAGLE-3 mean acceptance length: **2.46** at batch 1, **2.35** at batch 32 (from vLLM's counters; the first run's
+  counters failed on a per-position `Vector` metric, fixed and re-run).
+- The summaries average ~110 tokens, not the 256 maximum, so prefill is a bigger share of the time than the
+  predictions assumed: that is most of why batch 128 lands below the estimates.
+- The engine (compiled, after the fix) against vLLM bf16 at batch 1: 7.8 ms per step against ~6.7 ms per token
+  (prefill included). Same order now; at session 2 it was 31–37 ms against 6.5.
+
+**Against the predictions:**
+
+| | Predicted | Measured |
+|---|---|---|
+| Q1, eager | 33–47 ms; 40–50 at batch 32 | 31–32 at every batch (the gather is cheaper than the old A1 numbers, which predate batched attention) |
+| Q1, graph | 8–12 ms; 35–45 at batch 32 | 11.1 / 14.1 / 21.1 |
+| Q1, compile | 8.4 ms at batch 1, 10 at 32 | 8.6 / 19.6 / 56.4 with the shared cache; **7.8 / 8.9 / 12.4** after the fix |
+| Q1, compile beats graph | yes, fewer kernels | yes after the fix; with the shared cache, slower than graph from batch 8 |
+| Q2, int8 memory | ~9.4 GB | 9.44 GB |
+| Q2, int8 eager | slower (more launches) | yes: +24–38%, 5,159 vs 4,403 ops |
+| Q2, int8 compiled | faster at batch 1 (fused), slower at 32 | **slower at both**: 14.9 vs 7.8, 19.9 vs 12.4 (dequant not fused) |
+| Q2, int8 perplexity on 8B | +0.1–0.2% | −0.11% (≈ 0) |
+| Q3, memory | 16.4 / 9.4 / 6.1 GB | 16.4 / 9.7 / 6.2 GB |
+| Q3, batch 1 | ~143 / 200 / 250 tok/s, int4 wins | 150 / 223 / 207: **FP8 wins**, AWQ's kernel doesn't reach its byte advantage at batch 1 |
+| Q3, batch 128 | ~9k / 13k / 10k, FP8 wins | 6.4k / 8.7k / 6.8k: FP8 wins (1.37x bf16) |
+| Q3, perplexity | FP8 +0.1–0.5%, AWQ +1–4% | FP8 +0.06%, AWQ **+6.0%** |
+| Q4, acceptance length | 2–2.5 | 2.46 (batch 1), 2.35 (batch 32) |
+| Q4, speedup | 1.6–2x at batch 1, 1.1–1.6x at 32 | 2.06x, **1.81x** |
+
+- **Q4 at batch 32:** the verify pass handles 32 × 4 = 128 tokens, an intensity of 128 FLOPs per weight byte,
+  still under the ridge (295). So it is still memory-bound and nearly as cheap as a normal step. The crossover
+  would come near batch 295 / 4 ≈ 75, not at 32.
+- **AWQ's +6%** is the checkpoint as published (`Qwen/Qwen3-8B-AWQ`, fp16), so it includes that checkpoint's own
+  calibration. Qwen3 is reported to be more sensitive to low-bit weights than older models.
