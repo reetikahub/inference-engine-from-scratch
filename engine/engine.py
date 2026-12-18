@@ -7,7 +7,43 @@ Each step:
     4. the scheduler records the tokens, finishes sequences that are done, and frees their blocks
 
 This is the job test_paged.py's step() did by hand, with the block manager choosing the blocks.
+
+Graphed decode (compile_decode=True, after session 3)
+-----------------------------------------------------
+Session 3 measured the 8B decode step at ~31 ms eager and ~8 ms under torch.compile(mode="reduce-overhead"): about
+4,400 kernel launches from Python, against one CUDA-graph replay of fused kernels. Until now only
+experiments/decode_speed.py used compile; the serving loop ran eager. This turns it on in step().
+
+A CUDA graph replays fixed kernels on fixed shapes, and step() changes shape every step. vLLM's answer, used here:
+    - Only pure-decode steps (every sequence has num_scheduled == 1) are graphed. A step with any prefill rows
+      runs eager, as before. (vLLM also graphs those, piecewise around attention. Not done here.)
+    - Batch buckets: the batch is padded up to the next of decode_buckets(max_num_seqs), e.g. 1, 2, 4, ... 64.
+    - Width buckets: the block table is padded to the next of width_buckets(max_blocks_per_seq), e.g. 4, 8, ...
+      256 blocks. Width matters because paged_decode_attention gathers every column: one fixed width of 256
+      would gather 4,096 tokens of K/V for a 300-token sequence. Power-of-two widths cap the waste at 2x. A paged
+      kernel that stops at context_len (option b) would make one width enough.
+      A step whose batch or width is past the last bucket runs eager.
+    - One compile, many graphs: the compiled model is traced once with the batch and width dims dynamic
+      (torch._dynamo.maybe_mark_dynamic), and reduce-overhead records one CUDA graph per distinct shape. With
+      dynamic=False every bucket would be a full Inductor compile, tens of seconds each on 8B.
+    - warmup() runs every (batch, width) bucket once at startup, so no compile or graph capture happens while
+      serving. test_graphed_decode checks that serving after warmup triggers no new compile.
+
+Padding (pad_decode). A padded row is a fake sequence; its logits are thrown away, but its K/V write still
+happens. So it writes into a scratch block: KVCache gets one extra block, index num_blocks, which the
+BlockManager never hands out (it only knows num_blocks). Padded rows: token 0, position 0, slot
+pad_block * block_size, a block table of pad_block only, context_len 1 (one key, so the softmax isn't all -inf).
+A real row's table is cut to the ceil(context_len / block_size) blocks it uses, then padded with pad_block; the
+mask in paged_decode_attention hides every column past context_len.
+
+Graph outputs live in the graph's memory pool and are overwritten by the next replay. step() reads logits
+(argmax, .cpu() for sampled rows) before the next call, so that's safe; don't keep a reference across steps.
+
+Thread: the server runs step() on its engine thread. CUDA-graph trees and grad mode are per thread, so warmup()
+must run on the same thread, under torch.no_grad (AsyncEngine does this).
 """
+from collections import Counter
+
 import torch
 
 from engine.block_manager import BlockManager
@@ -31,26 +67,159 @@ def sample(logits, temperature, top_p, generator=None):
     return torch.where(temperature == 0, greedy, sampled)
 
 
+def decode_buckets(max_num_seqs):
+    """Batch sizes that get a graph: powers of two below max_num_seqs, then max_num_seqs. 64 -> [1, 2, 4, ... 64]."""
+    sizes = [b for b in (1 << i for i in range(max_num_seqs.bit_length())) if b < max_num_seqs]
+    return sizes + [max_num_seqs]
+
+
+def width_buckets(max_blocks_per_seq, smallest=4):
+    """Block-table widths that get a graph: powers of two from `smallest` below the max, then the max.
+    256 -> [4, 8, 16, 32, 64, 128, 256]. Never 1, so Dynamo doesn't specialize the width dim to a constant."""
+    sizes = [w for w in (1 << i for i in range(max_blocks_per_seq.bit_length())) if smallest <= w < max_blocks_per_seq]
+    return sizes + [max(max_blocks_per_seq, 2)]
+
+
+def pick_bucket(n, buckets):
+    """The smallest bucket >= n, or None when n is past the last one."""
+    return next((b for b in buckets if b >= n), None)
+
+
+def pad_decode(tokens, positions, slots, block_tables, context_lens, batch, width, pad_block, block_size,
+               device="cpu"):
+    """Pad one pure-decode step to a (batch, width) bucket.
+
+    In: n = len(tokens) <= batch real sequences, one row each. tokens, positions, slots, context_lens: n ints each;
+    block_tables: n lists of block ids (a list may be longer than the blocks its context uses). n may be 0 (warmup).
+
+    Out: (tokens, positions, slot_mapping, block_table, context_lens), torch.long tensors on `device`, shapes
+    (batch,), (batch,), (batch,), (batch, width), (batch,):
+        - rows 0..n-1: the real values, in order. block_table row i is block_tables[i][:ceil(context_lens[i] /
+          block_size)] followed by pad_block up to `width`.
+        - rows n..batch-1, padding: token 0, position 0, slot pad_block * block_size, a block_table row of pad_block
+          only, context_len 1.
+    Raise ValueError if n > batch, or if a real row needs more than `width` blocks.
+    """
+    n = len(tokens)
+    k = batch - n                                   # padding rows
+    if k < 0:
+        raise ValueError(f"{n} sequences don't fit batch bucket {batch}")
+    table = []                                      # built as lists: one host-to-device copy per tensor, not per row
+    for row, c in zip(block_tables, context_lens):
+        used = row[: -(-c // block_size)]           # ceil(c / block_size) blocks hold c tokens
+        if len(used) > width:
+            raise ValueError(f"a sequence needs {len(used)} blocks, width bucket is {width}")
+        table.append(used + [pad_block] * (width - len(used)))
+    table += [[pad_block] * width] * k
+
+    def as_tensor(xs):
+        return torch.tensor(xs, dtype=torch.long, device=device)
+
+    return (as_tensor(list(tokens) + [0] * k),
+            as_tensor(list(positions) + [0] * k),
+            as_tensor(list(slots) + [pad_block * block_size] * k),       # the scratch block's first slot
+            as_tensor(table).view(batch, width),                         # view: with batch 0 rows it'd be (0,)
+            as_tensor(list(context_lens) + [1] * k))                     # one key, so the softmax isn't all -inf
+
 class Engine:
     def __init__(self, model, num_blocks, block_size=16, max_num_seqs=32, max_num_tokens=2048,
                  eos_token_ids=(), seed=0, static=False, prefix_caching=True, chunked_prefill=False,
-                 preemption=False):
+                 preemption=False, compile_decode=False, max_blocks_per_seq=256):
         self.model = model
         param = next(model.parameters())
         self.device = param.device
-        self.cache = KVCache(model.cfg, num_blocks, block_size, param.dtype, self.device)
+        self.compile_decode = compile_decode
+        # graphed decode pads into one scratch block past the ones the block manager owns (see the module doc)
+        self.cache = KVCache(model.cfg, num_blocks + compile_decode, block_size, param.dtype, self.device)
         self.blocks = BlockManager(num_blocks, block_size)
         self.scheduler = Scheduler(self.blocks, max_num_seqs, max_num_tokens, eos_token_ids, static=static,
                                    prefix_caching=prefix_caching, chunked_prefill=chunked_prefill,
                                    preemption=preemption)
         self.generator = torch.Generator().manual_seed(seed)          # sampling runs on the CPU
         self.next_id = 0
+        self.step_kinds = Counter()                                    # "graphed" / "eager" steps, for tests and logs
+        if compile_decode:
+            self.pad_block, self.block_size = num_blocks, block_size
+            self.batch_buckets = decode_buckets(max_num_seqs)
+            self.width_buckets = width_buckets(max_blocks_per_seq)
+            self.cuda = self.device.type == "cuda"
+            for t in self.cache.tensors():          # written in place every step: the graphs must not copy them
+                torch._dynamo.mark_static_address(t)
+            # one dynamic compile, plus a specialized one per size-1 dim; the default limit (8) is close
+            torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 32)
+            # Off CUDA, aot_eager checks the tracing (no graph breaks, no recompiles) without Inductor or graphs.
+            self.compiled = (torch.compile(model, mode="reduce-overhead") if self.cuda
+                             else torch.compile(model, backend="aot_eager"))
 
     def add_request(self, prompt, max_tokens, temperature=0.0, top_p=1.0, ignore_eos=False):
         seq = Sequence(self.next_id, list(prompt), max_tokens, temperature, top_p, ignore_eos=ignore_eos)
         self.next_id += 1
         self.scheduler.add(seq)
         return seq
+
+    def _graph_bucket(self, seqs, context_lens):
+        """(batch, width) bucket for this step if it can be graphed, else None."""
+        if not self.compile_decode or any(seq.num_scheduled != 1 for seq in seqs):
+            return None
+        batch = pick_bucket(len(seqs), self.batch_buckets)
+        width = pick_bucket(max(-(-n // self.block_size) for n in context_lens), self.width_buckets)
+        return None if batch is None or width is None else (batch, width)
+
+    def _graphed_forward(self, tokens, positions, slots, block_tables, context_lens, batch, width):
+        """One pure-decode forward through the compiled model.
+
+        Returns logits (n, vocab) for the n = len(tokens) real rows (n may be 0: warmup).
+            1. pad_decode(...) to the (batch, width) bucket, on self.device.
+            2. An AttentionMetadata for a pure-decode step: slot_mapping, decode_block_table and decode_context_lens
+               from the padded tensors, prefill_seqs=[] (so Attention takes the one-call path). Leave the lists
+               the decode path never reads (query_start, context_lens, block_tables) as None: Dynamo guards on
+               whatever the compiled code reads, and a list of per-step ints would recompile every step.
+            3. torch._dynamo.maybe_mark_dynamic on dim 0 of every padded tensor and dim 1 of the block table.
+            4. On CUDA, torch.compiler.cudagraph_mark_step_begin() before the call: it tells the graph trees that
+               the last replay's outputs are dead, so their memory can be reused.
+            5. self.compiled(tokens, positions, self.cache, meta), then keep the first n rows.
+        """
+        n = len(tokens)
+        tokens_pad, positions_pad, slots_pad, block_table_pad, context_lens_pad = pad_decode(tokens, positions, slots, block_tables, 
+                                                                                             context_lens, batch, width, self.pad_block, 
+                                                                                             self.block_size, self.device)
+        prefill_seqs = []
+        query_start, context_lens, block_tables, decode_rows = None, None, None, None
+        meta = AttentionMetadata(slot_mapping = slots_pad, 
+                                 query_start = query_start, 
+                                 context_lens = context_lens, 
+                                 block_tables = block_tables, 
+                                 decode_rows = decode_rows,
+                                 decode_block_table = block_table_pad,
+                                 decode_context_lens = context_lens_pad,
+                                 prefill_seqs = prefill_seqs)
+        torch._dynamo.maybe_mark_dynamic(tokens_pad, 0)
+        torch._dynamo.maybe_mark_dynamic(positions_pad, 0)
+        torch._dynamo.maybe_mark_dynamic(slots_pad, 0)
+        torch._dynamo.maybe_mark_dynamic(block_table_pad, 0)
+        torch._dynamo.maybe_mark_dynamic(block_table_pad, 1)
+        torch._dynamo.maybe_mark_dynamic(context_lens_pad, 0)
+        if self.cuda:
+            torch.compiler.cudagraph_mark_step_begin()
+        logits = self.compiled(tokens_pad, positions_pad, self.cache, meta)
+        return logits[:n]
+    
+    @torch.no_grad()
+    def warmup(self):
+        """Compile and capture every (batch, width) bucket before serving.
+
+        For each pair, largest batch and width first (so the first trace sees sizes > 1 and compiles them dynamic):
+        call _graphed_forward with no real rows (empty lists), so every row is padding and writes only the scratch
+        block. reduce-overhead runs a new shape eagerly once, records the graph on the next call, and replays after
+        that: call each bucket 3 times. Returns the number of buckets warmed.
+        """
+        count = 0
+        for batch in reversed(self.batch_buckets):
+            for width in reversed(self.width_buckets):
+                for _ in range(3):
+                    self._graphed_forward([], [], [], [], [], batch, width)
+                count += 1
+        return count
 
     @torch.no_grad()
     def step(self):
@@ -69,10 +238,16 @@ class Engine:
         seqs = [seq for seq, _ in batch]
         context_lens = [seq.num_cached + seq.num_scheduled for seq in seqs]
         block_tables = [self.blocks.block_table(seq.seq_id) for seq in seqs]
-        meta = AttentionMetadata.build(slots, query_start, context_lens, block_tables, self.device)
-        logits = self.model(torch.tensor(tokens, device=self.device),
-                            torch.tensor(positions, device=self.device), self.cache, meta)
-        last = logits[torch.tensor(query_start[1:], device=self.device) - 1]          # each sequence's final row
+        bucket = self._graph_bucket(seqs, context_lens)
+        if bucket:                                      # pure decode: one row per sequence, already its last row
+            last = self._graphed_forward(tokens, positions, slots, block_tables, context_lens, *bucket)
+            self.step_kinds["graphed"] += 1
+        else:
+            meta = AttentionMetadata.build(slots, query_start, context_lens, block_tables, self.device)
+            logits = self.model(torch.tensor(tokens, device=self.device),
+                                torch.tensor(positions, device=self.device), self.cache, meta)
+            last = logits[torch.tensor(query_start[1:], device=self.device) - 1]      # each sequence's final row
+            self.step_kinds["eager"] += 1
         # Greedy rows take an argmax on the device. Only rows that sample go to the CPU: sample() sorts the whole
         # 152k vocabulary per row, about 10 ms a row on the CPU, more than a decode step costs on an H100 (Day 19).
         next_tokens = last.argmax(-1).tolist()
@@ -93,4 +268,3 @@ class Engine:
         while self.scheduler.has_work():
             self.step()
         return [seq.output for seq in seqs]
-

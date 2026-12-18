@@ -15,9 +15,13 @@ They talk through two queues:
 
 A client that disconnects mid-stream is aborted: its sequence leaves the scheduler and its blocks are freed.
 
+With --compile-decode the engine thread first runs Engine.warmup() (compile, then one CUDA graph per bucket; see
+engine/engine.py). It must be that thread: CUDA-graph trees are per thread. /health answers 503 until it's done.
+
 Usage:
     uv run python -m engine.server                                     # Qwen3-0.6B on the M1, port 8000
     uv run python -m engine.server --model Qwen3-8B --num-blocks 20000  # on the GPU
+    uv run python -m engine.server --model Qwen3-8B --num-blocks 20000 --compile-decode   # graphed decode steps
 
     curl -N localhost:8000/v1/completions -H 'Content-Type: application/json' \
          -d '{"prompt": "The capital of France is", "max_tokens": 20, "temperature": 0, "stream": true}'
@@ -55,6 +59,7 @@ class AsyncEngine:
         self.engine = engine
         self.inbox = queue.Queue()
         self.active = {}        # request id -> [seq, tokens sent so far, outbox, loop]; engine thread only
+        self.ready = threading.Event()              # set once warmup is done (at once without compile_decode)
         self.thread = threading.Thread(target=self._run, name="engine", daemon=True)
         self.thread.start()
 
@@ -77,6 +82,11 @@ class AsyncEngine:
     # ---- the engine thread ----
 
     def _run(self):
+        if self.engine.compile_decode:
+            start = time.perf_counter()
+            n = self.engine.warmup()
+            print(f"warmup: {n} decode buckets compiled and captured in {time.perf_counter() - start:.0f} s", flush=True)
+        self.ready.set()
         tokens_since, last_log = 0, time.perf_counter()
         while True:
             if not self._drain(block=not self.engine.scheduler.has_work()):    # idle: sleep until a request
@@ -98,7 +108,8 @@ class AsyncEngine:
                 s = self.engine.scheduler
                 print(f"engine: {len(s.running)} running, {len(s.waiting)} waiting, "
                       f"{tokens_since / (now - last_log):.1f} tok/s, "
-                      f"{self.engine.blocks.num_free_blocks} free blocks", flush=True)
+                      f"{self.engine.blocks.num_free_blocks} free blocks, steps {dict(self.engine.step_kinds)}",
+                      flush=True)
                 tokens_since, last_log = 0, now
 
     def _drain(self, block):
@@ -186,7 +197,7 @@ def error(message, status=400):
 
 def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, block_size=16, max_num_seqs=32,
                max_num_tokens=2048, seed=0, prefix_caching=True, chunked_prefill=False,
-               preemption=False):
+               preemption=False, compile_decode=False, max_blocks_per_seq=256):
     model_path = Path(model_path)
     model_name = model_path.name
     tokenizer = AutoTokenizer.from_pretrained(model_path)
@@ -196,7 +207,8 @@ def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, bl
     model = load(model_path, dtype, device)
     engine = AsyncEngine(Engine(model, num_blocks, block_size, max_num_seqs, max_num_tokens, eos, seed,
                                 prefix_caching=prefix_caching, chunked_prefill=chunked_prefill,
-                                preemption=preemption))
+                                preemption=preemption, compile_decode=compile_decode,
+                                max_blocks_per_seq=max_blocks_per_seq))
 
     @contextlib.asynccontextmanager
     async def lifespan(app):
@@ -209,6 +221,8 @@ def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, bl
 
     @app.get("/health")
     async def health():
+        if not engine.ready.is_set():
+            return JSONResponse({"status": "warming up"}, status_code=503)
         return {"status": "ok"}
 
     @app.get("/v1/models")
@@ -288,6 +302,10 @@ def main():
     ap.add_argument("--no-prefix-caching", action="store_true")
     ap.add_argument("--chunked-prefill", action="store_true", help="split long prompts across steps (Day 16)")
     ap.add_argument("--preemption", action="store_true", help="allocate blocks on demand, preempt when out (Day 17)")
+    ap.add_argument("--compile-decode", action="store_true",
+                    help="pure-decode steps replay CUDA graphs of the compiled model, per (batch, width) bucket")
+    ap.add_argument("--max-blocks-per-seq", type=int, default=256,
+                    help="widest block-table bucket; a decode step with a longer sequence runs eager")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
@@ -298,7 +316,8 @@ def main():
     dtype = DTYPES[args.dtype or ("bf16" if args.device.startswith("cuda") else "fp32")]
     app = create_app(path, args.device, dtype, args.num_blocks, args.block_size, args.max_num_seqs,
                      args.max_num_tokens, prefix_caching=not args.no_prefix_caching,
-                     chunked_prefill=args.chunked_prefill, preemption=args.preemption)
+                     chunked_prefill=args.chunked_prefill, preemption=args.preemption,
+                     compile_decode=args.compile_decode, max_blocks_per_seq=args.max_blocks_per_seq)
     print(f"{path.name} {dtype} on {args.device}: {args.num_blocks} blocks of {args.block_size} tokens, "
           f"max {args.max_num_seqs} sequences and {args.max_num_tokens} tokens per step", flush=True)
     uvicorn.run(app, host=args.host, port=args.port)
