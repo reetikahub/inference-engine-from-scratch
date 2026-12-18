@@ -384,3 +384,85 @@ included; each row is a single run of 0.5–2.2 s):
   would come near batch 295 / 4 ≈ 75, not at 32.
 - **AWQ's +6%** is the checkpoint as published (`Qwen/Qwen3-8B-AWQ`, fp16), so it includes that checkpoint's own
   calibration. Qwen3 is reported to be more sensitive to low-bit weights than older models.
+
+## A3 follow-up: GPU session 4, graphed decode in the serving engine vs vLLM (H100, Qwen3-8B bf16)
+
+Session 3's compiled decode step (7.8 ms against 31 ms eager) existed only in `decode_speed.py`; the server ran
+eager. `--compile-decode` (commit 7734fd7) pads every pure-decode step to a (batch, block-table width) bucket and
+replays a CUDA graph of the `torch.compile(mode="reduce-overhead")` model. Steps with prefill rows still run eager.
+Script: `scripts/session4.sh`. H100 SXM 80GB (RunPod Secure, EUR-IS-3), vLLM 0.35.0 in the same pod. Same workload
+and settings as session 2's sweep: ShareGPT-like lengths (prompt mean 512, output mean 128, each capped at 1,024),
+Poisson arrivals, ~90 s of arrivals per rate, 20,000 KV blocks, max 64 sequences, chunked prefill at 2,048 tokens,
+`--max-blocks-per-seq 128` (every context fits a bucket). Raw logs and JSON: `results/raw/session4/`.
+
+### Results
+
+**Offline check** (`experiments/graphed_check.py`: 64 chat prompts, 64–128 tokens each, all added at once):
+
+| | Eager | Compiled |
+|---|---|---|
+| Warmup | – | 42 buckets (7 batch × 6 width), 2 compiles, 90 s |
+| Steps | 128 eager | 1 eager (the prefill) + 127 graphed |
+| Output tok/s | 1,120 | **3,318 (2.96x)** |
+
+- A pure-decode step at batch 64 costs ~13 ms: the engine decodes at ~4,900 tok/s when nothing else is in the step.
+- Greedy outputs: 34/64 identical; the rest agree for 65 of ~96 tokens on average, and **none differ at token 1**,
+  the first graphed decode (a padding or stale-input bug would show there). The later divergence fits bf16
+  rounding from Inductor's fused, reordered reductions and the padded matmul shapes; not yet confirmed against
+  eager vs eager at a different batch size.
+
+**Sweep, engine before → after** (before: session 2b, eager, same workload):
+
+| Rate | Done/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|
+| 4 | 3.50 → 3.88 | 462 → 513 | 97, 205 → 76, 167 | 44, 66 → **21, 45** | 96 → 79 |
+| 8 | 4.95 → 6.33 | 651 → 841 | 2472, 13361 → 1546, 9981 | 81, 90 → 66, 78 | 116 → 140 |
+| 12 | – → 6.68 | – → 876 | – → 29317, 60905 | – → 70, 79 | – → 154 |
+
+The sweep was stopped after 12 req/s: the engine was saturated, and the planned 16–48 req/s runs would only have
+drained a growing queue (~25 minutes for no new information).
+
+**vLLM 0.35.0, same pod** (V1, chunked prefill and prefix caching on, CUDA graphs, `torch.compile`):
+
+| Rate | Done/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|
+| 8 | 7.88 | 1048 | 27, 52 | 7, 8 | 20 |
+| 16 | 15.49 | 2040 | 25, 56 | 8, 9 | 20 |
+| 32 | 30.46 | 3980 | 42, 93 | 11, 14 | 28 |
+| 48 | 44.45 | 5788 | 73, 173 | 19, 27 | 63 |
+| 64 | 43.18 | 5614 | 390, 14501 | 75, 209 | 736 |
+
+Within 1% of vLLM 0.34.0 in session 2 at every rate, so the two sessions compare directly. At 64 req/s, 233 of
+3,000 requests failed with the client's connection errors, as in session 2: that row is past saturation.
+
+**Where the engine stands against vLLM:**
+
+| | Engine, session 2b (eager) | Engine, session 4 (graphed decode) | vLLM |
+|---|---|---|---|
+| Capacity | ~5.0 req/s | **~6.7 req/s** | ~44.5 req/s |
+| Peak output tok/s | ~650 | **~876** | 5,788 |
+| Gap at peak | ~9x | **~6.6x** | – |
+| TPOT p50 at 4 req/s | 44 ms | **21 ms** | ~7 ms |
+| Offline pure decode, batch 64 | ~1,120 tok/s | **~4,900 tok/s** (13 ms/step) | – |
+
+**Why throughput rose only 1.35x when the decode step got ~3x faster:**
+- Under load almost every arrival brings a prefill, and **any step with a prefill chunk runs eager**: the batch's
+  decode rows lose the graph too. Over the whole sweep, 1,760 of 10,315 steps (17%) were eager.
+- At saturation (64 running, a queue waiting) one 30-second window held 262 graphed and 163 eager steps, ~14 steps/s
+  for ~70 ms TPOT. With a graphed batch-64 step at ~13–20 ms, the eager steps average ~150 ms: **~80% of GPU time
+  in ~40% of the steps.**
+- Those eager steps are overhead, not compute: ~3,100 prompt tok/s is ~50 TFLOP/s, about 7% of the H100's bf16 peak.
+  The time goes to the ~4,400 eager launches and to the per-sequence prefill loop (`attend`, one call per sequence
+  per layer, with the full score matrix and `repeat_interleave` for GQA).
+- `max_num_seqs` 64 caps the batch at saturation; vLLM admits up to 256 and keeps adding rows to a step whose
+  weight read is already paid for.
+
+**What would close the rest, cheapest first:**
+1. Split mixed steps: the decode rows through the graph, the prefill chunk as its own eager forward. The weights are
+   read twice in those steps (~5 ms on 8B), but the decode rows stop paying ~150 ms.
+2. One batched variable-length prefill attention call instead of the per-sequence loop (SDPA with a block mask, or
+   the Day 21 FlashAttention).
+3. `max_num_seqs` 128–256, with buckets to match.
+4. A paged-decode kernel that reads blocks in place and stops at `context_len` (the gather triples KV traffic).
+5. Piecewise graphs (everything but attention) for mixed steps, as vLLM does; and overlapping scheduling with the
+   GPU step.
