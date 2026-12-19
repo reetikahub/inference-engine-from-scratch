@@ -39,6 +39,20 @@ mask in paged_decode_attention hides every column past context_len.
 Graph outputs live in the graph's memory pool and are overwritten by the next replay. step() reads logits
 (argmax, .cpu() for sampled rows) before the next call, so that's safe; don't keep a reference across steps.
 
+Split mixed steps (split_mixed=True, after session 4)
+-----------------------------------------------------
+Session 4: under traffic almost every arrival brings a prefill, and a step with any prefill row ran fully eager,
+its decode rows included. At saturation those steps were ~40% of steps and ~80% of GPU time (~150 ms each against
+~13-20 ms for a graphed batch-64 step). So a mixed step is now run as two forwards:
+    - the decode rows (num_scheduled == 1) through the graph, padded to their (batch, width) bucket, as in a
+      pure-decode step;
+    - the prefill rows (every other sequence) as one eager forward of their own, as before.
+The price: the weights are read twice in a mixed step (~5 ms on 8B), against ~150 ms of eager decode rows saved.
+The two forwards are independent: each sequence writes only its own new slots and reads only its own blocks
+(blocks shared through the prefix cache are full, so read-only), so it doesn't matter which runs first.
+If the decode rows don't fit a bucket, the whole step runs eager as before. step_kinds counts "graphed", "split"
+and "eager" steps.
+
 Thread: the server runs step() on its engine thread. CUDA-graph trees and grad mode are per thread, so warmup()
 must run on the same thread, under torch.no_grad (AsyncEngine does this).
 """
@@ -124,11 +138,12 @@ def pad_decode(tokens, positions, slots, block_tables, context_lens, batch, widt
 class Engine:
     def __init__(self, model, num_blocks, block_size=16, max_num_seqs=32, max_num_tokens=2048,
                  eos_token_ids=(), seed=0, static=False, prefix_caching=True, chunked_prefill=False,
-                 preemption=False, compile_decode=False, max_blocks_per_seq=256):
+                 preemption=False, compile_decode=False, max_blocks_per_seq=256, split_mixed=True):
         self.model = model
         param = next(model.parameters())
         self.device = param.device
         self.compile_decode = compile_decode
+        self.split_mixed = compile_decode and split_mixed      # only means something with graphs to split into
         # graphed decode pads into one scratch block past the ones the block manager owns (see the module doc)
         self.cache = KVCache(model.cfg, num_blocks + compile_decode, block_size, param.dtype, self.device)
         self.blocks = BlockManager(num_blocks, block_size)
@@ -137,7 +152,7 @@ class Engine:
                                    preemption=preemption)
         self.generator = torch.Generator().manual_seed(seed)          # sampling runs on the CPU
         self.next_id = 0
-        self.step_kinds = Counter()                                    # "graphed" / "eager" steps, for tests and logs
+        self.step_kinds = Counter()                 # "graphed" / "split" / "eager" steps, for tests and logs
         if compile_decode:
             self.pad_block, self.block_size = num_blocks, block_size
             self.batch_buckets = decode_buckets(max_num_seqs)
@@ -157,13 +172,79 @@ class Engine:
         self.scheduler.add(seq)
         return seq
 
-    def _graph_bucket(self, seqs, context_lens):
-        """(batch, width) bucket for this step if it can be graphed, else None."""
-        if not self.compile_decode or any(seq.num_scheduled != 1 for seq in seqs):
-            return None
-        batch = pick_bucket(len(seqs), self.batch_buckets)
+    def _bucket(self, context_lens):
+        """(batch, width) bucket for decode rows with these context lengths, or None past the last bucket."""
+        batch = pick_bucket(len(context_lens), self.batch_buckets)
         width = pick_bucket(max(-(-n // self.block_size) for n in context_lens), self.width_buckets)
         return None if batch is None or width is None else (batch, width)
+
+    def _plan(self, batch):
+        """How to run this step: ("graphed", bucket), ("split", bucket) or ("eager", None).
+
+        graphed: every sequence decodes and they fit a bucket. split: some decode, some prefill, split_mixed is on,
+        and the decode rows fit a bucket. eager: everything else (no compile_decode, a decode row past the widest
+        bucket, or no decode rows at all)."""
+        if not self.compile_decode:
+            return "eager", None
+        decode = [seq.num_cached + 1 for seq, _ in batch if seq.num_scheduled == 1]    # their context lengths
+        if not decode:
+            return "eager", None
+        bucket = self._bucket(decode)
+        if bucket is None:
+            return "eager", None
+        if len(decode) == len(batch):
+            return "graphed", bucket
+        return ("split", bucket) if self.split_mixed else ("eager", None)
+
+    def _pack(self, batch):
+        """Flatten [(seq, slots), ...] into one forward's inputs, as plain lists:
+        (seqs, tokens, positions, slots, query_start, context_lens, block_tables)."""
+        tokens, positions, slots, query_start = [], [], [], [0]
+        for seq, seq_slots in batch:
+            end = seq.num_cached + seq.num_scheduled    # a prefill chunk may stop short of the prompt's end
+            tokens += seq.tokens[seq.num_cached:end]
+            positions += range(seq.num_cached, end)
+            slots += seq_slots
+            query_start.append(len(tokens))
+        seqs = [seq for seq, _ in batch]
+        context_lens = [seq.num_cached + seq.num_scheduled for seq in seqs]
+        block_tables = [self.blocks.block_table(seq.seq_id) for seq in seqs]
+        return seqs, tokens, positions, slots, query_start, context_lens, block_tables
+
+    def _eager_forward(self, batch):
+        """The uncompiled model over these [(seq, slots), ...]: each sequence's last row of logits, (len(batch), vocab)."""
+        _, tokens, positions, slots, query_start, context_lens, block_tables = self._pack(batch)
+        meta = AttentionMetadata.build(slots, query_start, context_lens, block_tables, self.device)
+        logits = self.model(torch.tensor(tokens, device=self.device),
+                            torch.tensor(positions, device=self.device), self.cache, meta)
+        return logits[torch.tensor(query_start[1:], device=self.device) - 1]
+
+    def _decode_forward(self, batch, bucket):
+        """The graphed model over these [(seq, slots), ...], all one-row decodes: logits (len(batch), vocab)."""
+        _, tokens, positions, slots, _, context_lens, block_tables = self._pack(batch)
+        return self._graphed_forward(tokens, positions, slots, block_tables, context_lens, *bucket)
+
+    def _split_forward(self, batch, bucket):
+        """A mixed step as two forwards.
+
+        batch: [(seq, slots), ...] as schedule() returned it, with some one-row decodes (seq.num_scheduled == 1)
+        and some prefill chunks. bucket: the (batch, width) bucket for the decode rows (_plan worked it out).
+        Returns last: (len(batch), vocab) logits, row i for batch[i], in batch order, exactly what one eager
+        forward over the whole batch would give (up to rounding).
+            1. Split the indices: decode rows (num_scheduled == 1) and prefill rows (the rest). Keep each list in
+               batch order.
+            2. _decode_forward on the decode entries, _eager_forward on the prefill entries.
+            3. Put both into one (len(batch), vocab) tensor on self.device, each row at its sequence's index.
+               Copy the graphed logits out before anything else replays a graph: they live in the graph's pool.
+        """
+        decode_indices = [i for i, (seq, _) in enumerate(batch) if seq.num_scheduled == 1]
+        prefill_indices = [i for i, (seq, _) in enumerate(batch) if seq.num_scheduled != 1]
+        decode_out = self._decode_forward([batch[i] for i in decode_indices], bucket)
+        prefill_out = self._eager_forward([batch[i] for i in prefill_indices])
+        out = decode_out.new_empty((len(batch), decode_out.shape[1]))   # every row is written below
+        out[decode_indices] = decode_out                                # copies out of the graph's pool
+        out[prefill_indices] = prefill_out
+        return out
 
     def _graphed_forward(self, tokens, positions, slots, block_tables, context_lens, batch, width):
         """One pure-decode forward through the compiled model.
@@ -223,31 +304,20 @@ class Engine:
 
     @torch.no_grad()
     def step(self):
-        """Run one forward pass. Returns the sequences that finished in it."""
+        """Run one step: one forward, or two for a split mixed step. Returns the sequences that finished in it."""
         batch = self.scheduler.schedule()
         self.last_batch_size = len(batch)               # for experiments: how full each step was
         if not batch:
             return []
-        tokens, positions, slots, query_start = [], [], [], [0]
-        for seq, seq_slots in batch:
-            end = seq.num_cached + seq.num_scheduled    # a prefill chunk may stop short of the prompt's end
-            tokens += seq.tokens[seq.num_cached:end]
-            positions += range(seq.num_cached, end)
-            slots += seq_slots
-            query_start.append(len(tokens))
         seqs = [seq for seq, _ in batch]
-        context_lens = [seq.num_cached + seq.num_scheduled for seq in seqs]
-        block_tables = [self.blocks.block_table(seq.seq_id) for seq in seqs]
-        bucket = self._graph_bucket(seqs, context_lens)
-        if bucket:                                      # pure decode: one row per sequence, already its last row
-            last = self._graphed_forward(tokens, positions, slots, block_tables, context_lens, *bucket)
-            self.step_kinds["graphed"] += 1
+        kind, bucket = self._plan(batch)
+        if kind == "graphed":                           # pure decode: one row per sequence, already its last row
+            last = self._decode_forward(batch, bucket)
+        elif kind == "split":
+            last = self._split_forward(batch, bucket)
         else:
-            meta = AttentionMetadata.build(slots, query_start, context_lens, block_tables, self.device)
-            logits = self.model(torch.tensor(tokens, device=self.device),
-                                torch.tensor(positions, device=self.device), self.cache, meta)
-            last = logits[torch.tensor(query_start[1:], device=self.device) - 1]      # each sequence's final row
-            self.step_kinds["eager"] += 1
+            last = self._eager_forward(batch)
+        self.step_kinds[kind] += 1
         # Greedy rows take an argmax on the device. Only rows that sample go to the CPU: sample() sorts the whole
         # 152k vocabulary per row, about 10 ms a row on the CPU, more than a decode step costs on an H100 (Day 19).
         next_tokens = last.argmax(-1).tolist()

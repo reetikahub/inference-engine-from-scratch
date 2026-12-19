@@ -190,6 +190,31 @@ def attend(q, k, v, q_pos, k_pos):
     return (att @ v).transpose(0, 1)                                           # (T, heads, head_dim)
 
 
+# Session 4 follow-up, part B. The prefill loop called `attend` per sequence: it repeats K/V for GQA, builds the full
+# (heads, T, S) score matrix in float32, and launches ~10 kernels per sequence per layer. prefill_attention does the
+# same math in one fused SDPA call. On by default; set False to go back to `attend`.
+PREFILL_SDPA = True
+
+
+def prefill_attention(q, k, v, q_pos, k_pos):
+    """Causal GQA attention for one sequence's prefill chunk, in one F.scaled_dot_product_attention call.
+
+    Same contract as `attend`: q: (T, heads, head_dim); k, v: (S, kv_heads, head_dim); q_pos: (T,) absolute positions
+    of the queries; k_pos: (S,) positions of the keys. Returns (T, heads, head_dim) in q's dtype. Query i sees key j
+    when k_pos[j] <= q_pos[i]; with a cached prefix (S > T) that's a bottom-right-aligned causal mask.
+        1. Heads first, with a batch dim of 1: (1, heads, T, head_dim) and (1, kv_heads, S, head_dim).
+        2. The mask as a bool tensor (T, S), True where attention is allowed.
+        3. F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=True): GQA without copying K/V
+           (kv_heads must divide heads). The default scale is head_dim^-0.5, as in `attend`.
+        4. Back to (T, heads, head_dim).
+    SDPA computes in the input dtype (`attend` does the softmax in float32), so bf16 results differ in the last bits.
+    """
+    mask = k_pos[None, :] <= q_pos[:, None]                                  # (T, S), True = may attend
+    out = F.scaled_dot_product_attention(q.transpose(0, 1)[None], k.transpose(0, 1)[None],
+                                         v.transpose(0, 1)[None], attn_mask=mask, enable_gqa=True)
+    return out[0].transpose(0, 1)                                            # (T, heads, head_dim)
+
+
 class Attention(nn.Module):
     """Causal self-attention with GQA and QK-norm.
 
@@ -238,7 +263,8 @@ class Attention(nn.Module):
             # the blocks in place instead, which is the point of A3.
             ks = k_cache[blocks].flatten(0, 1)[:n]                                     # (n, kv_heads, head_dim)
             vs = v_cache[blocks].flatten(0, 1)[:n]
-            out[rows] = attend(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
+            attn = prefill_attention if PREFILL_SDPA else attend
+            out[rows] = attn(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
         return self.o_proj(out.reshape(N, -1))
 
 

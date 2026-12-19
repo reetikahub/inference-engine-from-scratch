@@ -197,7 +197,7 @@ def error(message, status=400):
 
 def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, block_size=16, max_num_seqs=32,
                max_num_tokens=2048, seed=0, prefix_caching=True, chunked_prefill=False,
-               preemption=False, compile_decode=False, max_blocks_per_seq=256):
+               preemption=False, compile_decode=False, max_blocks_per_seq=256, split_mixed=True):
     model_path = Path(model_path)
     model_name = model_path.name
     tokenizer = AutoTokenizer.from_pretrained(model_path)
@@ -208,7 +208,7 @@ def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, bl
     engine = AsyncEngine(Engine(model, num_blocks, block_size, max_num_seqs, max_num_tokens, eos, seed,
                                 prefix_caching=prefix_caching, chunked_prefill=chunked_prefill,
                                 preemption=preemption, compile_decode=compile_decode,
-                                max_blocks_per_seq=max_blocks_per_seq))
+                                max_blocks_per_seq=max_blocks_per_seq, split_mixed=split_mixed))
 
     @contextlib.asynccontextmanager
     async def lifespan(app):
@@ -306,6 +306,8 @@ def main():
                     help="pure-decode steps replay CUDA graphs of the compiled model, per (batch, width) bucket")
     ap.add_argument("--max-blocks-per-seq", type=int, default=256,
                     help="widest block-table bucket; a decode step with a longer sequence runs eager")
+    ap.add_argument("--no-split-mixed", action="store_true",
+                    help="with --compile-decode, run steps that mix decodes and prefills fully eager (session 4)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
@@ -317,7 +319,8 @@ def main():
     app = create_app(path, args.device, dtype, args.num_blocks, args.block_size, args.max_num_seqs,
                      args.max_num_tokens, prefix_caching=not args.no_prefix_caching,
                      chunked_prefill=args.chunked_prefill, preemption=args.preemption,
-                     compile_decode=args.compile_decode, max_blocks_per_seq=args.max_blocks_per_seq)
+                     compile_decode=args.compile_decode, max_blocks_per_seq=args.max_blocks_per_seq,
+                     split_mixed=not args.no_split_mixed)
     print(f"{path.name} {dtype} on {args.device}: {args.num_blocks} blocks of {args.block_size} tokens, "
           f"max {args.max_num_seqs} sequences and {args.max_num_tokens} tokens per step", flush=True)
     uvicorn.run(app, host=args.host, port=args.port)

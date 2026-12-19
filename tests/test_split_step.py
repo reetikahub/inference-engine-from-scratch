@@ -95,13 +95,18 @@ def test_split_step_matches_each_sequence_alone(layer, specs):
 
 
 def test_one_batched_call_for_the_decodes_and_one_loop_call_per_prefill(layer, monkeypatch):
-    """The point of the split: 4 decodes and 2 prefills take 1 batched call and 2 `attend` calls, not 6 loops."""
+    """The point of the split: 4 decodes and 2 prefills take 1 batched call and 2 prefill calls, not 6 loops.
+    A prefill call is `attend`, or `prefill_attention` with PREFILL_SDPA on."""
     calls = {"attend": 0, "paged": 0}
-    attend, paged = M.attend, M.paged_decode_attention
+    attend, prefill, paged = M.attend, M.prefill_attention, M.paged_decode_attention
 
     def counted_attend(*a, **k):
         calls["attend"] += 1
         return attend(*a, **k)
+
+    def counted_prefill(*a, **k):
+        calls["attend"] += 1
+        return prefill(*a, **k)
 
     def counted_paged(q, *a, **k):
         calls["paged"] += 1
@@ -109,6 +114,7 @@ def test_one_batched_call_for_the_decodes_and_one_loop_call_per_prefill(layer, m
         return paged(q, *a, **k)
 
     monkeypatch.setattr(M, "attend", counted_attend)
+    monkeypatch.setattr(M, "prefill_attention", counted_prefill)
     monkeypatch.setattr(M, "paged_decode_attention", counted_paged)
     x, seqs = plan([(9, 1), (0, 6), (3, 1), (14, 1), (4, 3), (2, 1)])
     run(layer, x, seqs, make_cache())
