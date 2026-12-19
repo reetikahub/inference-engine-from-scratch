@@ -8,6 +8,9 @@ This runs the real thing: Inductor's fused kernels and CUDA-graph replay, in bf1
        can flip a token, after which the two continuations differ. Expect most sequences identical and the rest
        to agree for a long prefix. Token 0 comes from the prefill, eager in both; token 1 is the first graphed
        decode. A bug (wrong padding, a stale graph input) shows up as divergence at token 1, or as garbage.
+       --drift-seqs N adds a control: the eager engine again, with at most N sequences per step. Same code, same
+       kernels, only the batch composition changes, which changes the matmul shapes and so the bf16 rounding. If
+       eager-vs-eager disagrees about as often as eager-vs-compiled, the differences are rounding, not a bug.
     2. Speed, offline: every request added at once, run to completion; warmup time, graphed vs eager steps, and
        output tok/s for each engine. No server, no arrivals: the serving comparison is session 4's sweep.
 
@@ -50,8 +53,8 @@ PROMPTS = [
 ]
 
 
-def run(model, requests, compile_decode, args):
-    engine = Engine(model, args.num_blocks, max_num_seqs=args.max_num_seqs, max_num_tokens=2048,
+def run(model, requests, compile_decode, args, max_num_seqs=None):
+    engine = Engine(model, args.num_blocks, max_num_seqs=max_num_seqs or args.max_num_seqs, max_num_tokens=2048,
                     compile_decode=compile_decode, max_blocks_per_seq=args.max_blocks_per_seq)
     warmup_s = 0.0
     if compile_decode:
@@ -70,7 +73,8 @@ def run(model, requests, compile_decode, args):
     seconds = time.perf_counter() - start
     stats = {"seconds": seconds, "tok_s": sum(map(len, outputs)) / seconds, "warmup_s": warmup_s,
              "steps": dict(engine.step_kinds)}
-    print(f"  {'compiled' if compile_decode else 'eager'}: {stats['tok_s']:.0f} tok/s, {seconds:.1f} s, "
+    name = 'compiled' if compile_decode else f"eager, max {max_num_seqs} seqs" if max_num_seqs else 'eager'
+    print(f"  {name}: {stats['tok_s']:.0f} tok/s, {seconds:.1f} s, "
           f"steps {stats['steps']}", flush=True)
     del engine                                          # free its KV cache before the next engine allocates one
     gc.collect()
@@ -93,6 +97,8 @@ def main():
     ap.add_argument("--max-num-seqs", type=int, default=64)
     ap.add_argument("--num-blocks", type=int, default=2048)
     ap.add_argument("--max-blocks-per-seq", type=int, default=128)
+    ap.add_argument("--drift-seqs", type=int, default=0,
+                    help="also run the eager engine with at most this many sequences per step (0: skip)")
     ap.add_argument("--quick", action="store_true", help="M1 dry run: 8 requests, 8 tokens, small buckets")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -118,11 +124,20 @@ def main():
     print(f"\nidentical outputs: {same}/{len(requests)}; mean common prefix {sum(prefixes) / len(prefixes):.1f} of "
           f"{sum(map(len, eager)) / len(eager):.1f} tokens; differ by token 1: {early}")
     print(f"speedup (offline, all requests at once): {graphed_stats['tok_s'] / eager_stats['tok_s']:.2f}x")
+    drift = None
+    if args.drift_seqs:
+        control, _ = run(model, requests, False, args, max_num_seqs=args.drift_seqs)
+        drift_prefixes = [common_prefix(a, b) for a, b in zip(eager, control)]
+        drift = {"max_num_seqs": args.drift_seqs, "identical": sum(a == b for a, b in zip(eager, control)),
+                 "common_prefix": drift_prefixes}
+        print(f"control, eager vs eager at max {args.drift_seqs} seqs: identical {drift['identical']}/{len(requests)}; "
+              f"mean common prefix {sum(drift_prefixes) / len(drift_prefixes):.1f}")
     if early:
         print("WARNING: outputs differ by the first graphed token, which bf16 near-ties rarely explain: look for a bug")
     if args.out:
         Path(args.out).write_text(json.dumps({"eager": eager_stats, "compiled": graphed_stats, "identical": same,
-                                              "n": len(requests), "common_prefix": prefixes}, indent=2))
+                                              "n": len(requests), "common_prefix": prefixes, "drift": drift},
+                                             indent=2))
 
 
 if __name__ == "__main__":
