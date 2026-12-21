@@ -36,6 +36,7 @@ from torch.profiler import ProfilerActivity, profile, record_function
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from engine.bench import make_workload                                        # noqa: E402
 from engine.engine import Engine                                              # noqa: E402
+import engine.model as model_module                                           # noqa: E402
 from engine.model import load                                                 # noqa: E402
 from experiments.common import DTYPES, ROOT, default_device, sync             # noqa: E402
 
@@ -181,6 +182,8 @@ def main():
     ap.add_argument("--max-num-tokens", type=int, default=2048)
     ap.add_argument("--max-blocks-per-seq", type=int, default=128)
     ap.add_argument("--no-split-mixed", action="store_true")
+    ap.add_argument("--decode-attention", default="gather", choices=["gather", "online", "triton"],
+                    help="decode attention: the gather (default), part A in PyTorch, or the Triton kernel")
     ap.add_argument("--concurrency", type=int, default=256, help="requests kept in flight")
     ap.add_argument("--prompt-mean", type=int, default=512)
     ap.add_argument("--output-mean", type=int, default=128)
@@ -199,6 +202,7 @@ def main():
         args.max_blocks_per_seq, args.concurrency, args.prompt_mean, args.output_mean, args.max_len = 8, 8, 32, 8, 64
         args.settle_steps, args.timed_steps, args.steps = 10, 20, 3
 
+    model_module.DECODE_ATTENTION = args.decode_attention
     path = Path(args.model) if Path(args.model).exists() else ROOT / "weights" / args.model
     dtype = DTYPES[args.dtype or ("bf16" if args.device.startswith("cuda") else "fp32")]
     gpu = args.device.startswith("cuda")
@@ -221,7 +225,7 @@ def main():
     timed = summarize_timed(run_timed(traffic, args.timed_steps, args.device))
 
     name = args.name or (f"engine-{path.name}-s{args.max_num_seqs}-t{args.max_num_tokens}-"
-                         f"{'nosplit' if args.no_split_mixed else 'split'}")
+                         f"{'nosplit' if args.no_split_mixed else 'split'}-{args.decode_attention}")
     out = Path(args.out) if args.out else ROOT / "traces"
     profiled = None
     if args.steps:

@@ -22,6 +22,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from engine.kernels.paged_attention import paged_decode_online, paged_decode_triton
+
 
 @dataclass
 class Config:
@@ -249,12 +251,12 @@ class Attention(nn.Module):
         # Split the step (Day 19): every one-row sequence in one batched call, only the prefills one at a time.
         # Before this, a single prefill row in the step sent every sequence through the loop.
         if not meta.prefill_seqs:                       # all decodes: rows are already in sequence order
-            out = paged_decode_attention(q, k_cache, v_cache, meta.decode_block_table, meta.decode_context_lens)
+            out = decode_attention(q, k_cache, v_cache, meta.decode_block_table, meta.decode_context_lens)
             return self.o_proj(out.reshape(N, -1))
         out = torch.empty_like(q)
         if len(meta.decode_rows):
-            out[meta.decode_rows] = paged_decode_attention(q[meta.decode_rows], k_cache, v_cache,
-                                                           meta.decode_block_table, meta.decode_context_lens)
+            out[meta.decode_rows] = decode_attention(q[meta.decode_rows], k_cache, v_cache,
+                                                     meta.decode_block_table, meta.decode_context_lens)
         for i in meta.prefill_seqs:                     # one sequence at a time; a Triton kernel replaces this in A3
             n = meta.context_lens[i]
             rows = slice(meta.query_start[i], meta.query_start[i + 1])
@@ -266,6 +268,22 @@ class Attention(nn.Module):
             attn = prefill_attention if PREFILL_SDPA else attend
             out[rows] = attn(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
         return self.o_proj(out.reshape(N, -1))
+
+
+# Session 5's profile: the gather in paged_decode_attention is ~118 of a ~166 ms decode step at batch 256. The
+# kernels in engine/kernels/paged_attention.py read K and V in place instead. "gather" stays the default (and the
+# reference) until the Triton kernel has passed its tests on the GPU; "online" is part A in PyTorch, for checking
+# the algorithm on the M1 (correct, not fast).
+DECODE_ATTENTION = "gather"
+
+
+def decode_attention(q, k_cache, v_cache, block_table, context_lens):
+    """Dispatch on DECODE_ATTENTION. Same contract for all three: q (B, heads, head_dim) -> (B, heads, head_dim)."""
+    if DECODE_ATTENTION == "triton":
+        return paged_decode_triton(q, k_cache, v_cache, block_table, context_lens)
+    if DECODE_ATTENTION == "online":
+        return paged_decode_online(q, k_cache, v_cache, block_table, context_lens)
+    return paged_decode_attention(q, k_cache, v_cache, block_table, context_lens)
 
 
 def paged_decode_attention(q, k_cache, v_cache, block_table, context_lens):

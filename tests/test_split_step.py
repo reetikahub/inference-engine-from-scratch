@@ -5,7 +5,7 @@ per-sequence loop for the whole step whenever one did, so the engine ran at Day 
 
 The rule (engine/model.py, `Attention.forward`):
     - sequences with exactly one new row (meta.decode_rows, decode_block_table, decode_context_lens) all go
-      through ONE paged_decode_attention call
+      through ONE decode_attention call (gather, online or Triton)
     - the others (meta.prefill_seqs) go through the existing loop, one `attend` call each
     - either group may be empty
 
@@ -98,7 +98,7 @@ def test_one_batched_call_for_the_decodes_and_one_loop_call_per_prefill(layer, m
     """The point of the split: 4 decodes and 2 prefills take 1 batched call and 2 prefill calls, not 6 loops.
     A prefill call is `attend`, or `prefill_attention` with PREFILL_SDPA on."""
     calls = {"attend": 0, "paged": 0}
-    attend, prefill, paged = M.attend, M.prefill_attention, M.paged_decode_attention
+    attend, prefill, paged = M.attend, M.prefill_attention, M.decode_attention
 
     def counted_attend(*a, **k):
         calls["attend"] += 1
@@ -115,7 +115,7 @@ def test_one_batched_call_for_the_decodes_and_one_loop_call_per_prefill(layer, m
 
     monkeypatch.setattr(M, "attend", counted_attend)
     monkeypatch.setattr(M, "prefill_attention", counted_prefill)
-    monkeypatch.setattr(M, "paged_decode_attention", counted_paged)
+    monkeypatch.setattr(M, "decode_attention", counted_paged)
     x, seqs = plan([(9, 1), (0, 6), (3, 1), (14, 1), (4, 3), (2, 1)])
     run(layer, x, seqs, make_cache())
     assert calls == {"attend": 2, "paged": 1}

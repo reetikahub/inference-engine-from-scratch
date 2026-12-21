@@ -30,6 +30,7 @@ from transformers import AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from engine.engine import Engine                      # noqa: E402
+import engine.model as model_module                   # noqa: E402
 from engine.model import load                         # noqa: E402
 from experiments.common import DTYPES, ROOT, default_device, sync     # noqa: E402
 
@@ -54,6 +55,8 @@ PROMPTS = [
 
 
 def run(model, requests, compile_decode, args, max_num_seqs=None):
+    # the eager engines are the reference and keep the gather; the compiled one uses --decode-attention
+    model_module.DECODE_ATTENTION = args.decode_attention if compile_decode else "gather"
     engine = Engine(model, args.num_blocks, max_num_seqs=max_num_seqs or args.max_num_seqs, max_num_tokens=2048,
                     compile_decode=compile_decode, max_blocks_per_seq=args.max_blocks_per_seq)
     warmup_s = 0.0
@@ -99,6 +102,8 @@ def main():
     ap.add_argument("--max-blocks-per-seq", type=int, default=128)
     ap.add_argument("--drift-seqs", type=int, default=0,
                     help="also run the eager engine with at most this many sequences per step (0: skip)")
+    ap.add_argument("--decode-attention", default="gather", choices=["gather", "online", "triton"],
+                    help="decode attention of the compiled engine (the eager reference always uses the gather)")
     ap.add_argument("--quick", action="store_true", help="M1 dry run: 8 requests, 8 tokens, small buckets")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -135,7 +140,7 @@ def main():
     if early:
         print("WARNING: outputs differ by the first graphed token, which bf16 near-ties rarely explain: look for a bug")
     if args.out:
-        Path(args.out).write_text(json.dumps({"eager": eager_stats, "compiled": graphed_stats, "identical": same,
+        Path(args.out).write_text(json.dumps({"decode_attention": args.decode_attention, "eager": eager_stats, "compiled": graphed_stats, "identical": same,
                                               "n": len(requests), "common_prefix": prefixes, "drift": drift},
                                              indent=2))
 

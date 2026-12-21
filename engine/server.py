@@ -43,6 +43,7 @@ from pydantic import BaseModel
 from transformers import AutoTokenizer
 
 from engine.engine import Engine
+import engine.model as model_module
 from engine.model import load
 
 ROOT = Path(__file__).parent.parent
@@ -308,12 +309,15 @@ def main():
                     help="widest block-table bucket; a decode step with a longer sequence runs eager")
     ap.add_argument("--no-split-mixed", action="store_true",
                     help="with --compile-decode, run steps that mix decodes and prefills fully eager (session 4)")
+    ap.add_argument("--decode-attention", default="gather", choices=["gather", "online", "triton"],
+                    help="decode attention: the gather (default), part A in PyTorch, or the Triton kernel")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
 
     import uvicorn
 
+    model_module.DECODE_ATTENTION = args.decode_attention
     path = Path(args.model) if Path(args.model).exists() else ROOT / "weights" / args.model
     dtype = DTYPES[args.dtype or ("bf16" if args.device.startswith("cuda") else "fp32")]
     app = create_app(path, args.device, dtype, args.num_blocks, args.block_size, args.max_num_seqs,
