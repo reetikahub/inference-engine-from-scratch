@@ -309,8 +309,8 @@ def main():
                     help="widest block-table bucket; a decode step with a longer sequence runs eager")
     ap.add_argument("--no-split-mixed", action="store_true",
                     help="with --compile-decode, run steps that mix decodes and prefills fully eager (session 4)")
-    ap.add_argument("--decode-attention", default="gather", choices=["gather", "online", "triton"],
-                    help="decode attention: the gather (default), part A in PyTorch, or the Triton kernel")
+    ap.add_argument("--decode-attention", default="auto", choices=["auto", "gather", "online", "triton", "triton2"],
+                    help="decode attention: auto (Triton v2 on CUDA, else the gather), the gather, part A in PyTorch, Triton v1 or v2")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()

@@ -1,0 +1,53 @@
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+W1221 06:17:41.451000 3407 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+Qwen3-8B torch.bfloat16 on NVIDIA H100 NVL: max 256 seqs, 2048-token budget, split on, 256 in flight; warmup 54 buckets in 63 s
+USDT:2026-12-21 06:20:50 3407:3407 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-21 06:20:54 3407:3407 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+== step times, no profiler (500 steps)
+kind      steps  share time share  mean ms  p50 ms  p90 ms mean batch mean prefill tok
+graphed      50    10%         5%     87.0    86.3    93.0      256.0                0
+split       450    90%        95%    191.3   183.8   275.2      255.8             1015
+500 steps in 90.4 s: 5.5 steps/s, ~1414 tok/s
+
+== torch.profiler (20 steps)
+20 steps profiled: {'split': 18, 'graphed': 2}
+phase                    calls/step  CPU ms/step
+step                           1.00       165.82
+schedule                       1.00         1.12
+decode_forward (graph)         1.00         5.32
+pack                           1.90         0.60
+decode_forward (graph)         1.00         0.00
+eager_forward                  0.90       144.14
+eager_forward                  0.90         0.00
+step                           1.00         0.00
+postprocess                    1.00         6.30
+wall per step              165.83 ms (with the profiler on)
+GPU busy (kernel time)     117.52 ms  (71% of wall)
+GPU idle                    48.31 ms  (waiting on Python, launches, syncs)
+launches per step            2662  (a graph replay counts as one)
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                        Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                      decode_forward (graph)         0.00%       0.000us         0.00%       0.000us       0.000us        1.587s        67.53%        1.587s      79.363ms            20  
+                                               eager_forward         0.00%       0.000us         0.00%       0.000us       0.000us        1.543s        65.67%        1.543s      85.745ms            18  
+## Call CompiledFxGraph fnfgahzbvxjznphogcf27slibscfooclg...         0.17%       5.804ms         0.57%      18.862ms     943.099us        1.498s        63.73%        1.498s      74.910ms            20  
+                                        _paged_decode_kernel         0.00%       0.000us         0.00%       0.000us       0.000us        1.236s        52.60%        1.236s       1.717ms           720  
+                                                    aten::mm         3.18%     105.383ms         4.01%     133.196ms      29.248us     535.004ms        22.76%     535.004ms     117.480us          4554  
+              nvjet_sm90_tst_192x192_64x4_1x2_h_bz_coopB_TNN         0.00%       0.000us         0.00%       0.000us       0.000us     143.026ms         6.09%     143.026ms     219.029us           653  
+              nvjet_sm90_tst_192x128_64x5_1x2_h_bz_coopB_TNT         0.00%       0.000us         0.00%       0.000us       0.000us     111.357ms         4.74%     111.357ms      70.301us          1584  
+                                                   aten::mul         1.76%      58.466ms         3.05%     101.251ms       9.161us     100.145ms         4.26%     100.145ms       9.061us         11052  
+                     nvjet_sm90_tst_128x64_64x8_1x2_h_bx_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      78.315ms         3.33%      78.315ms      54.385us          1440  
+void at::native::elementwise_kernel<128, 4, at::native::g...         0.00%       0.000us         0.00%       0.000us       0.000us      60.504ms         2.57%      60.504ms       7.763us          7794  
+                              aten::_cudnn_attention_forward         3.50%     116.296ms         4.24%     140.749ms     118.476us      46.217ms         1.97%      46.217ms      38.903us          1188  
+cudnn_generated_fort_native_sdpa_sm90_flash_fprop_wgmma_f...         0.00%       0.000us         0.00%       0.000us       0.000us      45.153ms         1.92%      45.153ms      38.008us          1188  
+              nvjet_sm90_tst_192x176_64x4_1x2_h_bz_coopB_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      37.240ms         1.58%      37.240ms     205.749us           181  
+                                                 aten::copy_         1.33%      44.070ms        56.01%        1.859s     159.425us      36.250ms         1.54%      36.250ms       3.109us         11658  
+              nvjet_sm90_tst_256x136_64x4_1x2_h_bz_coopA_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      36.012ms         1.53%      36.012ms     198.962us           181  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 3.318s
+Self CUDA time total: 2.350s
+
+trace: results/raw/session7/traces/profile-triton.json (open at https://ui.perfetto.dev)
+summary: results/raw/session7/profile-triton.json

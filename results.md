@@ -570,3 +570,48 @@ the Triton engine keeps up (0.44 s). Against vLLM's 44.5 req/s (session 4, on th
   blocks per iteration and tuning `num_warps`/`num_stages` should help.
 - **The eager prefill in split steps is CPU-bound:** 135 ms of CPU against 83 ms of GPU per step, 2,662 launches per
   step, and the GPU idle for 50 ms of each ~156 ms step. Compiling the prefill forward would fuse most launches.
+
+## GPU session 7: tuning the paged decode kernel (H100 NVL, Qwen3-8B bf16)
+
+Session 6's kernel (v1) reached ~362 GB/s, ~10% of HBM bandwidth: each loop iteration loaded one 4 KB block and did
+its arithmetic on the CUDA cores as `(GROUP, BLOCK_SIZE, HEAD_DIM)` broadcast products. v2
+(`_paged_decode_kernel_v2`) keeps the algorithm and changes three things:
+1. **Tiles of several blocks** (32–128 tokens per iteration): each token looks up its own block number, so a tile
+   spans blocks; loads past `context_len` are masked.
+2. **`tl.dot` on the tensor cores** for both products. `tl.dot` needs dimensions >= 16, so the 4 query heads of a
+   group are padded to 16 rows (zeros, masked on load and store); `p` is cast to bf16 for the second product, as in
+   FlashAttention, with `m`, `l` and `acc` in float32.
+3. **`num_warps` / `num_stages` as launch options**, swept by the microbenchmark.
+
+Script: `scripts/session7.sh` (no sweeps). Same GPU type as session 6. All 105 kernel tests pass on the GPU (v1 and
+three v2 configurations; correctness, stale cache values, 8B shapes in bf16, inside `torch.compile` + CUDA graphs,
+engine tokens). Raw: `results/raw/session7/`.
+
+**One layer of decode attention** (ms; effective GB/s on the KV bytes the rows need):
+
+| Batch | Gather, compiled | v1 | v2, tile 64 | v2, tile 128 | v2 vs v1 |
+|---|---|---|---|---|---|
+| 1 | 0.086 | 0.112 | 0.034 | **0.030** (51 GB/s) | 3.8x |
+| 64 | 0.636 | 0.665 | 0.091 | **0.077** (1,686 GB/s) | 8.7x |
+| 256 | 2.690 | 1.668 | 0.239 | **0.221** (2,505 GB/s) | 7.5x |
+
+Tile 128, 4 warps, 2 stages was fastest at every batch size (now the default); tiles 32 and 64 were within ~8%,
+8 warps or a single stage ~20% slower. At batch 256, v2 reaches ~64% of the NVL's ~3.9 TB/s. Batch 1 stays slow
+(8 programs on 132 SMs): split-KV would fix it, and serving doesn't run there.
+
+**Engine profile at 256 in flight** (one variable: the kernel):
+
+| | Gather (session 6) | v1 | v2 |
+|---|---|---|---|
+| Graphed decode step | 211 ms | 87 ms | **33 ms** |
+| Split step | 312 ms | 191 ms | **140 ms** |
+| Throughput | ~847 tok/s | ~1,414 tok/s | **~1,982 tok/s** |
+| GPU busy | 83% | 71% | 57% |
+
+From the gather to v2: the decode step 6.4x faster, throughput 2.3x. Decode attention is now ~9 ms per step, 14% of
+GPU time; the linear layers (`aten::mm`, 41%) are the largest GPU cost, as they should be.
+
+**The next bottleneck is the CPU:** in split steps the eager prefill takes ~99 ms of CPU per step with 2,662 launches,
+and the GPU sits idle ~50 ms of each ~116 ms step. Compiling the prefill forward would fuse most of those launches.
+
+The engine now defaults to `--decode-attention auto`: v2 on CUDA when Triton is installed, the gather otherwise.

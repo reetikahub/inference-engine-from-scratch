@@ -182,8 +182,8 @@ def main():
     ap.add_argument("--max-num-tokens", type=int, default=2048)
     ap.add_argument("--max-blocks-per-seq", type=int, default=128)
     ap.add_argument("--no-split-mixed", action="store_true")
-    ap.add_argument("--decode-attention", default="gather", choices=["gather", "online", "triton"],
-                    help="decode attention: the gather (default), part A in PyTorch, or the Triton kernel")
+    ap.add_argument("--decode-attention", default="auto", choices=["auto", "gather", "online", "triton", "triton2"],
+                    help="decode attention: auto (Triton v2 on CUDA, else the gather), the gather, part A in PyTorch, Triton v1 or v2")
     ap.add_argument("--concurrency", type=int, default=256, help="requests kept in flight")
     ap.add_argument("--prompt-mean", type=int, default=512)
     ap.add_argument("--output-mean", type=int, default=128)

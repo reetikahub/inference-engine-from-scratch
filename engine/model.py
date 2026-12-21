@@ -22,7 +22,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from engine.kernels.paged_attention import paged_decode_online, paged_decode_triton
+from engine.kernels.paged_attention import (HAVE_TRITON, paged_decode_online, paged_decode_triton,
+                                            paged_decode_triton_v2)
 
 
 @dataclass
@@ -270,18 +271,23 @@ class Attention(nn.Module):
         return self.o_proj(out.reshape(N, -1))
 
 
-# Session 5's profile: the gather in paged_decode_attention is ~118 of a ~166 ms decode step at batch 256. The
-# kernels in engine/kernels/paged_attention.py read K and V in place instead. "gather" stays the default (and the
-# reference) until the Triton kernel has passed its tests on the GPU; "online" is part A in PyTorch, for checking
-# the algorithm on the M1 (correct, not fast).
-DECODE_ATTENTION = "gather"
+# Decode attention: "gather" is the reference (k_cache[block_table], padded to the bucket width; session 5 found it
+# ~118 of a ~166 ms decode step at batch 256). "online" is the same paged online softmax in PyTorch, for the M1
+# (correct, not fast). "triton" is kernel v1 (session 6), "triton2" the tuned v2 (session 7: ~7.5x v1). "auto", the
+# default, picks triton2 on CUDA when Triton is installed and the gather otherwise.
+DECODE_ATTENTION = "auto"
 
 
 def decode_attention(q, k_cache, v_cache, block_table, context_lens):
-    """Dispatch on DECODE_ATTENTION. Same contract for all three: q (B, heads, head_dim) -> (B, heads, head_dim)."""
-    if DECODE_ATTENTION == "triton":
+    """Dispatch on DECODE_ATTENTION. Same contract for all: q (B, heads, head_dim) -> (B, heads, head_dim)."""
+    choice = DECODE_ATTENTION
+    if choice == "auto":
+        choice = "triton2" if q.is_cuda and HAVE_TRITON else "gather"
+    if choice == "triton":
         return paged_decode_triton(q, k_cache, v_cache, block_table, context_lens)
-    if DECODE_ATTENTION == "online":
+    if choice == "triton2":
+        return paged_decode_triton_v2(q, k_cache, v_cache, block_table, context_lens)
+    if choice == "online":
         return paged_decode_online(q, k_cache, v_cache, block_table, context_lens)
     return paged_decode_attention(q, k_cache, v_cache, block_table, context_lens)
 

@@ -102,7 +102,7 @@ def main():
     ap.add_argument("--max-blocks-per-seq", type=int, default=128)
     ap.add_argument("--drift-seqs", type=int, default=0,
                     help="also run the eager engine with at most this many sequences per step (0: skip)")
-    ap.add_argument("--decode-attention", default="gather", choices=["gather", "online", "triton"],
+    ap.add_argument("--decode-attention", default="gather", choices=["gather", "online", "triton", "triton2"],
                     help="decode attention of the compiled engine (the eager reference always uses the gather)")
     ap.add_argument("--quick", action="store_true", help="M1 dry run: 8 requests, 8 tokens, small buckets")
     ap.add_argument("--out", default=None)

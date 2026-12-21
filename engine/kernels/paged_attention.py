@@ -169,3 +169,97 @@ def paged_decode_triton(q, k_cache, v_cache, block_table, context_lens):
         head_dim ** -0.5,
         GROUP=group, BLOCK_SIZE=block_size, HEAD_DIM=head_dim)
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# v2: the same algorithm, tuned. Session 6 measured v1 at ~362 GB/s (~10% of an H100's HBM bandwidth) at batch 256:
+# each loop iteration loads one 4 KB block and then does its arithmetic on the CUDA cores, as (GROUP, BLOCK_SIZE,
+# HEAD_DIM) broadcast products, with nothing overlapping the next load. v2 changes three things:
+#   1. TILE tokens per iteration (several blocks): the block number is looked up per token (pos // BLOCK_SIZE, a
+#      cached re-read of the same few table entries), so a tile can span blocks, and any block size works.
+#   2. tl.dot on the tensor cores. tl.dot needs every dimension >= 16, so the GROUP query heads are padded to QROWS =
+#      16 rows (the padding rows are zeros, masked on load and store). Wasted rows cost nothing that matters: the
+#      kernel is meant to be bound by reading K and V, not by math. p is cast to V's dtype for the second dot, as
+#      FlashAttention does; m, l and acc stay float32.
+#   3. num_warps and num_stages are launch options, so the microbenchmark can pick them (num_stages > 1 lets Triton
+#      issue the next tile's loads while the current tile computes).
+# Loads past context_len are masked (other=0) instead of only masking scores: with tiles wider than a block, the
+# last tile can reach past the row's last block, into block-table entries that are padding or past the table's end.
+if HAVE_TRITON:
+    @triton.jit
+    def _paged_decode_kernel_v2(q_ptr, k_ptr, v_ptr, block_table_ptr, context_lens_ptr, out_ptr,
+                                stride_q_b, stride_q_h,
+                                stride_k_block, stride_k_tok, stride_k_head,
+                                stride_bt_b,
+                                stride_o_b, stride_o_h,
+                                scale,
+                                GROUP: tl.constexpr, QROWS: tl.constexpr, BLOCK_SIZE: tl.constexpr,
+                                HEAD_DIM: tl.constexpr, TILE: tl.constexpr, PRECISION: tl.constexpr):
+        b = tl.program_id(0)
+        g = tl.program_id(1)
+        ctx = tl.load(context_lens_ptr + b)
+        r = tl.arange(0, QROWS)
+        row_ok = r < GROUP                                        # rows past GROUP are padding for tl.dot
+        rows = g * GROUP + r
+        cols = tl.arange(0, HEAD_DIM)
+        tt = tl.arange(0, TILE)
+        q_off = b * stride_q_b + rows[:, None] * stride_q_h + cols[None, :]
+        qg = tl.load(q_ptr + q_off, mask=row_ok[:, None], other=0.0)            # (QROWS, HEAD_DIM), q's dtype
+        m = tl.full([QROWS], float("-inf"), dtype=tl.float32)
+        l = tl.zeros([QROWS], dtype=tl.float32)
+        acc = tl.zeros([QROWS, HEAD_DIM], dtype=tl.float32)
+        for start in range(0, ctx, TILE):                         # every tile holds at least one real token
+            pos = start + tt                                      # (TILE,) absolute positions
+            valid = pos < ctx
+            blk = tl.load(block_table_ptr + b * stride_bt_b + pos // BLOCK_SIZE, mask=valid, other=0)
+            kv_off = (blk[:, None] * stride_k_block + (pos % BLOCK_SIZE)[:, None] * stride_k_tok
+                      + g * stride_k_head + cols[None, :])        # (TILE, HEAD_DIM)
+            K = tl.load(k_ptr + kv_off, mask=valid[:, None], other=0.0)
+            V = tl.load(v_ptr + kv_off, mask=valid[:, None], other=0.0)
+            s = tl.dot(qg, tl.trans(K), input_precision=PRECISION) * scale      # (QROWS, TILE), float32
+            s = tl.where(valid[None, :], s, float("-inf"))
+            m_new = tl.maximum(m, tl.max(s, axis=1))
+            alpha = tl.exp(m - m_new)
+            p = tl.exp(s - m_new[:, None])
+            l = l * alpha + tl.sum(p, axis=1)
+            acc = acc * alpha[:, None] + tl.dot(p.to(V.dtype), V, input_precision=PRECISION)
+            m = m_new
+        out = acc / l[:, None]
+        o_off = b * stride_o_b + rows[:, None] * stride_o_h + cols[None, :]
+        tl.store(out_ptr + o_off, out.to(out_ptr.dtype.element_ty), mask=row_ok[:, None])
+
+
+# the defaults the engine uses. Session 7 (H100 NVL, batch 256): tile 128 / 4 warps / 2 stages was fastest at every
+# batch size (0.221 ms per layer, ~2.5 TB/s); tiles 32 and 64 within 8%, 8 warps or 1 stage ~20% slower
+V2_TILE, V2_NUM_WARPS, V2_NUM_STAGES = 128, 4, 2
+
+
+def paged_decode_triton_v2(q, k_cache, v_cache, block_table, context_lens, tile=None, num_warps=None,
+                           num_stages=None):
+    """v2's launcher: same contract as paged_decode_triton. tile (tokens per loop iteration, a power of two >= 16),
+    num_warps and num_stages default to V2_TILE, V2_NUM_WARPS, V2_NUM_STAGES."""
+    if not HAVE_TRITON:
+        raise RuntimeError("Triton is not installed (it has no macOS build): use paged_decode_online or the gather")
+    tile = tile or V2_TILE
+    B, heads, head_dim = q.shape
+    _, block_size, kv_heads, _ = k_cache.shape
+    group = heads // kv_heads
+    for name, n in (("group", group), ("block_size", block_size), ("head_dim", head_dim), ("tile", tile)):
+        if n & (n - 1):
+            raise ValueError(f"{name} = {n}: tl.arange needs a power of two")
+    if tile < 16 or head_dim < 16:
+        raise ValueError("tl.dot needs tile and head_dim >= 16")
+    if q.stride(2) != 1 or k_cache.stride(3) != 1 or k_cache.stride() != v_cache.stride():
+        raise ValueError("head_dim must be contiguous, and k_cache and v_cache must share strides")
+    out = torch.empty_like(q)
+    _paged_decode_kernel_v2[(B, kv_heads)](
+        q, k_cache, v_cache, block_table, context_lens, out,
+        q.stride(0), q.stride(1),
+        k_cache.stride(0), k_cache.stride(1), k_cache.stride(2),
+        block_table.stride(0),
+        out.stride(0), out.stride(1),
+        head_dim ** -0.5,
+        GROUP=group, QROWS=max(16, group), BLOCK_SIZE=block_size, HEAD_DIM=head_dim, TILE=tile,
+        PRECISION="ieee" if q.dtype == torch.float32 else "tf32",     # fp32 inputs: exact, not TF32
+        num_warps=num_warps or V2_NUM_WARPS, num_stages=num_stages or V2_NUM_STAGES)
+    return out
