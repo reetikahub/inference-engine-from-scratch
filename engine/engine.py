@@ -61,6 +61,7 @@ from collections import Counter
 import torch
 
 from engine.block_manager import BlockManager
+import engine.model as model_module
 from engine.model import AttentionMetadata, KVCache
 from engine.scheduler import Scheduler, Sequence
 
@@ -139,6 +140,8 @@ class Engine:
     def __init__(self, model, num_blocks, block_size=16, max_num_seqs=32, max_num_tokens=2048,
                  eos_token_ids=(), seed=0, static=False, prefix_caching=True, chunked_prefill=False,
                  preemption=False, compile_decode=False, max_blocks_per_seq=256, split_mixed=True):
+        if compile_decode and model_module.DECODE_ATTENTION == "loop":
+            raise ValueError('DECODE_ATTENTION "loop" is eager only: it cannot run inside a CUDA graph')
         self.model = model
         param = next(model.parameters())
         self.device = param.device

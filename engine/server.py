@@ -309,7 +309,9 @@ def main():
                     help="widest block-table bucket; a decode step with a longer sequence runs eager")
     ap.add_argument("--no-split-mixed", action="store_true",
                     help="with --compile-decode, run steps that mix decodes and prefills fully eager (session 4)")
-    ap.add_argument("--decode-attention", default="auto", choices=["auto", "gather", "online", "triton", "triton2"],
+    ap.add_argument("--prefill-attention", default="sdpa", choices=["sdpa", "attend"],
+                    help="prefill attention per chunk: one SDPA call (default), or the HF-style attend (blog ladder)")
+    ap.add_argument("--decode-attention", default="auto", choices=["auto", "loop", "gather", "online", "triton", "triton2"],
                     help="decode attention: auto (Triton v2 on CUDA, else the gather), the gather, part A in PyTorch, Triton v1 or v2")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
@@ -318,6 +320,7 @@ def main():
     import uvicorn
 
     model_module.DECODE_ATTENTION = args.decode_attention
+    model_module.PREFILL_SDPA = args.prefill_attention == "sdpa"
     path = Path(args.model) if Path(args.model).exists() else ROOT / "weights" / args.model
     dtype = DTYPES[args.dtype or ("bf16" if args.device.startswith("cuda") else "fp32")]
     app = create_app(path, args.device, dtype, args.num_blocks, args.block_size, args.max_num_seqs,

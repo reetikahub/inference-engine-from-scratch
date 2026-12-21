@@ -246,19 +246,28 @@ class Attention(nn.Module):
             return self.o_proj(attend(q, k, v, positions, positions).reshape(N, -1))
 
         k_cache, v_cache = cache                        # each (num_blocks, block_size, kv_heads, head_dim)
-        bs = k_cache.shape[1]
         k_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = k      # write first, so a token
         v_cache.view(-1, self.kv_heads, self.head_dim)[meta.slot_mapping] = v      # attends to itself too
         # Split the step (Day 19): every one-row sequence in one batched call, only the prefills one at a time.
-        # Before this, a single prefill row in the step sent every sequence through the loop.
+        # Before this, a single prefill row in the step sent every sequence through the loop; DECODE_ATTENTION
+        # "loop" brings that back (eager only), as the blog ladder's rung before batched decode attention.
+        if DECODE_ATTENTION == "loop":
+            return self.o_proj(self._loop(q, k_cache, v_cache, positions, meta,
+                                          range(len(meta.context_lens))).reshape(N, -1))
         if not meta.prefill_seqs:                       # all decodes: rows are already in sequence order
             out = decode_attention(q, k_cache, v_cache, meta.decode_block_table, meta.decode_context_lens)
             return self.o_proj(out.reshape(N, -1))
-        out = torch.empty_like(q)
+        out = self._loop(q, k_cache, v_cache, positions, meta, meta.prefill_seqs)
         if len(meta.decode_rows):
             out[meta.decode_rows] = decode_attention(q[meta.decode_rows], k_cache, v_cache,
                                                      meta.decode_block_table, meta.decode_context_lens)
-        for i in meta.prefill_seqs:                     # one sequence at a time; a Triton kernel replaces this in A3
+        return self.o_proj(out.reshape(N, -1))
+
+    def _loop(self, q, k_cache, v_cache, positions, meta, seqs):
+        """Attention for the given sequences one at a time (rows of other sequences are left unwritten)."""
+        bs = k_cache.shape[1]
+        out = torch.empty_like(q)
+        for i in seqs:                                  # one sequence at a time
             n = meta.context_lens[i]
             rows = slice(meta.query_start[i], meta.query_start[i + 1])
             blocks = meta.block_tables[i][: -(-n // bs)]                               # ceil(n / bs) blocks hold n tokens
@@ -267,20 +276,23 @@ class Attention(nn.Module):
             ks = k_cache[blocks].flatten(0, 1)[:n]                                     # (n, kv_heads, head_dim)
             vs = v_cache[blocks].flatten(0, 1)[:n]
             attn = prefill_attention if PREFILL_SDPA else attend
-            out[rows] = attn(q[rows], ks, vs, positions[rows], torch.arange(n, device=x.device))
-        return self.o_proj(out.reshape(N, -1))
+            out[rows] = attn(q[rows], ks, vs, positions[rows], torch.arange(n, device=q.device))
+        return out
 
 
 # Decode attention: "gather" is the reference (k_cache[block_table], padded to the bucket width; session 5 found it
 # ~118 of a ~166 ms decode step at batch 256). "online" is the same paged online softmax in PyTorch, for the M1
 # (correct, not fast). "triton" is kernel v1 (session 6), "triton2" the tuned v2 (session 7: ~7.5x v1). "auto", the
-# default, picks triton2 on CUDA when Triton is installed and the gather otherwise.
+# default, picks triton2 on CUDA when Triton is installed and the gather otherwise. "loop" sends decodes through the
+# per-sequence loop with the prefills, as before batched decode attention (eager only; the blog ladder's rung 2).
 DECODE_ATTENTION = "auto"
 
 
 def decode_attention(q, k_cache, v_cache, block_table, context_lens):
     """Dispatch on DECODE_ATTENTION. Same contract for all: q (B, heads, head_dim) -> (B, heads, head_dim)."""
     choice = DECODE_ATTENTION
+    if choice == "loop":
+        raise ValueError('DECODE_ATTENTION "loop" runs in Attention.forward\'s per-sequence loop (eager only)')
     if choice == "auto":
         choice = "triton2" if q.is_cuda and HAVE_TRITON else "gather"
     if choice == "triton":
