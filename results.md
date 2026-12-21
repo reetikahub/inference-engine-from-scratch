@@ -466,3 +466,107 @@ Within 1% of vLLM 0.34.0 in session 2 at every rate, so the two sessions compare
 4. A paged-decode kernel that reads blocks in place and stops at `context_len` (the gather triples KV traffic).
 5. Piecewise graphs (everything but attention) for mixed steps, as vLLM does; and overlapping scheduling with the
    GPU step.
+
+## GPU session 5: split mixed steps, SDPA prefill, 256 sequences, profiled (H100, Qwen3-8B bf16)
+
+Session 4 found that any step with a prefill chunk ran eager, so I proposed splitting those steps: the decode rows
+through the CUDA graph, the prefill rows as their own eager forward (`_split_forward`), plus SDPA prefill attention
+(`prefill_attention`: one `F.scaled_dot_product_attention` call with a bottom-right causal mask and
+`enable_gqa=True`, replacing the per-sequence `attend`) and `max_num_seqs` 256. This session also added a
+kernel-level profiler (`experiments/profile_engine.py`: the engine at steady load, step times by kind, then
+`torch.profiler` with phases labelled). Script: `scripts/session5.sh`. H100 SXM 80GB (RunPod Secure). Same workload
+as session 4, except max 256 sequences. Raw logs and JSON: `results/raw/session5/` (traces gitignored).
+
+**Mistake:** the split was proposed from step-kind counts, without a kernel-level profile, and the session changed
+two things at once (split, and `max_num_seqs` 64 → 256). The profile below is what should have come first.
+
+**Offline check** (64 prompts, max 64 sequences): compiled 3,641 tok/s against eager 802 (4.54x). 38/64 outputs
+identical, none differ at token 1. The control settles session 4's open question: **eager against eager at max 16
+sequences agrees on only 31/64**, so the differences are bf16 rounding from changing batch shapes, not a bug.
+
+**Profile at 256 in flight** (500 timed steps, then 20 under `torch.profiler`):
+
+| Setting | Graphed step (ms) | Mixed step (ms) | Mixed share of steps | tok/s | GPU busy |
+|---|---|---|---|---|---|
+| Split on | 166 | 256 (split) | 90% | ~1,035 | 76% |
+| Split off | 166 | 287 (eager) | 90% | ~929 | 81% |
+| Split on, 4,096-token budget | 167 | 250 (split) | 88% | ~1,067 | 75% |
+
+The split saved ~11%; the token budget nothing. **The profile showed the real cost: decode attention.** Of a ~166 ms
+graphed decode step at batch 256, ~145 ms was attention, and most of that one Inductor kernel
+(`triton_poi_fused_clone_index_permute_view`, ~2.8 ms per layer): the gather `k_cache[block_table]` plus its
+permute. It copies every row's K and V padded to the widest row's block count, writes the copy transposed
+(~750 GB/s), and the matmuls then read the copy, so each KV byte crosses HBM about three times, padding included.
+The V gather added ~18 ms per step, the score and value matmuls ~27 ms, the softmax ~2 ms.
+
+**Why decode looked competitive in session 3:** batch × context there was small (1 × 512, 32 × 512), so a step was
+weight-bound (16.4 GB per step). KV per token across all layers is ~147 KB; weights and KV are equal at batch ×
+context ≈ 111k tokens. Serving at 256 sequences padded to 2,048 is ~77 GB of KV before the copies.
+
+**Sweep** (max 256 sequences; stopped at the first rate below 80% completion):
+
+| Run | Rate | Done/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) |
+|---|---|---|---|---|---|
+| Split on | 4 | 3.82 | 505 | 128, 313 | 30, 84 |
+| Split on | 8 | 5.58 | 742 | 410, 2590 | 193, 317 |
+| Split off | 8 | 5.54 | 736 | 381, 3176 | 194, 329 |
+| Budget 4,096 | 8 | 5.59 | 743 | 441, 2310 | 229, 292 |
+
+Capacity fell from session 4's ~6.7 req/s to ~5.6: with 256 sequences admitted, the attention gather grows with
+the batch, so the larger batch costs more than it saves.
+
+## GPU session 6: a Triton paged decode kernel (H100 NVL, Qwen3-8B bf16)
+
+`engine/kernels/paged_attention.py`: one Triton program per (sequence, KV head), grid `(B, kv_heads)`. Each program
+loads its 4 query heads once, then loops over only its own row's `ceil(context_len / 16)` blocks, reading K and V in
+place through the block table, masking positions past `context_len` before the max, and keeping the online-softmax
+state (`m`, `l`, `acc`) in registers. No copy, no padding, each real KV byte read once. `paged_decode_online` is the
+same algorithm in PyTorch (one block column at a time), for testing on the M1. The engine picks one with
+`--decode-attention gather|online|triton`. Script: `scripts/session6.sh`.
+
+**Setup:** the H100 SXM was out of stock everywhere, so this ran on an **H100 NVL** (94 GB, ~3.9 TB/s HBM, lower
+clocks; RunPod Secure). Every comparison below is gather vs Triton on that one pod; session 5's SXM numbers aren't
+directly comparable. The host's driver (570, CUDA 12.8) was older than torch 2.15's CUDA 13.2; NVIDIA's
+`cuda-compat-13-2` package fixed it (now automatic in `scripts/pod_setup.sh`). Raw: `results/raw/session6/`.
+
+**Correctness:** all 45 kernel tests pass on the GPU (8B shapes in bf16, stale cache values ignored, inside
+`torch.compile` + CUDA graphs, engine tokens). Offline, the compiled engine with Triton against the eager engine with
+the gather: 40/64 identical, none differ at token 1, 3,596 tok/s (4.19x): the same bf16 drift as session 5.
+
+**One layer of decode attention** (`experiments/bench_decode_attention.py`, ragged contexts like the sweep):
+
+| Batch | Mean ctx | Gather, eager (ms) | Gather, compiled (ms) | Triton (ms) | Triton GB/s |
+|---|---|---|---|---|---|
+| 1 | 371 | 0.242 | 0.085 | 0.111 | 14 |
+| 64 | 494 | 1.874 | 0.635 | 0.695 | 186 |
+| 256 | 529 | 7.632 | 2.693 | **1.533** | 362 |
+
+**Engine profile at 256 in flight** (one variable: the decode attention):
+
+| | Gather | Triton |
+|---|---|---|
+| Graphed decode step | 211 ms | **80 ms** (2.6x) |
+| Split step | 312 ms | **181 ms** |
+| Throughput | ~847 tok/s | **~1,500 tok/s** (1.77x) |
+| GPU busy | 83% | 68% |
+
+**Sweep, same pod** (max 256 sequences, split on, SDPA prefill):
+
+| Decode attention | Rate | Done/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|---|
+| Gather | 4 | 3.79 | 501 | 130, 337 | 35, 91 | 163 |
+| Gather | 8 | 5.05 | 671 | 597, 10662 | 266, 428 | 519 |
+| Triton | 4 | 3.79 | 500 | 118, 290 | 28, 58 | 133 |
+| Triton | 8 | 6.64 | 882 | 159, 436 | 56, 99 | 197 |
+| Triton | 12 | **9.20** | **1,206** | 253, 2022 | 116, 205 | 325 |
+
+Capacity rose from ~5.0 to **~9.2 req/s** (1.8x); at 8 req/s the gather engine falls behind (TTFT p99 10.7 s) while
+the Triton engine keeps up (0.44 s). Against vLLM's 44.5 req/s (session 4, on the faster SXM) the gap is roughly
+**5x**, from 7–8x; a same-GPU comparison is still to do.
+
+**What's left, from the Triton profile** (20 steps, 18 of them split):
+- **The kernel is still the largest single cost:** ~56 ms per step, 53% of GPU time, at ~10% of HBM bandwidth
+  (362 GB/s). Each loop iteration loads one 4 KB block and does its arithmetic with no overlap; loading several
+  blocks per iteration and tuning `num_warps`/`num_stages` should help.
+- **The eager prefill in split steps is CPU-bound:** 135 ms of CPU against 83 ms of GPU per step, 2,662 launches per
+  step, and the GPU idle for 50 ms of each ~156 ms step. Compiling the prefill forward would fuse most launches.

@@ -1,0 +1,318 @@
+name, memory.total [MiB], driver_version
+NVIDIA H100 NVL, 95830 MiB, 570.195.03
+Resolved 83 packages in 1ms
+Audited 77 packages in 2ms
+torch 2.15.0+cu132 on NVIDIA H100 NVL
+[90mHint: A new version of huggingface_hub (2.8.0) is available! You are using version 2.4.0.[0m
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Still waiting to acquire lock on /workspace/engine/weights/Qwen3-0.6B/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 10 files:  10%|█         | 1/10 [00:00<00:01,  4.64it/s]Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Fetching 10 files:  30%|███       | 3/10 [00:00<00:00, 10.02it/s]Fetching 10 files:  70%|███████   | 7/10 [00:00<00:00, 16.27it/s]Fetching 10 files:  90%|█████████ | 9/10 [00:01<00:00,  4.28it/s]Fetching 10 files: 100%|██████████| 10/10 [00:04<00:00,  2.10it/s]
+[32m✓ Downloaded[0m
+  path: /workspace/engine/weights/Qwen3-0.6B
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 15 files:   7%|▋         | 1/15 [00:00<00:03,  4.13it/s]Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Fetching 15 files:  27%|██▋       | 4/15 [00:00<00:00, 13.18it/s]Fetching 15 files:  47%|████▋     | 7/15 [00:00<00:00, 13.03it/s]Fetching 15 files:  60%|██████    | 9/15 [00:01<00:00,  8.07it/s]Fetching 15 files:  73%|███████▎  | 11/15 [00:06<00:04,  1.02s/it]Fetching 15 files:  80%|████████  | 12/15 [00:09<00:04,  1.37s/it]Fetching 15 files:  87%|████████▋ | 13/15 [00:10<00:02,  1.31s/it]Fetching 15 files:  93%|█████████▎| 14/15 [00:12<00:01,  1.33s/it]Fetching 15 files: 100%|██████████| 15/15 [00:13<00:00,  1.24s/it]Fetching 15 files: 100%|██████████| 15/15 [00:13<00:00,  1.14it/s]
+[32m✓ Downloaded[0m
+  path: /workspace/engine/weights/Qwen3-8B
+........................................................................ [ 27%]
+........................................................................ [ 55%]
+...............s........................................................ [ 83%]
+............................................                             [100%]
+=============================== warnings summary ===============================
+tests/test_paged_attention.py::test_triton_matches_gather[1-one token]
+  /root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+    warn_once(FP_FUSION_DEFAULT_WARNING)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+259 passed, 1 skipped, 1 warning in 691.93s (0:11:31)
+setup done: next, bash scripts/day9.sh
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /root/venv-engine/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/engine
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 46 items
+
+tests/test_paged_attention.py::test_online_matches_gather[1-one token] PASSED [  2%]
+tests/test_paged_attention.py::test_online_matches_gather[1-one full block] PASSED [  4%]
+tests/test_paged_attention.py::test_online_matches_gather[1-one past a block] PASSED [  6%]
+tests/test_paged_attention.py::test_online_matches_gather[1-ragged] PASSED [  8%]
+tests/test_paged_attention.py::test_online_matches_gather[1-long] PASSED [ 10%]
+tests/test_paged_attention.py::test_online_matches_gather[2-one token] PASSED [ 13%]
+tests/test_paged_attention.py::test_online_matches_gather[2-one full block] PASSED [ 15%]
+tests/test_paged_attention.py::test_online_matches_gather[2-one past a block] PASSED [ 17%]
+tests/test_paged_attention.py::test_online_matches_gather[2-ragged] PASSED [ 19%]
+tests/test_paged_attention.py::test_online_matches_gather[2-long] PASSED [ 21%]
+tests/test_paged_attention.py::test_online_matches_gather[4-one token] PASSED [ 23%]
+tests/test_paged_attention.py::test_online_matches_gather[4-one full block] PASSED [ 26%]
+tests/test_paged_attention.py::test_online_matches_gather[4-one past a block] PASSED [ 28%]
+tests/test_paged_attention.py::test_online_matches_gather[4-ragged] PASSED [ 30%]
+tests/test_paged_attention.py::test_online_matches_gather[4-long] PASSED [ 32%]
+tests/test_paged_attention.py::test_online_shape_and_dtype PASSED        [ 34%]
+tests/test_paged_attention.py::test_online_ignores_stale_cache_values[one past a block] PASSED [ 36%]
+tests/test_paged_attention.py::test_online_ignores_stale_cache_values[ragged] PASSED [ 39%]
+tests/test_paged_attention.py::test_online_ignores_stale_cache_values[long] PASSED [ 41%]
+tests/test_paged_attention.py::test_online_bf16_close_to_gather PASSED   [ 43%]
+tests/test_paged_attention.py::test_online_does_not_gather_the_whole_table PASSED [ 45%]
+tests/test_paged_attention.py::test_engine_online_same_tokens[False] PASSED [ 47%]
+tests/test_paged_attention.py::test_engine_online_same_tokens[True] PASSED [ 50%]
+tests/test_paged_attention.py::test_triton_launcher_without_triton_says_so SKIPPED [ 52%]
+tests/test_paged_attention.py::test_triton_matches_gather[1-one token] PASSED [ 54%]
+tests/test_paged_attention.py::test_triton_matches_gather[1-one full block] PASSED [ 56%]
+tests/test_paged_attention.py::test_triton_matches_gather[1-one past a block] PASSED [ 58%]
+tests/test_paged_attention.py::test_triton_matches_gather[1-ragged] PASSED [ 60%]
+tests/test_paged_attention.py::test_triton_matches_gather[1-long] PASSED [ 63%]
+tests/test_paged_attention.py::test_triton_matches_gather[2-one token] PASSED [ 65%]
+tests/test_paged_attention.py::test_triton_matches_gather[2-one full block] PASSED [ 67%]
+tests/test_paged_attention.py::test_triton_matches_gather[2-one past a block] PASSED [ 69%]
+tests/test_paged_attention.py::test_triton_matches_gather[2-ragged] PASSED [ 71%]
+tests/test_paged_attention.py::test_triton_matches_gather[2-long] PASSED [ 73%]
+tests/test_paged_attention.py::test_triton_matches_gather[4-one token] PASSED [ 76%]
+tests/test_paged_attention.py::test_triton_matches_gather[4-one full block] PASSED [ 78%]
+tests/test_paged_attention.py::test_triton_matches_gather[4-one past a block] PASSED [ 80%]
+tests/test_paged_attention.py::test_triton_matches_gather[4-ragged] PASSED [ 82%]
+tests/test_paged_attention.py::test_triton_matches_gather[4-long] PASSED [ 84%]
+tests/test_paged_attention.py::test_triton_ignores_stale_cache_values[one past a block] PASSED [ 86%]
+tests/test_paged_attention.py::test_triton_ignores_stale_cache_values[ragged] PASSED [ 89%]
+tests/test_paged_attention.py::test_triton_ignores_stale_cache_values[long] PASSED [ 91%]
+tests/test_paged_attention.py::test_triton_at_qwen3_8b_shapes PASSED     [ 93%]
+tests/test_paged_attention.py::test_triton_inside_compile_with_cuda_graphs PASSED [ 95%]
+tests/test_paged_attention.py::test_engine_triton_same_tokens[False] PASSED [ 97%]
+tests/test_paged_attention.py::test_engine_triton_same_tokens[True] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_paged_attention.py::test_triton_matches_gather[1-one token]
+  /root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+    warn_once(FP_FUSION_DEFAULT_WARNING)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 45 passed, 1 skipped, 1 warning in 24.37s ===================
+NVIDIA H100 NVL, one layer of Qwen3-8B decode attention, bf16
+batch width mean ctx method            ms/layer  x36 ms    GB/s  max err
+    1    32      371 gather eager         0.242     8.7       6  2.3e-03
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+    1    32      371 gather compiled      0.085     3.0      18  2.2e-03
+    1    32      371 triton               0.111     4.0      14  9.6e-04
+   64   128      494 gather eager         1.874    67.5      69  9.1e-03
+   64   128      494 gather compiled      0.635    22.8     204  8.8e-03
+   64   128      494 triton               0.695    25.0     186  3.8e-03
+  256   128      529 gather eager         7.632   274.7      73  1.1e-02
+  256   128      529 gather compiled      2.693    96.9     206  7.6e-03
+  256   128      529 triton               1.533    55.2     362  1.9e-03
+Qwen3-8B torch.bfloat16 on cuda: 64 requests, up to 128 tokens, max 64 at once
+  eager: 859 tok/s, 7.1 s, steps {'eager': 128}
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+W1221 03:52:03.942000 3512 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+  warmup: 42 buckets in 57 s
+  compiled: 3596 tok/s, 1.7 s, steps {'eager': 1, 'graphed': 127}
+
+identical outputs: 40/64; mean common prefix 74.9 of 95.6 tokens; differ by token 1: 0
+speedup (offline, all requests at once): 4.19x
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+W1221 03:53:30.203000 3918 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+Qwen3-8B torch.bfloat16 on NVIDIA H100 NVL: max 256 seqs, 2048-token budget, split on, 256 in flight; warmup 54 buckets in 87 s
+USDT:2026-12-21 03:58:20 3918:3918 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-21 03:58:26 3918:3918 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+== step times, no profiler (500 steps)
+kind      steps  share time share  mean ms  p50 ms  p90 ms mean batch mean prefill tok
+graphed      50    10%         7%    210.9   209.6   218.1      256.0                0
+split       450    90%        93%    312.2   306.2   390.2      255.8             1015
+500 steps in 151.0 s: 3.3 steps/s, ~847 tok/s
+
+== torch.profiler (20 steps)
+20 steps profiled: {'split': 18, 'graphed': 2}
+phase                    calls/step  CPU ms/step
+step                           1.00       287.63
+schedule                       1.00         1.11
+decode_forward (graph)         1.00         5.90
+pack                           1.90         0.61
+decode_forward (graph)         1.00         0.00
+eager_forward                  0.90       252.85
+eager_forward                  0.90         0.00
+step                           1.00         0.00
+postprocess                    1.00         6.16
+wall per step              287.65 ms (with the profiler on)
+GPU busy (kernel time)     239.03 ms  (83% of wall)
+GPU idle                    48.62 ms  (waiting on Python, launches, syncs)
+launches per step            2662  (a graph replay counts as one)
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                        Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                      decode_forward (graph)         0.00%       0.000us         0.00%       0.000us       0.000us        4.076s        85.25%        4.076s     203.777ms            20  
+## Call CompiledFxGraph fcvynpbgh4wgj36zfi6t37fwwizlpzcte...         0.10%       5.735ms         0.53%      30.709ms       1.535ms        3.989s        83.45%        3.989s     199.471ms            20  
+                 triton_poi_fused_clone_index_permute_view_4         0.00%       0.000us         0.00%       0.000us       0.000us        2.815s        58.89%        2.815s       3.910ms           720  
+                                               eager_forward         0.00%       0.000us         0.00%       0.000us       0.000us        1.494s        31.26%        1.494s      83.024ms            18  
+                                                    aten::mm         1.88%     107.951ms         2.36%     135.550ms      29.765us     483.944ms        10.12%     483.944ms     106.268us          4554  
+                 triton_poi_fused_clone_index_permute_view_6         0.00%       0.000us         0.00%       0.000us       0.000us     426.628ms         8.92%     426.628ms     592.539us           720  
+                      nvjet_sm90_tst_256x8_64x6_2x1_v_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us     229.807ms         4.81%     229.807ms     319.176us           720  
+                     nvjet_sm90_tst_128x8_64x12_1x1_h_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us     223.375ms         4.67%     223.375ms     310.244us           720  
+              nvjet_sm90_tst_192x192_64x4_1x2_h_bz_coopB_TNN         0.00%       0.000us         0.00%       0.000us       0.000us     127.120ms         2.66%     127.120ms     194.670us           653  
+              nvjet_sm90_tst_192x128_64x5_1x2_h_bz_coopB_TNT         0.00%       0.000us         0.00%       0.000us       0.000us     100.006ms         2.09%     100.006ms      63.135us          1584  
+                                                   aten::mul         1.00%      57.392ms         1.72%      99.015ms       8.959us      97.180ms         2.03%      97.180ms       8.793us         11052  
+                     nvjet_sm90_tst_128x64_64x8_1x2_h_bx_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      75.424ms         1.58%      75.424ms      52.378us          1440  
+void at::native::elementwise_kernel<128, 4, at::native::g...         0.00%       0.000us         0.00%       0.000us       0.000us      58.671ms         1.23%      58.671ms       7.528us          7794  
+triton_red_fused__softmax__to_copy_arange_bitwise_not_lt_...         0.00%       0.000us         0.00%       0.000us       0.000us      56.459ms         1.18%      56.459ms      78.415us           720  
+                              aten::_cudnn_attention_forward         2.06%     118.542ms         2.49%     143.343ms     120.659us      46.047ms         0.96%      46.047ms      38.760us          1188  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 5.755s
+Self CUDA time total: 4.781s
+
+trace: results/raw/session6/traces/profile-gather.json (open at https://ui.perfetto.dev)
+summary: results/raw/session6/profile-gather.json
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+W1221 03:59:29.557000 4378 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+Qwen3-8B torch.bfloat16 on NVIDIA H100 NVL: max 256 seqs, 2048-token budget, split on, 256 in flight; warmup 54 buckets in 59 s
+USDT:2026-12-21 04:02:28 4378:4378 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-21 04:02:31 4378:4378 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+== step times, no profiler (500 steps)
+kind      steps  share time share  mean ms  p50 ms  p90 ms mean batch mean prefill tok
+graphed      50    10%         5%     79.9    79.2    84.1      256.0                0
+split       450    90%        95%    180.6   173.4   264.5      255.8             1015
+500 steps in 85.3 s: 5.9 steps/s, ~1500 tok/s
+
+== torch.profiler (20 steps)
+20 steps profiled: {'split': 18, 'graphed': 2}
+phase                    calls/step  CPU ms/step
+step                           1.00       155.73
+schedule                       1.00         1.10
+decode_forward (graph)         1.00         5.37
+pack                           1.90         0.59
+decode_forward (graph)         1.00         0.00
+eager_forward                  0.90       134.96
+eager_forward                  0.90         0.00
+step                           1.00         0.00
+postprocess                    1.00         6.18
+wall per step              155.74 ms (with the profiler on)
+GPU busy (kernel time)     105.43 ms  (68% of wall)
+GPU idle                    50.31 ms  (waiting on Python, launches, syncs)
+launches per step            2662  (a graph replay counts as one)
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                        Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               eager_forward         0.00%       0.000us         0.00%       0.000us       0.000us        1.492s        70.76%        1.492s      82.893ms            18  
+                                      decode_forward (graph)         0.00%       0.000us         0.00%       0.000us       0.000us        1.440s        68.28%        1.440s      71.988ms            20  
+## Call CompiledFxGraph fnfgahzbvxjznphogcf27slibscfooclg...         0.19%       5.871ms         0.62%      19.379ms     968.937us        1.350s        64.01%        1.350s      67.499ms            20  
+                                        _paged_decode_kernel         0.00%       0.000us         0.00%       0.000us       0.000us        1.126s        53.42%        1.126s       1.565ms           720  
+                                                    aten::mm         3.67%     114.232ms         4.59%     143.092ms      31.421us     467.072ms        22.15%     467.072ms     102.563us          4554  
+              nvjet_sm90_tst_192x192_64x4_1x2_h_bz_coopB_TNN         0.00%       0.000us         0.00%       0.000us       0.000us     123.348ms         5.85%     123.348ms     188.894us           653  
+              nvjet_sm90_tst_192x128_64x5_1x2_h_bz_coopB_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      97.043ms         4.60%      97.043ms      61.264us          1584  
+                                                   aten::mul         1.86%      57.952ms         3.22%     100.456ms       9.089us      92.441ms         4.38%      92.441ms       8.364us         11052  
+                     nvjet_sm90_tst_128x64_64x8_1x2_h_bx_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      68.126ms         3.23%      68.126ms      47.310us          1440  
+void at::native::elementwise_kernel<128, 4, at::native::g...         0.00%       0.000us         0.00%       0.000us       0.000us      55.146ms         2.62%      55.146ms       7.075us          7794  
+                              aten::_cudnn_attention_forward         3.94%     122.854ms         4.73%     147.415ms     124.086us      42.963ms         2.04%      42.963ms      36.164us          1188  
+cudnn_generated_fort_native_sdpa_sm90_flash_fprop_wgmma_f...         0.00%       0.000us         0.00%       0.000us       0.000us      41.938ms         1.99%      41.938ms      35.301us          1188  
+                                                 aten::copy_         1.43%      44.724ms        52.75%        1.644s     141.029us      33.928ms         1.61%      33.928ms       2.910us         11658  
+              nvjet_sm90_tst_192x176_64x4_1x2_h_bz_coopB_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      32.245ms         1.53%      32.245ms     178.151us           181  
+              nvjet_sm90_tst_256x136_64x4_1x2_h_bz_coopA_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      31.111ms         1.48%      31.111ms     171.883us           181  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 3.117s
+Self CUDA time total: 2.109s
+
+trace: results/raw/session6/traces/profile-triton.json (open at https://ui.perfetto.dev)
+summary: results/raw/session6/profile-triton.json
+=== sweep: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-num-seqs 256 --max-blocks-per-seq 128 --max-num-tokens 2048 --chunked-prefill --compile-decode --decode-attention triton
+warmup: 54 decode buckets compiled and captured in 14 s
+--- sweep-4: 360 sharegpt requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 360 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 360, failed 0, in 95.0 s
+throughput: 3.79 req/s, 500.4 output tok/s, 2267.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 134.9 | 118.4 | 289.7 |
+| TPOT | 30.6 | 28.4 | 57.8 |
+| ITL | 30.5 | 22.2 | 133.3 |
+| E2E | 4128.4 | 3079.7 | 19552.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 3.79 | 500.4 | 118.4, 289.7 | 28.4, 57.8 |
+saved results/raw/session6/sweep-4.json
+--- sweep-8: 720 sharegpt requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 720 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 720, failed 0, in 108.5 s
+throughput: 6.64 req/s, 882.1 output tok/s, 3950.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 179.0 | 159.5 | 436.3 |
+| TPOT | 56.5 | 56.4 | 98.5 |
+| ITL | 54.8 | 35.5 | 197.2 |
+| E2E | 7398.3 | 5465.2 | 33451.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 6.64 | 882.1 | 159.5, 436.3 | 56.4, 98.5 |
+saved results/raw/session6/sweep-8.json
+--- sweep-12: 1080 sharegpt requests at 12 req/s
+Qwen3-8B at http://127.0.0.1:8000: 1080 sharegpt requests at 12.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 1080, failed 0, in 117.4 s
+throughput: 9.20 req/s, 1206.0 output tok/s, 5501.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 375.4 | 253.2 | 2022.3 |
+| TPOT | 118.0 | 116.5 | 204.7 |
+| ITL | 114.1 | 91.4 | 324.8 |
+| E2E | 15201.8 | 11368.7 | 64035.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 9.20 | 1206.0 | 253.2, 2022.3 | 116.5, 204.7 |
+saved results/raw/session6/sweep-12.json
+saturated at 12 req/s: stopping this sweep
+engine: 1 running, 0 waiting, 96.1 tok/s, 19906 free blocks, steps {'eager': 3, 'graphed': 6159, 'split': 1413}
+=== gsweep: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-num-seqs 256 --max-blocks-per-seq 128 --max-num-tokens 2048 --chunked-prefill --compile-decode --decode-attention gather
+warmup: 54 decode buckets compiled and captured in 17 s
+--- gsweep-4: 360 sharegpt requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 360 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 360, failed 0, in 94.9 s
+throughput: 3.79 req/s, 500.9 output tok/s, 2269.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 150.1 | 129.6 | 337.5 |
+| TPOT | 41.4 | 34.6 | 90.9 |
+| ITL | 40.3 | 31.4 | 163.0 |
+| E2E | 5426.5 | 3459.6 | 22055.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 3.79 | 500.9 | 129.6, 337.5 | 34.6, 90.9 |
+saved results/raw/session6/gsweep-4.json
+--- gsweep-8: 720 sharegpt requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 720 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 720, failed 0, in 142.7 s
+throughput: 5.05 req/s, 671.0 output tok/s, 3004.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 2008.6 | 596.7 | 10661.7 |
+| TPOT | 245.8 | 266.4 | 428.4 |
+| ITL | 226.5 | 215.9 | 518.9 |
+| E2E | 31848.8 | 26921.8 | 100045.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 5.05 | 671.0 | 596.7, 10661.7 | 266.4, 428.4 |
+saved results/raw/session6/gsweep-8.json
+saturated at 8 req/s: stopping this sweep
+engine: 1 running, 0 waiting, 259.3 tok/s, 19910 free blocks, steps {'eager': 2, 'graphed': 3918, 'split': 664}
+
+| Run | Workload | Rate (req/s) | Done | req/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|---|---|---|
+| sweep-4 | sharegpt | 4.0 | 360/360 | 3.79 | 500 | 118, 290 | 28, 58 | 133 |
+| sweep-8 | sharegpt | 8.0 | 720/720 | 6.64 | 882 | 159, 436 | 56, 99 | 197 |
+| sweep-12 | sharegpt | 12.0 | 1080/1080 | 9.20 | 1206 | 253, 2022 | 116, 205 | 325 |
+| gsweep-4 | sharegpt | 4.0 | 360/360 | 3.79 | 501 | 130, 337 | 35, 91 | 163 |
+| gsweep-8 | sharegpt | 8.0 | 720/720 | 5.05 | 671 | 597, 10662 | 266, 428 | 519 |
+done: rsync results/ back to the M1, then STOP THE POD

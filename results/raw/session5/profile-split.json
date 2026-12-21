@@ -1,0 +1,60 @@
+{
+  "args": {
+    "model": "Qwen3-8B",
+    "device": "cuda",
+    "dtype": null,
+    "num_blocks": 20000,
+    "max_num_seqs": 256,
+    "max_num_tokens": 2048,
+    "max_blocks_per_seq": 128,
+    "no_split_mixed": false,
+    "concurrency": 256,
+    "prompt_mean": 512,
+    "output_mean": 128,
+    "max_len": 1024,
+    "settle_steps": 300,
+    "timed_steps": 500,
+    "steps": 20,
+    "nvtx": false,
+    "quick": false,
+    "name": "profile-split",
+    "out": "results/raw/session5"
+  },
+  "timed": {
+    "graphed": {
+      "steps": 50,
+      "time_s": 8.307719175703824,
+      "mean_ms": 166.15438351407647,
+      "p50_ms": 165.90614803135395,
+      "p90_ms": 167.47864615172148,
+      "mean_batch": 256,
+      "mean_prefill": 0
+    },
+    "split": {
+      "steps": 450,
+      "time_s": 115.2367155207321,
+      "mean_ms": 256.08159004607137,
+      "p50_ms": 249.35116106644273,
+      "p90_ms": 332.52892224118114,
+      "mean_batch": 255.7511111111111,
+      "mean_prefill": 1014.7244444444444
+    }
+  },
+  "profiled": {
+    "wall_ms": 241.22771029360592,
+    "kinds": {
+      "split": 18,
+      "graphed": 2
+    },
+    "phases_cpu_ms": {
+      "step": 0.0,
+      "schedule": 1.041282299999974,
+      "decode_forward (graph)": 0.0,
+      "pack": 0.7987701499999699,
+      "eager_forward": 0.0,
+      "postprocess": 6.052354750000011
+    },
+    "gpu_busy_ms": 183.46741130000078,
+    "launches": 2661.6
+  }
+}
