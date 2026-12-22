@@ -1,0 +1,45 @@
+{
+  "args": {
+    "model": "Qwen3-8B",
+    "device": "cuda",
+    "dtype": null,
+    "num_blocks": 20000,
+    "max_num_seqs": 256,
+    "max_num_tokens": 2048,
+    "max_blocks_per_seq": 128,
+    "no_split_mixed": false,
+    "prefill_attention": "attend",
+    "decode_attention": "loop",
+    "concurrency": 256,
+    "prompt_mean": 512,
+    "output_mean": 128,
+    "max_len": 1024,
+    "settle_steps": 100,
+    "timed_steps": 40,
+    "steps": 0,
+    "nvtx": false,
+    "quick": false,
+    "rung": "batching",
+    "name": "profile-batching",
+    "out": "results/raw/final"
+  },
+  "timed": {
+    "eager": {
+      "steps": 40,
+      "time_s": 88.36337727075443,
+      "mean_ms": 2209.0844317688607,
+      "p50_ms": 2211.234816815704,
+      "p90_ms": 2251.7259470187128,
+      "mean_batch": 256,
+      "mean_prefill": 850.35
+    }
+  },
+  "overall": {
+    "steps": 40,
+    "time_s": 88.36337727075443,
+    "tok_s": 115.88511345173683,
+    "decode_ms": 2185.1786064383173,
+    "decode_batch": 256
+  },
+  "profiled": null
+}

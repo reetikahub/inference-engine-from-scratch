@@ -1,0 +1,48 @@
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: max 256 seqs, 2048-token budget, split on, 256 in flight; warmup 0 buckets in 0 s
+USDT:2026-12-21 21:47:40 133178:133178 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-21 21:47:46 133178:133178 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+== step times, no profiler (500 steps)
+kind      steps  share time share  mean ms  p50 ms  p90 ms mean batch mean prefill tok
+eager       500   100%       100%    265.7   263.6   314.9      255.8              913
+500 steps in 132.9 s: 3.8 steps/s, ~962 tok/s
+pure-decode steps: 50, mean 210.8 ms at mean batch 256
+
+== torch.profiler (20 steps)
+20 steps profiled: {'eager': 20}
+phase                    calls/step  CPU ms/step
+step                           1.00       285.29
+schedule                       1.00         0.98
+eager_forward                  1.00       278.14
+pack                           1.00         0.78
+eager_forward                  1.00         0.00
+step                           1.00         0.00
+postprocess                    1.00         5.88
+wall per step              285.31 ms (with the profiler on)
+GPU busy (kernel time)     243.18 ms  (85% of wall)
+GPU idle                    42.13 ms  (waiting on Python, launches, syncs)
+launches per step            3885  (a graph replay counts as one)
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                        Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               eager_forward         0.00%       0.000us         0.00%       0.000us       0.000us        5.543s       113.96%        5.543s     277.125ms            20  
+                                                 aten::copy_         1.54%      88.093ms        63.48%        3.623s     165.124us        3.063s        62.98%        3.063s     139.595us         21944  
+void at::native::elementwise_kernel<128, 4, at::native::g...         0.00%       0.000us         0.00%       0.000us       0.000us        2.926s        60.17%        2.926s     584.781us          5004  
+                                                 aten::index         1.25%      71.535ms         2.04%     116.215ms      15.781us     595.021ms        12.23%     595.021ms      80.801us          7364  
+void at::native::vectorized_gather_kernel<16, long>(char*...         0.00%       0.000us         0.00%       0.000us       0.000us     582.763ms        11.98%     582.763ms     129.388us          4504  
+                                                   aten::bmm         2.78%     158.587ms         3.46%     197.437ms      51.739us     450.050ms         9.25%     450.050ms     117.938us          3816  
+                                                    aten::mm         1.65%      94.207ms         4.00%     228.422ms      45.143us     391.575ms         8.05%     391.575ms      77.386us          5060  
+                      nvjet_sm90_tst_64x8_64x16_2x1_v_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us     174.563ms         3.59%     174.563ms     269.388us           648  
+                                                   aten::mul         1.53%      87.588ms         2.86%     163.281ms      11.508us     127.488ms         2.62%     127.488ms       8.986us         14188  
+                      nvjet_sm90_tst_384x8_64x4_2x1_v_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us     119.335ms         2.45%     119.335ms     276.239us           432  
+                                              aten::_softmax         0.26%      14.875ms         0.41%      23.414ms      12.271us      64.685ms         1.33%      64.685ms      33.902us          1908  
+void at::native::elementwise_kernel<128, 4, at::native::g...         0.00%       0.000us         0.00%       0.000us       0.000us      57.820ms         1.19%      57.820ms       6.677us          8660  
+void at::native::vectorized_elementwise_kernel<8, at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      56.588ms         1.16%      56.588ms       7.361us          7688  
+                                          aten::masked_fill_         0.23%      13.303ms         0.43%      24.621ms      12.904us      54.943ms         1.13%      54.943ms      28.796us          1908  
+void at::native::elementwise_kernel<128, 4, at::native::g...         0.00%       0.000us         0.00%       0.000us       0.000us      54.943ms         1.13%      54.943ms      28.796us          1908  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 5.708s
+Self CUDA time total: 4.864s
+
+trace: results/raw/final/traces/profile-batched-decode.json (open at https://ui.perfetto.dev)
+summary: results/raw/final/profile-batched-decode.json

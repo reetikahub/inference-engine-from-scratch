@@ -1,0 +1,12 @@
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+W1221 21:53:58.450000 133818 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: max 256 seqs, 2048-token budget, split on, 256 in flight; warmup 54 buckets in 19 s
+
+== step times, no profiler (500 steps)
+kind      steps  share time share  mean ms  p50 ms  p90 ms mean batch mean prefill tok
+graphed      50    10%         7%    164.2   164.0   165.5      256.0                0
+split       450    90%        93%    238.4   231.8   281.1      255.8             1015
+500 steps in 115.5 s: 4.3 steps/s, ~1107 tok/s
+pure-decode steps: 50, mean 164.2 ms at mean batch 256
+summary: results/raw/final/profile-split.json

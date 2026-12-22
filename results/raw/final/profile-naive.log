@@ -1,0 +1,8 @@
+Qwen3-8B torch.bfloat16 on NVIDIA H100 80GB HBM3: max 1 seqs, 2048-token budget, split on, 256 in flight; warmup 0 buckets in 0 s
+
+== step times, no profiler (300 steps)
+kind      steps  share time share  mean ms  p50 ms  p90 ms mean batch mean prefill tok
+eager       300   100%       100%     32.8    32.7    33.3        1.0                1
+300 steps in 9.8 s: 30.5 steps/s, ~30 tok/s
+pure-decode steps: 299, mean 32.8 ms at mean batch 1
+summary: results/raw/final/profile-naive.json

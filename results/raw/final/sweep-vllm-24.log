@@ -1,0 +1,15 @@
+Qwen3-8B at http://127.0.0.1:8000: 1440 sharegpt requests at 24.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 1440, failed 0, in 63.5 s
+throughput: 22.67 req/s, 2985.9 output tok/s, 13528.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 48.0 | 45.6 | 87.5 |
+| TPOT | 8.9 | 8.9 | 11.5 |
+| ITL | 8.9 | 7.8 | 23.0 |
+| E2E | 1210.7 | 905.3 | 5457.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 22.67 | 2985.9 | 45.6, 87.5 | 8.9, 11.5 |
+saved results/raw/final/sweep-vllm-24.json

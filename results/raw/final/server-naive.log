@@ -1,0 +1,231 @@
+Qwen3-8B torch.bfloat16 on cuda: 20000 blocks of 16 tokens, max 1 sequences and 2048 tokens per step
+INFO:     Started server process [135377]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:37532 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37544 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37546 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37552 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37560 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 11.2 tok/s, 19976 free blocks, steps {'eager': 56}
+INFO:     127.0.0.1:37856 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 10.8 tok/s, 19978 free blocks, steps {'eager': 170}
+INFO:     127.0.0.1:53416 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 11.6 tok/s, 19971 free blocks, steps {'eager': 281}
+INFO:     127.0.0.1:53424 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 30.3 tok/s, 19976 free blocks, steps {'eager': 433}
+INFO:     127.0.0.1:53416 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53416 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 12.0 tok/s, 19936 free blocks, steps {'eager': 499}
+INFO:     127.0.0.1:56000 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 3.1 tok/s, 19991 free blocks, steps {'eager': 521}
+INFO:     127.0.0.1:45970 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 2.5 tok/s, 19970 free blocks, steps {'eager': 547}
+INFO:     127.0.0.1:45978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45988 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 23.1 tok/s, 19977 free blocks, steps {'eager': 663}
+engine: 1 running, 0 waiting, 29.6 tok/s, 19964 free blocks, steps {'eager': 811}
+INFO:     127.0.0.1:45978 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 18.2 tok/s, 19987 free blocks, steps {'eager': 902}
+INFO:     127.0.0.1:45978 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 21.6 tok/s, 19979 free blocks, steps {'eager': 1010}
+INFO:     127.0.0.1:45978 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 12.8 tok/s, 19974 free blocks, steps {'eager': 1089}
+INFO:     127.0.0.1:51684 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45978 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 21.3 tok/s, 19969 free blocks, steps {'eager': 1196}
+INFO:     127.0.0.1:45978 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 11.0 tok/s, 19972 free blocks, steps {'eager': 1278}
+INFO:     127.0.0.1:44394 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 29.5 tok/s, 19961 free blocks, steps {'eager': 1427}
+INFO:     127.0.0.1:44724 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 7.2 tok/s, 19971 free blocks, steps {'eager': 1543}
+INFO:     127.0.0.1:36734 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 7.2 tok/s, 19963 free blocks, steps {'eager': 1654}
+INFO:     127.0.0.1:36748 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36762 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 24.1 tok/s, 19969 free blocks, steps {'eager': 1775}
+INFO:     127.0.0.1:36734 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 30.0 tok/s, 19959 free blocks, steps {'eager': 1926}
+INFO:     127.0.0.1:53158 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 11.2 tok/s, 19943 free blocks, steps {'eager': 2085}
+INFO:     127.0.0.1:50910 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50924 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 31.6 tok/s, 19933 free blocks, steps {'eager': 2243}
+INFO:     127.0.0.1:53158 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50928 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 30.7 tok/s, 19971 free blocks, steps {'eager': 2397}
+INFO:     127.0.0.1:50910 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57126 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 4 waiting, 31.8 tok/s, 19961 free blocks, steps {'eager': 2556}
+engine: 1 running, 3 waiting, 32.6 tok/s, 19987 free blocks, steps {'eager': 2720}
+engine: 1 running, 2 waiting, 30.7 tok/s, 19976 free blocks, steps {'eager': 2874}
+engine: 1 running, 0 waiting, 30.0 tok/s, 19991 free blocks, steps {'eager': 3024}
+INFO:     127.0.0.1:44498 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44508 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 27.5 tok/s, 19979 free blocks, steps {'eager': 3185}
+INFO:     127.0.0.1:44518 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 30.6 tok/s, 19935 free blocks, steps {'eager': 3338}
+INFO:     127.0.0.1:44518 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 2.4 tok/s, 19978 free blocks, steps {'eager': 3350}
+INFO:     127.0.0.1:44518 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 15.4 tok/s, 19971 free blocks, steps {'eager': 3461}
+INFO:     127.0.0.1:54194 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44518 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 30.5 tok/s, 19976 free blocks, steps {'eager': 3614}
+INFO:     127.0.0.1:44518 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44518 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 10.7 tok/s, 19991 free blocks, steps {'eager': 3701}
+INFO:     127.0.0.1:57064 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 3.3 tok/s, 19970 free blocks, steps {'eager': 3727}
+INFO:     127.0.0.1:57076 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57084 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 31.9 tok/s, 19975 free blocks, steps {'eager': 3887}
+INFO:     127.0.0.1:57076 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 27.4 tok/s, 19991 free blocks, steps {'eager': 4025}
+INFO:     127.0.0.1:57076 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 22.7 tok/s, 19983 free blocks, steps {'eager': 4139}
+INFO:     127.0.0.1:57076 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39688 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 28.2 tok/s, 19973 free blocks, steps {'eager': 4280}
+INFO:     127.0.0.1:57076 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 27.5 tok/s, 19966 free blocks, steps {'eager': 4418}
+INFO:     127.0.0.1:57076 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 14.6 tok/s, 19970 free blocks, steps {'eager': 4491}
+INFO:     127.0.0.1:58452 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 30.6 tok/s, 19958 free blocks, steps {'eager': 4645}
+INFO:     127.0.0.1:41328 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 8.0 tok/s, 19971 free blocks, steps {'eager': 4723}
+engine: 1 running, 0 waiting, 19.3 tok/s, 19965 free blocks, steps {'eager': 4820}
+INFO:     127.0.0.1:47932 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 2.1 tok/s, 19963 free blocks, steps {'eager': 4834}
+INFO:     127.0.0.1:47946 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47932 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 31.8 tok/s, 19966 free blocks, steps {'eager': 4994}
+engine: 1 running, 1 waiting, 32.0 tok/s, 19956 free blocks, steps {'eager': 5154}
+INFO:     127.0.0.1:47932 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 13.7 tok/s, 19943 free blocks, steps {'eager': 5265}
+INFO:     127.0.0.1:50774 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44794 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 31.2 tok/s, 19933 free blocks, steps {'eager': 5421}
+INFO:     127.0.0.1:44820 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44842 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 3 waiting, 30.2 tok/s, 19971 free blocks, steps {'eager': 5572}
+INFO:     127.0.0.1:47932 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 4 waiting, 31.7 tok/s, 19961 free blocks, steps {'eager': 5731}
+engine: 1 running, 3 waiting, 33.0 tok/s, 19988 free blocks, steps {'eager': 5896}
+engine: 1 running, 2 waiting, 32.0 tok/s, 19976 free blocks, steps {'eager': 6056}
+engine: 1 running, 0 waiting, 32.1 tok/s, 19990 free blocks, steps {'eager': 6217}
+INFO:     127.0.0.1:52622 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 27.3 tok/s, 19979 free blocks, steps {'eager': 6365}
+INFO:     127.0.0.1:52634 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 29.8 tok/s, 19935 free blocks, steps {'eager': 6515}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 24.3 tok/s, 19971 free blocks, steps {'eager': 6637}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33138 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 23.5 tok/s, 19978 free blocks, steps {'eager': 6755}
+INFO:     127.0.0.1:33138 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 24.2 tok/s, 19991 free blocks, steps {'eager': 6881}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 5.0 tok/s, 19970 free blocks, steps {'eager': 6907}
+INFO:     127.0.0.1:33464 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33468 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 28.4 tok/s, 19976 free blocks, steps {'eager': 7050}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33464 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 30.4 tok/s, 19991 free blocks, steps {'eager': 7203}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33468 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 30.4 tok/s, 19980 free blocks, steps {'eager': 7355}
+INFO:     127.0.0.1:34472 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33464 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 30.4 tok/s, 19978 free blocks, steps {'eager': 7508}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 31.5 tok/s, 19971 free blocks, steps {'eager': 7666}
+INFO:     127.0.0.1:33464 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 30.7 tok/s, 19958 free blocks, steps {'eager': 7820}
+engine: 1 running, 0 waiting, 30.6 tok/s, 19966 free blocks, steps {'eager': 7973}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33464 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45810 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 23.8 tok/s, 19971 free blocks, steps {'eager': 8092}
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 30.2 tok/s, 19962 free blocks, steps {'eager': 8244}
+INFO:     127.0.0.1:33464 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 1 waiting, 31.7 tok/s, 19987 free blocks, steps {'eager': 8403}
+INFO:     127.0.0.1:45810 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52624 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37608 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37622 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37630 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 5 waiting, 31.7 tok/s, 19936 free blocks, steps {'eager': 8562}
+INFO:     127.0.0.1:37646 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 5 waiting, 30.8 tok/s, 19996 free blocks, steps {'eager': 8717}
+engine: 1 running, 4 waiting, 32.0 tok/s, 19963 free blocks, steps {'eager': 8878}
+engine: 1 running, 3 waiting, 31.3 tok/s, 19990 free blocks, steps {'eager': 9035}
+engine: 1 running, 3 waiting, 31.3 tok/s, 19980 free blocks, steps {'eager': 9192}
+engine: 1 running, 1 waiting, 32.1 tok/s, 19968 free blocks, steps {'eager': 9353}
+engine: 1 running, 0 waiting, 32.4 tok/s, 19983 free blocks, steps {'eager': 9515}
+INFO:     127.0.0.1:38264 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38288 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 25.9 tok/s, 19938 free blocks, steps {'eager': 9645}
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 31.7 tok/s, 19972 free blocks, steps {'eager': 9804}
+INFO:     127.0.0.1:38288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57694 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38288 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 31.1 tok/s, 19977 free blocks, steps {'eager': 9960}
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 21.6 tok/s, 19970 free blocks, steps {'eager': 10087}
+INFO:     127.0.0.1:38288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57694 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 31.9 tok/s, 19975 free blocks, steps {'eager': 10247}
+INFO:     127.0.0.1:40948 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57694 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 3 waiting, 32.1 tok/s, 19989 free blocks, steps {'eager': 10408}
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49786 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 4 waiting, 31.5 tok/s, 19978 free blocks, steps {'eager': 10566}
+INFO:     127.0.0.1:49800 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 30.8 tok/s, 19970 free blocks, steps {'eager': 10721}
+INFO:     127.0.0.1:38288 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 2 waiting, 29.5 tok/s, 19969 free blocks, steps {'eager': 10869}
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49786 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45464 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 4 waiting, 27.7 tok/s, 19958 free blocks, steps {'eager': 11008}
+INFO:     127.0.0.1:45480 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 4 waiting, 32.0 tok/s, 19966 free blocks, steps {'eager': 11168}
+INFO:     127.0.0.1:38288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38280 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56126 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 5 waiting, 31.8 tok/s, 19968 free blocks, steps {'eager': 11328}
+INFO:     127.0.0.1:56142 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56158 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56166 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56176 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 8 waiting, 30.5 tok/s, 19958 free blocks, steps {'eager': 11481}
+engine: 1 running, 6 waiting, 30.9 tok/s, 19942 free blocks, steps {'eager': 11636}
+engine: 1 running, 6 waiting, 31.0 tok/s, 19932 free blocks, steps {'eager': 11791}
+engine: 1 running, 4 waiting, 28.6 tok/s, 19971 free blocks, steps {'eager': 11935}
+engine: 1 running, 4 waiting, 28.0 tok/s, 19962 free blocks, steps {'eager': 12075}
+engine: 1 running, 3 waiting, 28.7 tok/s, 19990 free blocks, steps {'eager': 12219}
+engine: 1 running, 3 waiting, 20.0 tok/s, 19984 free blocks, steps {'eager': 12320}
+engine: 1 running, 2 waiting, 28.9 tok/s, 19972 free blocks, steps {'eager': 12465}
+engine: 1 running, 0 waiting, 31.5 tok/s, 19987 free blocks, steps {'eager': 12623}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [135377]

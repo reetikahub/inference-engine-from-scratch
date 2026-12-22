@@ -1,0 +1,12 @@
+Qwen3-8B torch.bfloat16 on cuda: 64 requests, up to 128 tokens, max 64 at once
+  eager: 923 tok/s, 6.6 s, steps {'eager': 128}
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+W1221 21:38:40.911000 132411 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+  warmup: 42 buckets in 57 s
+  compiled: 4527 tok/s, 1.4 s, steps {'eager': 1, 'graphed': 127}
+
+identical outputs: 41/64; mean common prefix 80.0 of 95.6 tokens; differ by token 1: 0
+speedup (offline, all requests at once): 4.91x
+  eager, max 16 seqs: 432 tok/s, 14.2 s, steps {'eager': 447}
+control, eager vs eager at max 16 seqs: identical 31/64; mean common prefix 67.2

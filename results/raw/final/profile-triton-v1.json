@@ -1,0 +1,54 @@
+{
+  "args": {
+    "model": "Qwen3-8B",
+    "device": "cuda",
+    "dtype": null,
+    "num_blocks": 20000,
+    "max_num_seqs": 256,
+    "max_num_tokens": 2048,
+    "max_blocks_per_seq": 128,
+    "no_split_mixed": false,
+    "prefill_attention": "sdpa",
+    "decode_attention": "triton",
+    "concurrency": 256,
+    "prompt_mean": 512,
+    "output_mean": 128,
+    "max_len": 1024,
+    "settle_steps": 300,
+    "timed_steps": 500,
+    "steps": 0,
+    "nvtx": false,
+    "quick": false,
+    "rung": "triton-v1",
+    "name": "profile-triton-v1",
+    "out": "results/raw/final"
+  },
+  "timed": {
+    "graphed": {
+      "steps": 50,
+      "time_s": 3.2104912446811795,
+      "mean_ms": 64.20982489362359,
+      "p50_ms": 64.06198814511299,
+      "p90_ms": 66.02207524701953,
+      "mean_batch": 256,
+      "mean_prefill": 0
+    },
+    "split": {
+      "steps": 450,
+      "time_s": 65.88439973443747,
+      "mean_ms": 146.4097771876388,
+      "p50_ms": 139.69320291653275,
+      "p90_ms": 216.7438049800694,
+      "mean_batch": 255.7511111111111,
+      "mean_prefill": 1014.7244444444444
+    }
+  },
+  "overall": {
+    "steps": 500,
+    "time_s": 69.09489097911865,
+    "tok_s": 1850.903853928207,
+    "decode_ms": 64.20982489362359,
+    "decode_batch": 256
+  },
+  "profiled": null
+}

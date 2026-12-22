@@ -1,0 +1,332 @@
+##### phase ladder (23:20:21)
+=== triton-v2: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-blocks-per-seq 128 --max-num-tokens 2048 --chunked-prefill --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode
+warmup: 54 decode buckets compiled and captured in 17 s
+--- feat-ours-prefix-on: have it already
+--- feat-ours-chunked-on: have it already
+--- sweep-triton-v2-8: have it already
+sweep-triton-v2-8: median TTFT by quarter 0.11 0.12 0.13 0.17 s; backlog 26 -> 37 over 358 arrivals -> keeps up
+--- sweep-triton-v2-10: 600 sharegpt requests at 10 req/s
+Qwen3-8B at http://127.0.0.1:8000: 600 sharegpt requests at 10.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 600, failed 0, in 67.7 s
+throughput: 8.86 req/s, 1174.0 output tok/s, 5278.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 271.3 | 193.5 | 1011.0 |
+| TPOT | 43.9 | 39.4 | 106.4 |
+| ITL | 40.6 | 16.7 | 287.5 |
+| E2E | 5606.0 | 4334.5 | 21603.8 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 8.86 | 1174.0 | 193.5, 1011.0 | 39.4, 106.4 |
+saved results/raw/final/sweep-triton-v2-10.json
+sweep-triton-v2-10: median TTFT by quarter 0.19 0.19 0.18 0.22 s; backlog 82 -> 70 over 434 arrivals -> keeps up
+--- sweep-triton-v2-12: 720 sharegpt requests at 12 req/s
+Qwen3-8B at http://127.0.0.1:8000: 720 sharegpt requests at 12.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 720, failed 0, in 69.9 s
+throughput: 10.31 req/s, 1370.4 output tok/s, 6136.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 160.6 | 124.3 | 701.6 |
+| TPOT | 33.1 | 31.0 | 73.9 |
+| ITL | 31.2 | 16.4 | 175.2 |
+| E2E | 4275.3 | 3211.1 | 18082.8 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 10.31 | 1370.4 | 124.3, 701.6 | 31.0, 73.9 |
+saved results/raw/final/sweep-triton-v2-12.json
+sweep-triton-v2-12: median TTFT by quarter 0.13 0.11 0.12 0.14 s; backlog 46 -> 78 over 532 arrivals -> keeps up
+--- sweep-triton-v2-16: 960 sharegpt requests at 16 req/s
+Qwen3-8B at http://127.0.0.1:8000: 960 sharegpt requests at 16.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 960, failed 0, in 86.2 s
+throughput: 11.13 req/s, 1473.2 output tok/s, 6683.0 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 2702.1 | 1168.5 | 10287.8 |
+| TPOT | 114.6 | 119.0 | 277.4 |
+| ITL | 104.5 | 69.0 | 371.8 |
+| E2E | 16404.3 | 14687.3 | 56275.0 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 11.13 | 1473.2 | 1168.5, 10287.8 | 119.0, 277.4 |
+saved results/raw/final/sweep-triton-v2-16.json
+sweep-triton-v2-16: median TTFT by quarter 0.14 0.16 2.23 8.19 s; backlog 71 -> 364 over 706 arrivals -> saturated
+saturated at 16 req/s
+engine: 9 running, 0 waiting, 2018.0 tok/s, 19468 free blocks, steps {'eager': 4, 'graphed': 4782, 'split': 1380}
+##### phase vllm-setup (23:24:42)
+vLLM already in /root/venv-vllm
+0.35.0
+##### phase vllm (23:24:46)
+=== vllm: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-model-len 4096 --max-num-seqs 256
+--- feat-vllm-prefix-on: 240 shared-prefix requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 240 shared-prefix requests at 4.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 240, failed 0, in 60.6 s
+throughput: 3.96 req/s, 537.5 output tok/s, 5129.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 31.2 | 29.4 | 42.4 |
+| TPOT | 6.9 | 6.9 | 7.2 |
+| ITL | 6.9 | 6.8 | 9.7 |
+| E2E | 956.5 | 732.0 | 4240.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 3.96 | 537.5 | 29.4, 42.4 | 6.9, 7.2 |
+saved results/raw/final/feat-vllm-prefix-on.json
+--- feat-vllm-chunked-on: 240 sharegpt requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 240 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 240, failed 0, in 59.2 s
+throughput: 4.06 req/s, 489.8 output tok/s, 2405.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 35.5 | 33.8 | 54.4 |
+| TPOT | 7.0 | 6.9 | 8.0 |
+| ITL | 6.9 | 6.7 | 13.8 |
+| E2E | 867.6 | 703.5 | 3548.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.06 | 489.8 | 33.8, 54.4 | 6.9, 8.0 |
+saved results/raw/final/feat-vllm-chunked-on.json
+--- sweep-vllm-24: 1440 sharegpt requests at 24 req/s
+Qwen3-8B at http://127.0.0.1:8000: 1440 sharegpt requests at 24.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 1440, failed 0, in 63.5 s
+throughput: 22.67 req/s, 2985.9 output tok/s, 13528.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 48.0 | 45.6 | 87.5 |
+| TPOT | 8.9 | 8.9 | 11.5 |
+| ITL | 8.9 | 7.8 | 23.0 |
+| E2E | 1210.7 | 905.3 | 5457.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 22.67 | 2985.9 | 45.6, 87.5 | 8.9, 11.5 |
+saved results/raw/final/sweep-vllm-24.json
+sweep-vllm-24: median TTFT by quarter 0.04 0.05 0.05 0.05 s; backlog 32 -> 23 over 1073 arrivals -> keeps up
+--- sweep-vllm-32: 1920 sharegpt requests at 32 req/s
+Qwen3-8B at http://127.0.0.1:8000: 1920 sharegpt requests at 32.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 1920, failed 0, in 63.3 s
+throughput: 30.31 req/s, 3950.0 output tok/s, 17826.1 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 63.1 | 58.8 | 128.0 |
+| TPOT | 10.8 | 10.7 | 14.7 |
+| ITL | 10.7 | 8.7 | 32.5 |
+| E2E | 1445.5 | 1096.7 | 6466.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 30.31 | 3950.0 | 58.8, 128.0 | 10.7, 14.7 |
+saved results/raw/final/sweep-vllm-32.json
+sweep-vllm-32: median TTFT by quarter 0.06 0.06 0.06 0.06 s; backlog 52 -> 45 over 1436 arrivals -> keeps up
+--- sweep-vllm-40: 2400 sharegpt requests at 40 req/s
+Qwen3-8B at http://127.0.0.1:8000: 2400 sharegpt requests at 40.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 2400, failed 0, in 64.0 s
+throughput: 37.49 req/s, 4904.8 output tok/s, 21992.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 74.0 | 68.4 | 153.0 |
+| TPOT | 13.0 | 13.0 | 17.9 |
+| ITL | 12.9 | 10.4 | 45.5 |
+| E2E | 1751.4 | 1324.5 | 7517.9 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 37.49 | 4904.8 | 68.4, 153.0 | 13.0, 17.9 |
+saved results/raw/final/sweep-vllm-40.json
+sweep-vllm-40: median TTFT by quarter 0.07 0.07 0.07 0.07 s; backlog 66 -> 48 over 1796 arrivals -> keeps up
+--- sweep-vllm-48: 2880 sharegpt requests at 48 req/s
+Qwen3-8B at http://127.0.0.1:8000: 2880 sharegpt requests at 48.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 2880, failed 0, in 74.7 s
+throughput: 38.58 req/s, 5040.4 output tok/s, 22655.0 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 2982.0 | 1105.4 | 14150.0 |
+| TPOT | 28.0 | 20.6 | 83.5 |
+| ITL | 23.1 | 10.7 | 199.9 |
+| E2E | 6170.6 | 4683.2 | 19506.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 38.58 | 5040.4 | 1105.4, 14150.0 | 20.6, 83.5 |
+saved results/raw/final/sweep-vllm-48.json
+sweep-vllm-48: median TTFT by quarter 0.10 0.13 3.01 6.41 s; backlog 125 -> 463 over 2144 arrivals -> saturated
+saturated at 48 req/s
+=== vllm-prefix-off: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-model-len 4096 --max-num-seqs 256 --no-enable-prefix-caching
+--- feat-vllm-prefix-off: 240 shared-prefix requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 240 shared-prefix requests at 4.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 240, failed 0, in 60.7 s
+throughput: 3.96 req/s, 536.8 output tok/s, 5123.0 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 53.1 | 48.4 | 118.7 |
+| TPOT | 7.7 | 7.6 | 9.1 |
+| ITL | 7.6 | 7.0 | 21.6 |
+| E2E | 1078.8 | 815.7 | 4763.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 3.96 | 536.8 | 48.4, 118.7 | 7.6, 9.1 |
+saved results/raw/final/feat-vllm-prefix-off.json
+=== vllm-chunked-off: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-model-len 4096 --max-num-seqs 256 --no-enable-chunked-prefill --max-num-batched-tokens 4096
+--- feat-vllm-chunked-off: 240 sharegpt requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 240 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 240, failed 0, in 59.2 s
+throughput: 4.06 req/s, 489.7 output tok/s, 2405.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 36.5 | 34.1 | 64.8 |
+| TPOT | 7.0 | 6.9 | 7.8 |
+| ITL | 7.0 | 6.7 | 15.3 |
+| E2E | 870.5 | 712.3 | 3544.0 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.06 | 489.7 | 34.1, 64.8 | 6.9, 7.8 |
+saved results/raw/final/feat-vllm-chunked-off.json
+##### phase features (23:37:01)
+=== prefix-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-blocks-per-seq 128 --max-num-tokens 2048 --chunked-prefill --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode --no-prefix-caching
+warmup: 54 decode buckets compiled and captured in 16 s
+--- feat-ours-prefix-off: 240 shared-prefix requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 240 shared-prefix requests at 4.0 req/s, mean prompt 128 after a 1024-token prefix and output 128 tokens
+
+completed 240, failed 0, in 62.1 s
+throughput: 3.87 req/s, 524.4 output tok/s, 5005.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 160.7 | 120.9 | 424.7 |
+| TPOT | 19.0 | 16.6 | 46.9 |
+| ITL | 18.0 | 10.7 | 145.2 |
+| E2E | 2580.5 | 1936.9 | 12179.9 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 3.87 | 524.4 | 120.9, 424.7 | 16.6, 46.9 |
+saved results/raw/final/feat-ours-prefix-off.json
+=== chunked-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 20000 --max-blocks-per-seq 128 --max-num-tokens 2048 --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode
+warmup: 54 decode buckets compiled and captured in 17 s
+--- feat-ours-chunked-off: 240 sharegpt requests at 4 req/s
+Qwen3-8B at http://127.0.0.1:8000: 240 sharegpt requests at 4.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 240, failed 0, in 60.0 s
+throughput: 4.00 req/s, 482.7 output tok/s, 2370.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 113.4 | 98.5 | 306.5 |
+| TPOT | 14.4 | 13.8 | 27.9 |
+| ITL | 14.2 | 10.1 | 91.8 |
+| E2E | 1807.2 | 1439.6 | 7305.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.00 | 482.7 | 98.5, 306.5 | 13.8, 27.9 |
+saved results/raw/final/feat-ours-chunked-off.json
+=== preempt-on: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 3000 --max-blocks-per-seq 128 --max-num-tokens 2048 --chunked-prefill --preemption --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode
+warmup: 54 decode buckets compiled and captured in 65 s
+--- feat-ours-preempt-on: 480 sharegpt requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 480 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 480, failed 0, in 68.3 s
+throughput: 7.03 req/s, 938.5 output tok/s, 4276.0 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 196.9 | 155.4 | 606.8 |
+| TPOT | 30.8 | 27.6 | 76.3 |
+| ITL | 28.9 | 14.1 | 210.2 |
+| E2E | 4022.2 | 3152.3 | 16139.8 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.03 | 938.5 | 155.4, 606.8 | 27.6, 76.3 |
+saved results/raw/final/feat-ours-preempt-on.json
+=== preempt-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --num-blocks 3000 --max-blocks-per-seq 128 --max-num-tokens 2048 --chunked-prefill --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode
+warmup: 54 decode buckets compiled and captured in 14 s
+--- feat-ours-preempt-off: 480 sharegpt requests at 8 req/s
+Qwen3-8B at http://127.0.0.1:8000: 480 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+
+completed 480, failed 0, in 69.2 s
+throughput: 6.93 req/s, 925.1 output tok/s, 4215.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 210.5 | 167.7 | 605.6 |
+| TPOT | 33.0 | 28.1 | 93.7 |
+| ITL | 31.2 | 14.8 | 241.0 |
+| E2E | 4336.5 | 3162.9 | 21213.9 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 6.93 | 925.1 | 167.7, 605.6 | 28.1, 93.7 |
+saved results/raw/final/feat-ours-preempt-off.json
+
+| Run | Workload | Rate (req/s) | Done | req/s | Output tok/s | TTFT p50, p99 (ms) | TPOT p50, p99 (ms) | ITL p99 (ms) |
+|---|---|---|---|---|---|---|---|---|
+| sweep-naive-0.15 | sharegpt | 0.15 | 30/30 | 0.16 | 17 | 568, 16937 | 33, 53 | 57 |
+| sweep-naive-0.2 | sharegpt | 0.2 | 30/30 | 0.20 | 22 | 897, 19439 | 32, 48 | 53 |
+| sweep-naive-0.3 | sharegpt | 0.3 | 30/30 | 0.27 | 28 | 3569, 24322 | 32, 35 | 40 |
+| sweep-naive-0.4 | sharegpt | 0.4 | 30/30 | 0.28 | 30 | 7949, 40597 | 32, 39 | 52 |
+| sweep-batching-0.5 | sharegpt | 0.5 | 30/30 | 0.46 | 49 | 92, 159 | 55, 84 | 108 |
+| sweep-batching-0.75 | sharegpt | 0.75 | 45/45 | 0.54 | 60 | 185, 298 | 101, 152 | 191 |
+| sweep-batched-decode-2 | sharegpt | 2.0 | 120/120 | 1.73 | 224 | 102, 175 | 45, 56 | 83 |
+| sweep-batched-decode-3 | sharegpt | 3.0 | 180/180 | 2.98 | 364 | 83, 194 | 37, 56 | 90 |
+| sweep-batched-decode-4 | sharegpt | 4.0 | 240/240 | 3.45 | 417 | 113, 219 | 58, 70 | 107 |
+| sweep-batched-decode-5 | sharegpt | 5.0 | 300/300 | 3.69 | 477 | 104, 205 | 49, 67 | 95 |
+| sweep-graphs-3 | sharegpt | 3.0 | 180/180 | 3.20 | 391 | 67, 182 | 16, 36 | 76 |
+| sweep-graphs-4 | sharegpt | 4.0 | 240/240 | 3.98 | 480 | 76, 192 | 18, 51 | 82 |
+| sweep-graphs-5 | sharegpt | 5.0 | 300/300 | 4.45 | 576 | 73, 166 | 23, 54 | 77 |
+| sweep-graphs-6 | sharegpt | 6.0 | 360/360 | 5.23 | 691 | 89, 197 | 35, 63 | 103 |
+| sweep-graphs-8 | sharegpt | 8.0 | 480/480 | 5.80 | 774 | 144, 597 | 65, 148 | 244 |
+| sweep-split-3 | sharegpt | 3.0 | 180/180 | 3.20 | 391 | 78, 190 | 16, 35 | 77 |
+| sweep-split-4 | sharegpt | 4.0 | 240/240 | 3.97 | 479 | 77, 155 | 19, 44 | 76 |
+| sweep-split-5 | sharegpt | 5.0 | 300/300 | 4.37 | 565 | 94, 209 | 32, 64 | 106 |
+| sweep-split-6 | sharegpt | 6.0 | 360/360 | 5.07 | 670 | 120, 236 | 56, 69 | 110 |
+| sweep-split-8 | sharegpt | 8.0 | 480/480 | 5.78 | 771 | 205, 460 | 106, 138 | 199 |
+| sweep-sdpa-4 | sharegpt | 4.0 | 240/240 | 3.93 | 474 | 137, 350 | 26, 90 | 171 |
+| sweep-sdpa-5 | sharegpt | 5.0 | 300/300 | 4.33 | 560 | 149, 409 | 44, 94 | 171 |
+| sweep-sdpa-6 | sharegpt | 6.0 | 360/360 | 4.97 | 656 | 126, 361 | 56, 80 | 174 |
+| sweep-sdpa-8 | sharegpt | 8.0 | 480/480 | 5.26 | 702 | 230, 1309 | 111, 303 | 474 |
+| sweep-triton-v1-6 | sharegpt | 6.0 | 360/360 | 5.17 | 683 | 159, 647 | 42, 85 | 204 |
+| sweep-triton-v1-8 | sharegpt | 8.0 | 480/480 | 6.11 | 815 | 180, 427 | 52, 107 | 205 |
+| sweep-batching-1 | sharegpt | 1.0 | 60/60 | 0.65 | 76 | 191, 379 | 132, 172 | 207 |
+| sweep-batching-1.5 | sharegpt | 1.5 | 90/90 | 0.73 | 91 | 327, 712 | 233, 348 | 401 |
+| sweep-batching-2 | sharegpt | 2.0 | 120/120 | 0.75 | 97 | 517, 1355 | 416, 584 | 705 |
+| sweep-batching-3 | sharegpt | 3.0 | 180/180 | 0.86 | 105 | 945, 4047 | 744, 1121 | 1598 |
+| sweep-batched-decode-6 | sharegpt | 6.0 | 360/360 | 4.39 | 580 | 149, 270 | 73, 88 | 141 |
+| sweep-batched-decode-8 | sharegpt | 8.0 | 480/480 | 4.54 | 606 | 197, 696 | 109, 194 | 285 |
+| sweep-batched-decode-10 | sharegpt | 10.0 | 600/600 | 4.99 | 662 | 253, 940 | 160, 308 | 401 |
+| sweep-graphs-10 | sharegpt | 10.0 | 600/600 | 5.56 | 737 | 515, 9291 | 233, 348 | 413 |
+| sweep-split-10 | sharegpt | 10.0 | 600/600 | 6.02 | 798 | 422, 3431 | 202, 277 | 334 |
+| sweep-triton-v1-10 | sharegpt | 10.0 | 600/600 | 7.29 | 966 | 296, 1189 | 108, 201 | 360 |
+| sweep-triton-v1-12 | sharegpt | 12.0 | 720/720 | 8.18 | 1087 | 208, 1238 | 82, 201 | 386 |
+| feat-ours-prefix-on | shared-prefix (1024) | 4.0 | 240/240 | 3.89 | 528 | 99, 238 | 14, 28 | 91 |
+| feat-ours-chunked-on | sharegpt | 4.0 | 240/240 | 3.99 | 482 | 101, 274 | 14, 27 | 96 |
+| sweep-triton-v2-8 | sharegpt | 8.0 | 480/480 | 7.08 | 944 | 128, 350 | 23, 80 | 168 |
+| sweep-triton-v2-10 | sharegpt | 10.0 | 600/600 | 8.86 | 1174 | 194, 1011 | 39, 106 | 287 |
+| sweep-triton-v2-12 | sharegpt | 12.0 | 720/720 | 10.31 | 1370 | 124, 702 | 31, 74 | 175 |
+| sweep-triton-v2-16 | sharegpt | 16.0 | 960/960 | 11.13 | 1473 | 1168, 10288 | 119, 277 | 372 |
+| feat-vllm-prefix-on | shared-prefix (1024) | 4.0 | 240/240 | 3.96 | 537 | 29, 42 | 7, 7 | 10 |
+| feat-vllm-chunked-on | sharegpt | 4.0 | 240/240 | 4.06 | 490 | 34, 54 | 7, 8 | 14 |
+| sweep-vllm-24 | sharegpt | 24.0 | 1440/1440 | 22.67 | 2986 | 46, 88 | 9, 12 | 23 |
+| sweep-vllm-32 | sharegpt | 32.0 | 1920/1920 | 30.31 | 3950 | 59, 128 | 11, 15 | 32 |
+| sweep-vllm-40 | sharegpt | 40.0 | 2400/2400 | 37.49 | 4905 | 68, 153 | 13, 18 | 46 |
+| sweep-vllm-48 | sharegpt | 48.0 | 2880/2880 | 38.58 | 5040 | 1105, 14150 | 21, 84 | 200 |
+| feat-vllm-prefix-off | shared-prefix (1024) | 4.0 | 240/240 | 3.96 | 537 | 48, 119 | 8, 9 | 22 |
+| feat-vllm-chunked-off | sharegpt | 4.0 | 240/240 | 4.06 | 490 | 34, 65 | 7, 8 | 15 |
+| feat-ours-prefix-off | shared-prefix (1024) | 4.0 | 240/240 | 3.87 | 524 | 121, 425 | 17, 47 | 145 |
+| feat-ours-chunked-off | sharegpt | 4.0 | 240/240 | 4.00 | 483 | 98, 306 | 14, 28 | 92 |
+| feat-ours-preempt-on | sharegpt | 8.0 | 480/480 | 7.03 | 938 | 155, 607 | 28, 76 | 210 |
+| feat-ours-preempt-off | sharegpt | 8.0 | 480/480 | 6.93 | 925 | 168, 606 | 28, 94 | 241 |
+final run done: rsync results/ back to the M1, then STOP THE POD

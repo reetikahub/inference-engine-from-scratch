@@ -39,6 +39,7 @@ from engine.engine import Engine                                              # 
 import engine.model as model_module                                           # noqa: E402
 from engine.model import load                                                 # noqa: E402
 from experiments.common import DTYPES, ROOT, default_device, sync             # noqa: E402
+from experiments import ladder                                                # noqa: E402
 
 LAUNCHES = ("cudaLaunchKernel", "cuLaunchKernel", "cudaLaunchKernelExC", "cuLaunchKernelEx", "cudaGraphLaunch")
 # (object attribute holder, method name, label): each becomes a labelled range in the profile
@@ -129,7 +130,14 @@ def summarize_timed(rows):
               f"{s['mean_prefill']:16.0f}")
     decoded = sum(r[1] for r in rows)       # one token per sequence per step (a prefill's last chunk included)
     print(f"{len(rows)} steps in {total:.1f} s: {len(rows) / total:.1f} steps/s, ~{decoded / total:.0f} tok/s")
-    return summary
+    pure = [r for r in rows if r[2] == 0]   # steps with no prefill tokens: pure decode, whatever path ran them
+    overall = {"steps": len(rows), "time_s": total, "tok_s": decoded / total,
+               "decode_ms": statistics.mean(r[3] for r in pure) * 1e3 if pure else None,
+               "decode_batch": statistics.mean(r[1] for r in pure) if pure else None}
+    if pure:
+        print(f"pure-decode steps: {len(pure)}, mean {overall['decode_ms']:.1f} ms at mean batch "
+              f"{overall['decode_batch']:.0f}")
+    return summary, overall
 
 
 def run_profiled(load, steps, device, gpu, trace):
@@ -195,6 +203,8 @@ def main():
     ap.add_argument("--steps", type=int, default=20, help="steps under the profiler (0: skip it)")
     ap.add_argument("--nvtx", action="store_true", help="also mark the phases as NVTX ranges (Nsight Systems)")
     ap.add_argument("--quick", action="store_true", help="M1 dry run: 0.6B, small engine, few steps")
+    ap.add_argument("--rung", default=None, help="a rung of experiments/ladder.py: overrides the attention, "
+                    "split and compile settings (and max-num-seqs for the naive rung)")
     ap.add_argument("--name", default=None, help="name of the trace and JSON (default: from the settings)")
     ap.add_argument("--out", default=None, help="folder for the JSON summary and the trace (default traces/)")
     args = ap.parse_args()
@@ -206,15 +216,25 @@ def main():
 
     model_module.DECODE_ATTENTION = args.decode_attention
     model_module.PREFILL_SDPA = args.prefill_attention == "sdpa"
+    compile_decode = True
+    if args.rung:
+        rung = ladder.apply(args.rung, max_num_seqs=args.max_num_seqs)     # sets both switches
+        args.decode_attention = ladder.RUNGS[args.rung].decode_attention
+        args.prefill_attention = ladder.RUNGS[args.rung].prefill_attention
+        args.max_num_seqs, compile_decode = rung["max_num_seqs"], rung["compile_decode"]
+        args.no_split_mixed = not rung["split_mixed"]
+        if args.decode_attention.startswith("triton") and not args.device.startswith("cuda"):
+            print(f"(no CUDA: rung {args.rung} runs part A's PyTorch version instead of Triton)")
+            args.decode_attention = model_module.DECODE_ATTENTION = "online"
     path = Path(args.model) if Path(args.model).exists() else ROOT / "weights" / args.model
     dtype = DTYPES[args.dtype or ("bf16" if args.device.startswith("cuda") else "fp32")]
     gpu = args.device.startswith("cuda")
     model = load(path, dtype, args.device)
     engine = Engine(model, args.num_blocks, max_num_seqs=args.max_num_seqs, max_num_tokens=args.max_num_tokens,
-                    chunked_prefill=True, compile_decode=True, max_blocks_per_seq=args.max_blocks_per_seq,
+                    chunked_prefill=True, compile_decode=compile_decode, max_blocks_per_seq=args.max_blocks_per_seq,
                     split_mixed=not args.no_split_mixed)
     start = time.perf_counter()
-    buckets = engine.warmup()
+    buckets = engine.warmup() if compile_decode else 0
     sync(engine.device)
     print(f"{path.name} {dtype} on {torch.cuda.get_device_name() if gpu else args.device}: max {args.max_num_seqs} "
           f"seqs, {args.max_num_tokens}-token budget, split {'off' if args.no_split_mixed else 'on'}, "
@@ -225,9 +245,9 @@ def main():
     for _ in range(args.settle_steps):
         traffic.step()
     print(f"\n== step times, no profiler ({args.timed_steps} steps)")
-    timed = summarize_timed(run_timed(traffic, args.timed_steps, args.device))
+    timed, overall = summarize_timed(run_timed(traffic, args.timed_steps, args.device))
 
-    name = args.name or (f"engine-{path.name}-s{args.max_num_seqs}-t{args.max_num_tokens}-"
+    name = args.name or (f"rung-{args.rung}" if args.rung else None) or (f"engine-{path.name}-s{args.max_num_seqs}-t{args.max_num_tokens}-"
                          f"{'nosplit' if args.no_split_mixed else 'split'}-{args.decode_attention}")
     out = Path(args.out) if args.out else ROOT / "traces"
     profiled = None
@@ -235,7 +255,8 @@ def main():
         print(f"\n== torch.profiler ({args.steps} steps)")
         profiled = run_profiled(traffic, args.steps, args.device, gpu, out / "traces" / f"{name}.json")
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{name}.json").write_text(json.dumps({"args": vars(args), "timed": timed, "profiled": profiled},
+    (out / f"{name}.json").write_text(json.dumps({"args": vars(args), "timed": timed, "overall": overall,
+                                                  "profiled": profiled},
                                                  indent=2))
     print(f"summary: {out / f'{name}.json'}")
 

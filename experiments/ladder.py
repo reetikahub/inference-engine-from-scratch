@@ -12,6 +12,7 @@ blocks); only what's listed changes. Scheduler features get their own section in
     flags = server_flags("v2")                # the same rung as engine.server command-line flags
 
     uv run python experiments/ladder.py       # print the table of rungs
+    uv run python experiments/ladder.py --flags sdpa [8]      # one rung's server flags (scripts/final.sh)
 """
 import sys
 from dataclasses import dataclass
@@ -62,10 +63,11 @@ def apply(name, max_num_seqs=None):
     return {"max_num_seqs": seqs, "compile_decode": rung.compile_decode, "split_mixed": rung.split_mixed}
 
 
-def server_flags(name):
-    """engine.server flags for rung `name` (scheduler settings come from the caller)."""
+def server_flags(name, max_num_seqs=None):
+    """engine.server flags for rung `name` (scheduler settings come from the caller). max_num_seqs as in apply()."""
     rung = RUNGS[name]
-    flags = ["--max-num-seqs", str(rung.max_num_seqs), "--decode-attention", rung.decode_attention,
+    seqs = rung.max_num_seqs if name == "naive" or max_num_seqs is None else max_num_seqs
+    flags = ["--max-num-seqs", str(seqs), "--decode-attention", rung.decode_attention,
              "--prefill-attention", rung.prefill_attention]
     if rung.compile_decode:
         flags.append("--compile-decode")
@@ -75,6 +77,12 @@ def server_flags(name):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--flags":           # scripts: ladder.py --flags NAME [MAX_NUM_SEQS]
+        print(" ".join(server_flags(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else None)))
+        sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] == "--names":
+        print(" ".join(RUNGS))
+        sys.exit(0)
     for i, (name, rung) in enumerate(RUNGS.items(), 1):
         print(f"{i}. {name:15} {rung.title}: {rung.change}")
         print(f"   {' '.join(server_flags(name))}")
