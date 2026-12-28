@@ -15,6 +15,10 @@ They talk through two queues:
 
 A client that disconnects mid-stream is aborted: its sequence leaves the scheduler and its blocks are freed.
 
+GET /stats returns counters since startup, for the scheduler benchmarks (the client diffs two readings): steps run,
+the sum of sequences per step, prompt tokens of finished requests and how many of them came from the prefix cache,
+and preemptions. vLLM's equivalents are in its Prometheus /metrics.
+
 With --compile-decode the engine thread first runs Engine.warmup() (compile, then one CUDA graph per bucket; see
 engine/engine.py). It must be that thread: CUDA-graph trees are per thread. /health answers 503 until it's done.
 
@@ -61,16 +65,19 @@ class AsyncEngine:
         self.inbox = queue.Queue()
         self.active = {}        # request id -> [seq, tokens sent so far, outbox, loop]; engine thread only
         self.ready = threading.Event()              # set once warmup is done (at once without compile_decode)
+        self.stats = {"steps": 0, "seqs_per_step_sum": 0, "prompt_tokens": 0, "cached_prompt_tokens": 0,
+                      "finished": 0}                # written by the engine thread only; ints, read by /stats
         self.thread = threading.Thread(target=self._run, name="engine", daemon=True)
         self.thread.start()
 
     # ---- called from the event loop ----
 
-    def submit(self, rid, prompt_ids, max_tokens, temperature, top_p, ignore_eos=False):
+    def submit(self, rid, prompt_ids, max_tokens, temperature, top_p, ignore_eos=False, stop_after=0):
         """Queue a request. Returns its outbox. The first item is "ok" once the engine has accepted the request, or
         a ValueError if it never can; then (new_token_ids, finish_reason) items until finish_reason isn't None."""
         outbox = asyncio.Queue()
-        self.inbox.put(("add", rid, (prompt_ids, max_tokens, temperature, top_p, ignore_eos), outbox, asyncio.get_running_loop()))
+        self.inbox.put(("add", rid, (prompt_ids, max_tokens, temperature, top_p, ignore_eos, stop_after), outbox,
+                        asyncio.get_running_loop()))
         return outbox
 
     def abort(self, rid):
@@ -103,6 +110,8 @@ class AsyncEngine:
                 self.active.clear()
                 print(f"engine step failed: {e!r}", flush=True)
                 continue
+            self.stats["steps"] += 1
+            self.stats["seqs_per_step_sum"] += getattr(self.engine, "last_batch_size", 0)
             tokens_since += self._publish()
             now = time.perf_counter()
             if now - last_log >= self.LOG_EVERY:
@@ -151,6 +160,9 @@ class AsyncEngine:
                 sent += len(new)
             if seq.finish_reason:
                 del self.active[rid]
+                self.stats["finished"] += 1
+                self.stats["prompt_tokens"] += len(seq.prompt)
+                self.stats["cached_prompt_tokens"] += min(seq.cached_prompt_tokens, len(seq.prompt))
         return sent
 
     @staticmethod
@@ -190,6 +202,7 @@ class CompletionRequest(BaseModel):
     stream: bool = False
     stream_options: dict | None = None  # {"include_usage": true} adds a final chunk with token counts
     ignore_eos: bool = False            # benchmarks: generate exactly max_tokens (vLLM and SGLang accept it too)
+    stop_after_tokens: int | None = None    # benchmarks (this server only): stop after n tokens, reserve max_tokens
 
 
 def error(message, status=400):
@@ -226,6 +239,10 @@ def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, bl
             return JSONResponse({"status": "warming up"}, status_code=503)
         return {"status": "ok"}
 
+    @app.get("/stats")
+    async def stats():
+        return {**engine.stats, "num_preemptions": engine.engine.scheduler.num_preemptions}
+
     @app.get("/v1/models")
     async def models():
         return {"object": "list", "data": [{"id": model_name, "object": "model", "owned_by": "inference-engine"}]}
@@ -236,7 +253,8 @@ def create_app(model_path, device="cpu", dtype=torch.float32, num_blocks=512, bl
         if not prompt_ids:
             return error("prompt is empty")
         rid, created = f"cmpl-{uuid.uuid4().hex}", int(time.time())
-        outbox = engine.submit(rid, prompt_ids, req.max_tokens, req.temperature, req.top_p, req.ignore_eos)
+        outbox = engine.submit(rid, prompt_ids, req.max_tokens, req.temperature, req.top_p, req.ignore_eos,
+                               req.stop_after_tokens or 0)
         accepted = await outbox.get()
         if isinstance(accepted, Exception):
             return error(str(accepted))

@@ -169,8 +169,9 @@ class Engine:
             self.compiled = (torch.compile(model, mode="reduce-overhead") if self.cuda
                              else torch.compile(model, backend="aot_eager"))
 
-    def add_request(self, prompt, max_tokens, temperature=0.0, top_p=1.0, ignore_eos=False):
-        seq = Sequence(self.next_id, list(prompt), max_tokens, temperature, top_p, ignore_eos=ignore_eos)
+    def add_request(self, prompt, max_tokens, temperature=0.0, top_p=1.0, ignore_eos=False, stop_after=0):
+        seq = Sequence(self.next_id, list(prompt), max_tokens, temperature, top_p, ignore_eos=ignore_eos,
+                       stop_after=stop_after or 0)
         self.next_id += 1
         self.scheduler.add(seq)
         return seq

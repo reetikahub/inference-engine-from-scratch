@@ -5,6 +5,7 @@
     - the plumbing (workload, Poisson sending, streaming client), run against the real server.
 """
 import asyncio
+import math
 
 import httpx
 import pytest
@@ -156,3 +157,45 @@ def test_errors_are_recorded_not_raised(server):
     bad, gone = asyncio.run(go())
     assert bad.error.startswith("HTTP 400")
     assert gone.error and gone.end is None
+
+
+def test_mixed_workload():
+    from engine.bench import make_mixed_workload
+    w = make_mixed_workload(400, prompt_mean=64, output_mean=16, long_frac=0.25, long_len=500, seed=0, max_len=256)
+    longs = [p for p, _, cls in w if cls == "long"]
+    assert all(len(p) == 500 for p in longs) and 70 < len(longs) < 130
+    assert all(len(p) <= 256 for p, _, cls in w if cls == "chat")
+
+
+def test_conversations_and_reservation():
+    from engine.bench import make_conversations, with_reservation
+    convs = make_conversations(5, turns=3, first_mean=64, msg_mean=16, output_mean=8, seed=0, max_len=128)
+    assert len(convs) == 5 and all(len(c) == 3 for c in convs)
+    for user, out_len, reply in (t for c in convs for t in c):
+        assert len(reply) == out_len and 4 <= len(user) <= 128
+    w = with_reservation([([1, 2, 3], 5, "chat")], 100)
+    assert w == [([1, 2, 3], 100, "chat", {"stop_after_tokens": 5})]
+
+
+@needs_weights
+def test_multiturn_reuses_the_prefix_and_stats_count_it(server):
+    from engine.bench import make_conversations, run_conversations, server_stats, stats_diff
+    _, url = server
+    convs = make_conversations(2, turns=3, first_mean=40, msg_mean=8, output_mean=4, seed=1, max_len=64)
+    before = asyncio.run(server_stats(url))
+    results, _ = asyncio.run(run_conversations(url, "Qwen3-0.6B", convs, rate=20.0, think_time=0.0))
+    stats = stats_diff(before, asyncio.run(server_stats(url)))
+    assert all(r.error is None for r in results)
+    assert [r.cls for r in results[:3]] == ["turn1", "turn2", "turn3"]
+    # turn k's prompt = turn k-1's prompt + its synthetic reply + a new message: strictly growing
+    assert results[0].prompt_tokens < results[1].prompt_tokens < results[2].prompt_tokens
+    assert stats["finished"] == 6 and stats["prompt_tokens"] == sum(r.prompt_tokens for r in results)
+    assert stats["cached_prompt_tokens"] > 0           # later turns found earlier turns' blocks
+
+
+@needs_weights
+def test_reservation_stops_early(server):
+    _, url = server
+    with_reservation_items = [([1000, 1001, 1002], 50, "chat", {"stop_after_tokens": 3})]
+    results, _ = asyncio.run(run(url, "Qwen3-0.6B", with_reservation_items, rate=math.inf))
+    assert results[0].error is None and results[0].output_tokens == 3 and results[0].max_tokens == 50

@@ -112,6 +112,8 @@ class Sequence:
     finish_reason: str = None       # "stop" (a stop token) or "length" (max_tokens)
     ignore_eos: bool = False        # benchmarks: always generate exactly max_tokens
     cached_prompt_tokens: int = 0   # prompt tokens found in the prefix cache at admission (not recomputed)
+    stop_after: int = 0             # benchmarks: finish ("stop") after this many outputs, while max_tokens is still
+                                    # what admission reserves. Stands in for a stop token at a known position.
     num_scheduled: int = 0          # tokens it runs in the current step (set by schedule(); <= num_new)
 
     @property
@@ -281,6 +283,9 @@ class Scheduler:
             
             seq.output.append(token)
             if token in self.eos_token_ids and not seq.ignore_eos:
+                seq.finish_reason = "stop"
+
+            elif seq.stop_after and len(seq.output) >= seq.stop_after:
                 seq.finish_reason = "stop"
 
             elif len(seq.output) >= seq.max_tokens:

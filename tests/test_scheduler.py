@@ -609,3 +609,18 @@ def test_random_workload_with_preemption(chunked, prefix_caching):
     for s in seqs:
         assert s.status == Status.FINISHED
         assert s.output == [10 + len(s.prompt) + i for i in range(s.max_tokens)]
+
+
+# ---- stop_after (benchmarks): finish early while admission still reserves max_tokens
+
+def test_stop_after_finishes_early_but_reserves_max_tokens():
+    bm, sched = make(num_blocks=8, block_size=4)
+    seq = request(0, prompt_len=4, max_tokens=20)       # worst case 24 tokens = 6 of the 8 blocks
+    seq.stop_after = 3
+    sched.add(seq)
+    sched.add(request(1, prompt_len=4, max_tokens=8))   # 3 more blocks: doesn't fit next to the reservation
+    batch, _ = run_step(sched)
+    assert [s.seq_id for s, _ in batch] == [0]
+    for _ in range(2):
+        _, finished = run_step(sched)
+    assert finished == [seq] and seq.finish_reason == "stop" and len(seq.output) == 3
