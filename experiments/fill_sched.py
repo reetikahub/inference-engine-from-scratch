@@ -10,7 +10,10 @@ Definitions:
                = prompt tokens found in the prefix cache / all prompt tokens, from the server's counters (ours:
                /stats; vLLM: its prefix_cache_hits / prefix_cache_queries). Capacity in conversations/s: the
                highest rate whose queue didn't grow, below the first that saturated (experiments/saturation.py)
-    chunked    p99 ITL of the chat requests (the stall a chat user sees), p99 TTFT of chat and of long prompts
+    chunked    for the chat requests: each request's worst gap between tokens (the longest pause its user sees),
+               p90 across requests (stall_p90), and the p99 ITL of all their gaps pooled. p99 alone misleads here:
+               chunking turns a few long stalls into more, shorter ones, which can raise p99 while the worst
+               pause falls. Plus p99 TTFT of chat and of long prompts, and mean tokens per step
     preempt    sequences per step (mean), preemptions, output tok/s and p99 TTFT, from the run and /stats
 A value that's missing from the results stays TBD, so a partial run still renders.
 """
@@ -63,6 +66,24 @@ def cls_stat(run, cls, metric, q="p99"):
     return ms(run["by_class"][cls][metric][q])
 
 
+def worst_pause_p90(run):
+    """p90 over chat requests of each request's longest gap between streamed chunks, in ms."""
+    import numpy as np
+    if not run:
+        return None
+    worst = [max(b - a for a, b in zip(r["chunk_times"], r["chunk_times"][1:])) for r in run["requests"]
+             if r["error"] is None and r["cls"] == "chat" and len(r["chunk_times"]) > 1]
+    return float(np.percentile(worst, 90)) * 1e3 if worst else None
+
+
+def tokens_per_step(run):
+    s = (run or {}).get("server_stats") or {}
+    if s.get("steps"):
+        return s.get("tokens_per_step_sum", 0) / s["steps"] if "tokens_per_step_sum" in s else None
+    n = s.get("vllm:iteration_tokens_total_count")
+    return s["vllm:iteration_tokens_total_sum"] / n if n else None
+
+
 def collect(out):
     v = {"prefix": {}, "chunked": {}, "preempt": {}}
     p = v["prefix"]
@@ -91,6 +112,8 @@ def collect(out):
         for side in ("on", "off"):
             run = load(out / f"feat-chunked-{engine}-{side}.json")
             c[f"itl_p99_{side}_{suffix}"] = cls_stat(run, "chat", "itl")
+            c[f"stall_p90_{side}_{suffix}"] = worst_pause_p90(run)
+            c[f"tok_per_step_{side}_{engine}"] = tokens_per_step(run)
             c[f"ttft_long_{side}_{suffix}"] = cls_stat(run, "long", "ttft")
             c[f"ttft_chat_{side}_{suffix}"] = cls_stat(run, "chat", "ttft")
             if engine == "ours" and side == "on" and run:
