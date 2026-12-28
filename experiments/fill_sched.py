@@ -46,8 +46,10 @@ def hit_pct(run):
     s = run.get("server_stats") or {}
     if "prompt_tokens" in s:                            # ours
         return 100 * s["cached_prompt_tokens"] / s["prompt_tokens"] if s["prompt_tokens"] else None
-    hits = sum(v for k, v in s.items() if "prefix_cache_hits" in k)
-    queries = sum(v for k, v in s.items() if "prefix_cache_queries" in k)
+    hits = s.get("vllm:prefix_cache_hits_total")            # names from vLLM 0.35.0's /metrics (not the
+    queries = s.get("vllm:prefix_cache_queries_total")      # external_prefix_cache_* ones, for a KV connector)
+    if hits is None:
+        return None
     return 100 * hits / queries if queries else None
 
 
