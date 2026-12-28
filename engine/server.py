@@ -16,7 +16,7 @@ They talk through two queues:
 A client that disconnects mid-stream is aborted: its sequence leaves the scheduler and its blocks are freed.
 
 GET /stats returns counters since startup, for the scheduler benchmarks (the client diffs two readings): steps run,
-the sum of sequences per step, prompt tokens of finished requests and how many of them came from the prefix cache,
+the sums of sequences and of tokens (prefill + decode) per step, prompt tokens of finished requests and how many of them came from the prefix cache,
 and preemptions. vLLM's equivalents are in its Prometheus /metrics.
 
 With --compile-decode the engine thread first runs Engine.warmup() (compile, then one CUDA graph per bucket; see
@@ -65,8 +65,8 @@ class AsyncEngine:
         self.inbox = queue.Queue()
         self.active = {}        # request id -> [seq, tokens sent so far, outbox, loop]; engine thread only
         self.ready = threading.Event()              # set once warmup is done (at once without compile_decode)
-        self.stats = {"steps": 0, "seqs_per_step_sum": 0, "prompt_tokens": 0, "cached_prompt_tokens": 0,
-                      "finished": 0}                # written by the engine thread only; ints, read by /stats
+        self.stats = {"steps": 0, "seqs_per_step_sum": 0, "tokens_per_step_sum": 0, "prompt_tokens": 0,
+                      "cached_prompt_tokens": 0, "finished": 0}                # written by the engine thread only; ints, read by /stats
         self.thread = threading.Thread(target=self._run, name="engine", daemon=True)
         self.thread.start()
 
@@ -112,6 +112,7 @@ class AsyncEngine:
                 continue
             self.stats["steps"] += 1
             self.stats["seqs_per_step_sum"] += getattr(self.engine, "last_batch_size", 0)
+            self.stats["tokens_per_step_sum"] += getattr(self.engine, "last_batch_tokens", 0)
             tokens_since += self._publish()
             now = time.perf_counter()
             if now - last_log >= self.LOG_EVERY:

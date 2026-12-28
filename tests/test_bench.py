@@ -199,3 +199,22 @@ def test_reservation_stops_early(server):
     with_reservation_items = [([1000, 1001, 1002], 50, "chat", {"stop_after_tokens": 3})]
     results, _ = asyncio.run(run(url, "Qwen3-0.6B", with_reservation_items, rate=math.inf))
     assert results[0].error is None and results[0].output_tokens == 3 and results[0].max_tokens == 50
+
+
+def test_parse_metrics_keeps_histogram_sum_and_count_only():
+    from engine.bench import parse_metrics
+    text = """# HELP vllm:iteration_tokens_total Tokens per engine step
+vllm:iteration_tokens_total_bucket{le="1.0",model_name="m"} 3.0
+vllm:iteration_tokens_total_bucket{le="+Inf",model_name="m"} 10.0
+vllm:iteration_tokens_total_sum{model_name="m"} 2500.0
+vllm:iteration_tokens_total_count{model_name="m"} 10.0
+vllm:iteration_tokens_total_created{model_name="m"} 1.7e9
+vllm:prefix_cache_queries_total{model_name="m"} 400.0
+vllm:prefix_cache_hits_total{model_name="m"} 100.0
+vllm:request_success_total{finished_reason="length",model_name="m"} 5.0
+vllm:request_success_total{finished_reason="stop",model_name="m"} 2.0
+"""
+    s = parse_metrics(text)
+    assert s == {"vllm:iteration_tokens_total_sum": 2500.0, "vllm:iteration_tokens_total_count": 10.0,
+                 "vllm:prefix_cache_queries_total": 400.0, "vllm:prefix_cache_hits_total": 100.0,
+                 "vllm:request_success_total": 7.0}

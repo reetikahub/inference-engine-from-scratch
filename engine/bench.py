@@ -38,6 +38,7 @@ import math
 import random
 import time
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 import numpy as np
 
 import httpx
@@ -215,8 +216,29 @@ async def run_conversations(url, model, convs, rate, think_time, seed=0, extra=N
     return results, duration
 
 
-async def server_stats(url):
-    """The server's counters: our /stats (JSON), else vLLM's Prometheus /metrics (summed over label sets)."""
+def parse_metrics(text):
+    """vLLM's Prometheus text -> {name: value}, summed over label sets (e.g. per model, per finish reason).
+
+    Histograms keep only their _sum and _count: _bucket lines are cumulative counts per upper bound (le), so a sum
+    over buckets means nothing. *_created lines (creation timestamps) are dropped too. So the step-size histogram
+    gives vllm:iteration_tokens_total_sum / _count = mean tokens per engine step (names checked against the
+    server's own dump, which the client saves next to its JSON)."""
+    stats = {}
+    for line in text.splitlines():
+        if not line.startswith("vllm:"):
+            continue
+        name, _, value = line.rpartition(" ")
+        name = name.split("{")[0]
+        if name.endswith("_bucket") or name.endswith("_created"):
+            continue
+        with contextlib.suppress(ValueError):
+            stats[name] = stats.get(name, 0.0) + float(value)
+    return stats
+
+
+async def server_stats(url, raw_path=None):
+    """The server's counters: our /stats (JSON), else vLLM's Prometheus /metrics (see parse_metrics). With
+    raw_path, vLLM's raw /metrics text is also written there."""
     async with httpx.AsyncClient(timeout=10) as client:
         try:
             resp = await client.get(f"{url}/stats")
@@ -228,15 +250,10 @@ async def server_stats(url):
             resp = await client.get(f"{url}/metrics")
         except Exception:
             return {}
-    stats = {}
-    for line in resp.text.splitlines():
-        if not line.startswith("vllm:"):
-            continue
-        name, _, value = line.rpartition(" ")
-        name = name.split("{")[0]
-        with contextlib.suppress(ValueError):
-            stats[name] = stats.get(name, 0.0) + float(value)
-    return stats
+    if raw_path:
+        with contextlib.suppress(OSError):
+            Path(raw_path).write_text(resp.text)
+    return parse_metrics(resp.text)
 
 
 def stats_diff(before, after):
@@ -344,7 +361,7 @@ def main():
     args = ap.parse_args()
 
     model = args.model or httpx.get(f"{args.url}/v1/models").json()["data"][0]["id"]
-    before = asyncio.run(server_stats(args.url))
+    before = asyncio.run(server_stats(args.url, args.out and args.out.removesuffix(".json") + ".metrics-before.txt"))
     if args.workload == "multiturn":
         convs = make_conversations(args.num_requests, args.turns, args.prompt_mean, args.msg_mean, args.output_mean,
                                    args.seed, max_len=args.max_len)
@@ -387,7 +404,8 @@ def main():
 def finish(args, model, results, duration, before):
     summary = summarize(results, duration)
     by_class = summarize_by_class(results, duration)
-    stats = stats_diff(before, asyncio.run(server_stats(args.url)))
+    stats = stats_diff(before, asyncio.run(server_stats(
+        args.url, args.out and args.out.removesuffix(".json") + ".metrics-after.txt")))
     print_summary(summary)
     if len(by_class) > 1:
         for cls, s in by_class.items():
@@ -395,8 +413,8 @@ def finish(args, model, results, duration, before):
             print(f"  {cls:>6}: {s['completed']} done, TTFT p50 {ms(s['ttft']['p50'])} p99 {ms(s['ttft']['p99'])} ms, "
                   f"ITL p99 {ms(s['itl']['p99'])} ms")
     if stats:
-        keys = [k for k in stats if "prefix" in k or "preempt" in k or k in
-                ("steps", "seqs_per_step_sum", "prompt_tokens", "cached_prompt_tokens")]
+        keys = [k for k in stats if "prefix" in k or "preempt" in k or "iteration_tokens" in k or k in
+                ("steps", "seqs_per_step_sum", "tokens_per_step_sum", "prompt_tokens", "cached_prompt_tokens")]
         print("server counters during the run: " + ", ".join(f"{k} {stats[k]:g}" for k in keys))
     for r in results:
         if r.error:

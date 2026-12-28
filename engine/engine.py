@@ -311,6 +311,7 @@ class Engine:
         """Run one step: one forward, or two for a split mixed step. Returns the sequences that finished in it."""
         batch = self.scheduler.schedule()
         self.last_batch_size = len(batch)               # for experiments: how full each step was
+        self.last_batch_tokens = sum(len(slots) for _, slots in batch)   # tokens run this step (prefill + decode)
         if not batch:
             return []
         seqs = [seq for seq, _ in batch]
