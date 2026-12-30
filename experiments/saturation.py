@@ -7,6 +7,9 @@ An overloaded server falls behind in one of two places, and the test checks both
    time and take each quarter's median time to first token, q1..q4. Saturated if it climbs in both halves:
        q3 > 2 q1 + 0.5 s  and  q4 > 2 q2 + 1 s
    (Both halves, because with few requests one burst near the end lifts q4 on its own.)
+   Also saturated if the queue jumped early and stayed up: q2, q3 and q4 all above 2 q1 + 1 s. A server overloaded
+   from the start grows its queue in the first half, and then q4 > 2 q2 + 1 s fails (multi-turn chat at 8
+   conversations/s on our engine: 0.44, 18.7, 27.2, 23.5 s).
 2. The backlog. When the server admits everything (fewer than max-num-seqs in flight), the queue stays empty and
    the overload shows up as a growing batch instead: every step gets slower and requests take longer to finish. The
    backlog is the number of requests in the system (arrived, not finished). A server that keeps up holds it level;
@@ -59,6 +62,8 @@ def saturated(path):
         return True
     q1, q2, q3, q4 = queue_growth(run)
     if q3 > 2 * q1 + 0.5 and q4 > 2 * q2 + 1.0:
+        return True
+    if min(q2, q3, q4) > 2 * q1 + 1.0:      # the queue jumped within the first half and never came back down
         return True
     start, end, arrivals = backlog_growth(run)
     return end - start > max(10, 0.2 * arrivals)

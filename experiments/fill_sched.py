@@ -14,7 +14,7 @@ Definitions:
                p90 across requests (stall_p90), and the p99 ITL of all their gaps pooled. p99 alone misleads here:
                chunking turns a few long stalls into more, shorter ones, which can raise p99 while the worst
                pause falls. Plus p99 TTFT of chat and of long prompts, and mean tokens per step
-    preempt    sequences per step (mean), preemptions, output tok/s and p99 TTFT, from the run and /stats
+    preempt    sequences per step (mean), preemptions, output tok/s, p50/p99 TTFT, p50 TPOT and engine steps, from the run and /stats
 A value that's missing from the results stays TBD, so a partial run still renders.
 """
 import re
@@ -133,6 +133,9 @@ def collect(out):
         r[f"running_{side}"] = s["seqs_per_step_sum"] / s["steps"] if s.get("steps") else None
         r[f"tok_s_{side}"] = run["summary"]["output_throughput"] if run else None
         r[f"ttft_p99_{side}"] = ms(run["summary"]["ttft"]["p99"]) if run and run["summary"]["ttft"]["p99"] else None
+        r[f"ttft_p50_{side}"] = ms(run["summary"]["ttft"]["p50"]) if run else None
+        r[f"tpot_p50_{side}"] = ms(run["summary"]["tpot"]["p50"]) if run else None
+        r[f"steps_{side}"] = s.get("steps")
         if side == "on":
             r["count"] = s.get("num_preemptions")
             r["rate"] = run["args"]["rate"] if run else None
