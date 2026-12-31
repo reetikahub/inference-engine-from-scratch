@@ -1,0 +1,23 @@
+Qwen3-8B at http://127.0.0.1:8000: 720 conversations of 6 turns at 12.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 4316, failed 1, in 429.6 s
+throughput: 10.05 req/s, 1256.5 output tok/s, 11095.9 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 28744.0 | 35361.9 | 49122.0 |
+| TPOT | 157.2 | 179.5 | 212.2 |
+| ITL | 159.3 | 176.5 | 266.6 |
+| E2E | 48478.8 | 51415.7 | 133144.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 10.05 | 1256.5 | 35361.9, 49122.0 | 179.5, 212.2 |
+   turn1: 720 done, TTFT p50 3706.5 p99 30927.7 ms, ITL p99 266.2 ms
+   turn2: 720 done, TTFT p50 22035.7 p99 45002.2 ms, ITL p99 267.4 ms
+   turn3: 719 done, TTFT p50 38300.9 p99 47990.2 ms, ITL p99 271.6 ms
+   turn4: 719 done, TTFT p50 44754.1 p99 49141.0 ms, ITL p99 266.6 ms
+   turn5: 719 done, TTFT p50 45798.2 p99 49249.1 ms, ITL p99 268.8 ms
+   turn6: 719 done, TTFT p50 44101.1 p99 49199.7 ms, ITL p99 260.1 ms
+server counters during the run: steps 3378, seqs_per_step_sum 541635, tokens_per_step_sum 4.35812e+06, prompt_tokens 4.2273e+06, cached_prompt_tokens 404672, num_preemptions 0
+first error: ReadError('')
+saved results/raw/scheduler/sweep-prefix-ours-on-12.json

@@ -1,0 +1,22 @@
+Qwen3-8B at http://127.0.0.1:8000: 960 conversations of 6 turns at 16.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 5760, failed 0, in 556.9 s
+throughput: 10.34 req/s, 1286.8 output tok/s, 11386.8 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 46357.8 | 55795.8 | 76160.4 |
+| TPOT | 154.8 | 178.4 | 206.7 |
+| ITL | 156.3 | 175.3 | 243.3 |
+| E2E | 65620.1 | 73083.7 | 152548.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 10.34 | 1286.8 | 55795.8, 76160.4 | 178.4, 206.7 |
+   turn1: 960 done, TTFT p50 11081.0 p99 44948.3 ms, ITL p99 231.6 ms
+   turn2: 960 done, TTFT p50 39791.9 p99 64549.9 ms, ITL p99 248.3 ms
+   turn3: 960 done, TTFT p50 60749.2 p99 73829.3 ms, ITL p99 252.7 ms
+   turn4: 960 done, TTFT p50 66924.0 p99 76112.3 ms, ITL p99 245.2 ms
+   turn5: 960 done, TTFT p50 71658.7 p99 76475.2 ms, ITL p99 244.0 ms
+   turn6: 960 done, TTFT p50 65817.5 p99 76405.2 ms, ITL p99 236.4 ms
+server counters during the run: steps 4067, seqs_per_step_sum 719156, tokens_per_step_sum 6.04606e+06, prompt_tokens 5.6244e+06, cached_prompt_tokens 289184, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-16.json

@@ -1,0 +1,18 @@
+Qwen3-0.6B at http://127.0.0.1:8000: 8 mixed requests at 2.0 req/s, chat prompt mean 32, 25% long prompts of 200 tokens, output 8
+
+completed 8, failed 0, in 101.8 s
+throughput: 0.08 req/s, 1.1 output tok/s, 8.0 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 9831.6 | 9079.0 | 18796.6 |
+| TPOT | 1797.7 | 1767.0 | 2324.8 |
+| ITL | 1629.2 | 1627.5 | 3295.5 |
+| E2E | 31624.1 | 23689.5 | 95239.1 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 0.08 | 1.1 | 9079.0, 18796.6 | 1767.0, 2324.8 |
+    chat: 5 done, TTFT p50 6192.5 p99 18558.7 ms, ITL p99 3295.5 ms
+    long: 3 done, TTFT p50 11368.0 p99 17659.6 ms, ITL p99 3295.6 ms
+server counters during the run: steps 68, seqs_per_step_sum 126, prompt_tokens 697, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler-quick/feat-chunked-ours-on.json

@@ -1,0 +1,568 @@
+Qwen3-8B torch.bfloat16 on cuda: 1200 blocks of 16 tokens, max 256 sequences and 2048 tokens per step
+INFO:     Started server process [116593]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58404 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58408 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58416 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58436 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58442 - "GET /health HTTP/1.1" 503 Service Unavailable
+/root/venv-engine/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+INFO:     127.0.0.1:58456 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58468 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58470 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58474 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54506 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54522 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54534 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54544 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54556 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54566 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54572 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54586 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54592 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54594 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41526 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41532 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41540 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41568 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41570 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41582 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41598 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41612 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:41620 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44930 - "GET /health HTTP/1.1" 503 Service Unavailable
+W1230 21:10:10.574000 116593 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+INFO:     127.0.0.1:44946 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44952 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44954 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44964 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44966 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44970 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44986 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44988 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45000 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33744 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33750 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33780 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33798 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33800 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33816 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33828 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33840 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:33854 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52830 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52842 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52858 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52874 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52878 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52888 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52898 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52910 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52918 - "GET /health HTTP/1.1" 503 Service Unavailable
+W1230 21:10:39.427000 116593 torch/_inductor/cudagraph_utils.py:546] [__cudagraphs] CUDAGraph supports dynamic shapes by recording a new graph for each distinct input size. Recording too many CUDAGraphs may lead to extra overhead. We have observed 9 distinct sizes. Please consider the following options for better performance: a) padding inputs to a few fixed number of shapes; or b) set torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True. Set torch._inductor.config.triton.cudagraph_dynamic_shape_warn_limit=None to silence this warning.
+warmup: 81 decode buckets compiled and captured in 60 s
+INFO:     127.0.0.1:40796 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40798 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40800 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40806 - "GET /stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 13 running, 0 waiting, 271.2 tok/s, 806 free blocks, steps {'eager': 2, 'graphed': 101, 'split': 21}
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41022 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41040 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41046 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41054 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 22 running, 0 waiting, 780.9 tok/s, 637 free blocks, steps {'eager': 2, 'graphed': 289, 'split': 56}
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41022 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41040 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41046 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 16 running, 0 waiting, 969.3 tok/s, 668 free blocks, steps {'eager': 2, 'graphed': 540, 'split': 87}
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41040 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41046 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43246 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43248 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41046 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43258 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43264 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43274 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43292 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43300 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43308 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43318 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43330 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43340 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43346 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43350 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43258 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43352 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43366 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43292 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41040 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43308 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43376 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43388 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43390 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 30 running, 15 waiting, 986.9 tok/s, 9 free blocks, steps {'eager': 2, 'graphed': 679, 'split': 120}
+INFO:     127.0.0.1:39122 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41046 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43258 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43340 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43350 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43300 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43264 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39132 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39146 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39162 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43248 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43318 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43330 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43366 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43274 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41040 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43292 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43246 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43248 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43258 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43288 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 33 running, 11 waiting, 1062.1 tok/s, 21 free blocks, steps {'eager': 2, 'graphed': 824, 'split': 149}
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43352 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43376 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43340 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43308 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43318 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43330 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 22 running, 0 waiting, 1110.9 tok/s, 357 free blocks, steps {'eager': 2, 'graphed': 984, 'split': 183}
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 22 running, 0 waiting, 1032.7 tok/s, 420 free blocks, steps {'eager': 2, 'graphed': 1202, 'split': 214}
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 23 running, 0 waiting, 1061.4 tok/s, 270 free blocks, steps {'eager': 2, 'graphed': 1466, 'split': 242}
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38610 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38614 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38616 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38618 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38622 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38624 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38634 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38648 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38656 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38666 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38670 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38686 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 27 running, 0 waiting, 1325.4 tok/s, 50 free blocks, steps {'eager': 2, 'graphed': 1676, 'split': 276}
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38610 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38616 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38618 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38622 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38614 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38624 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38648 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38670 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38686 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38692 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38696 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38616 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38702 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 32 running, 2 waiting, 1017.6 tok/s, 19 free blocks, steps {'eager': 2, 'graphed': 1855, 'split': 310}
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38610 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38614 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38616 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38610 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38622 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38610 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 27 running, 0 waiting, 1206.7 tok/s, 146 free blocks, steps {'eager': 2, 'graphed': 2048, 'split': 345}
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40808 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40842 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40856 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40930 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40932 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40940 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40954 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41006 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 24 running, 0 waiting, 921.0 tok/s, 265 free blocks, steps {'eager': 2, 'graphed': 2326, 'split': 374}
+INFO:     127.0.0.1:40926 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38610 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38622 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58902 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58916 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58924 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40888 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 3 running, 0 waiting, 874.2 tok/s, 1053 free blocks, steps {'eager': 2, 'graphed': 2764, 'split': 383}
+INFO:     127.0.0.1:58928 - "GET /stats HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [116593]

@@ -1,0 +1,328 @@
+Qwen3-0.6B torch.float32 on cpu: 512 blocks of 16 tokens, max 8 sequences and 64 tokens per step
+INFO:     Started server process [27340]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63273 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63275 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63276 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63277 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63282 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63283 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63284 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63285 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63286 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63287 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63288 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63289 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63290 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63291 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63293 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63294 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63296 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63297 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63298 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63299 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63300 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63301 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63302 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63303 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63304 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63305 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63306 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63307 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63308 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63309 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63310 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63311 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63312 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63313 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63314 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63315 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63316 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63317 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63318 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63319 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63320 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63321 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63322 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63323 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63324 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63325 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63326 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63327 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63328 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63329 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63330 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63331 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63332 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63333 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63334 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63335 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63336 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63337 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63338 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63339 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63340 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63341 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63342 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63343 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63344 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63345 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63346 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63347 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63348 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63349 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63350 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63351 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63352 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63353 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63354 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63355 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63356 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63357 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63358 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63359 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63360 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63361 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63362 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63363 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63364 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63365 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63366 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63367 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63368 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63369 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63370 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63371 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63372 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63373 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63374 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63375 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63376 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63377 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63378 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63379 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63380 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63381 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63382 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63383 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63384 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63385 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63386 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63387 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63388 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63389 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63390 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63391 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63392 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63393 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63394 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63395 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63396 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63397 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63398 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63399 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63400 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63401 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63402 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63403 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63404 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63405 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63406 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63407 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63408 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63409 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63410 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63411 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63412 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63413 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63414 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63415 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63416 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63417 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63418 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63419 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63420 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63421 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63422 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63423 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63424 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63425 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63426 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63427 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63428 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63429 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63430 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63431 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63432 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63433 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63434 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63435 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63436 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63437 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63438 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63439 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63440 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63441 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63442 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63443 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63444 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63445 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63446 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63447 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63448 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63449 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63450 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63451 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63452 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63453 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63454 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63455 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63456 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63457 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63458 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63459 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63460 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63461 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63462 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63463 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63464 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63465 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63466 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63467 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63468 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63469 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63470 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63471 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63473 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63474 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63475 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63476 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63477 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63478 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63479 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63480 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63481 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63482 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63483 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63484 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63485 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63486 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63487 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63488 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63489 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63490 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63491 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63493 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63494 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63495 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63496 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63497 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63498 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63499 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63500 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63501 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63502 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63503 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63504 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63505 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63506 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63507 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63508 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63509 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63510 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63511 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63512 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63513 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63514 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63515 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63516 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63517 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63518 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63519 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63520 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63521 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63522 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63523 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63524 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63525 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63526 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63527 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63528 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63529 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63530 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63531 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63532 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63533 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63534 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63535 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63536 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63537 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63539 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63540 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63541 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63542 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63543 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63544 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63545 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:63546 - "GET /health HTTP/1.1" 503 Service Unavailable
+warmup: 16 decode buckets compiled and captured in 294 s
+INFO:     127.0.0.1:63547 - "GET /health HTTP/1.1" 200 OK
+engine: 0 running, 0 waiting, 0.6 tok/s, 512 free blocks, steps {'eager': 1, 'graphed': 3}
+INFO:     127.0.0.1:63548 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63549 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63550 - "GET /stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63551 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63552 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63553 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63554 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 4 running, 0 waiting, 1.6 tok/s, 504 free blocks, steps {'eager': 2, 'graphed': 3, 'split': 3}
+INFO:     127.0.0.1:63551 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63552 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 4 running, 0 waiting, 2.5 tok/s, 502 free blocks, steps {'eager': 2, 'graphed': 6, 'split': 4}
+INFO:     127.0.0.1:63554 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63553 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63552 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 3 running, 0 waiting, 2.9 tok/s, 504 free blocks, steps {'eager': 2, 'graphed': 8, 'split': 7}
+INFO:     127.0.0.1:63551 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63554 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63553 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 3 running, 0 waiting, 2.6 tok/s, 501 free blocks, steps {'eager': 2, 'graphed': 9, 'split': 10}
+engine: 2 running, 0 waiting, 2.3 tok/s, 504 free blocks, steps {'eager': 2, 'graphed': 13, 'split': 10}
+engine: 1 running, 0 waiting, 1.6 tok/s, 509 free blocks, steps {'eager': 2, 'graphed': 17, 'split': 10}
+INFO:     127.0.0.1:63561 - "GET /stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63562 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63563 - "GET /stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63564 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 1 running, 0 waiting, 0.8 tok/s, 510 free blocks, steps {'eager': 3, 'graphed': 20, 'split': 10}
+INFO:     127.0.0.1:63565 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63568 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63569 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63570 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63571 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 6 running, 0 waiting, 2.0 tok/s, 501 free blocks, steps {'eager': 3, 'graphed': 20, 'split': 13}
+INFO:     127.0.0.1:63564 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63565 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 5 running, 0 waiting, 4.1 tok/s, 501 free blocks, steps {'eager': 3, 'graphed': 23, 'split': 14}
+INFO:     127.0.0.1:63570 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63569 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63568 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63571 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 5 running, 0 waiting, 3.8 tok/s, 500 free blocks, steps {'eager': 3, 'graphed': 24, 'split': 17}
+INFO:     127.0.0.1:63564 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63565 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63569 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 5 running, 0 waiting, 3.3 tok/s, 497 free blocks, steps {'eager': 3, 'graphed': 25, 'split': 20}
+INFO:     127.0.0.1:63571 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63564 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63568 - "POST /v1/completions HTTP/1.1" 200 OK
+engine: 5 running, 0 waiting, 3.2 tok/s, 494 free blocks, steps {'eager': 3, 'graphed': 27, 'split': 22}
+engine: 2 running, 0 waiting, 2.5 tok/s, 504 free blocks, steps {'eager': 3, 'graphed': 31, 'split': 22}
+INFO:     127.0.0.1:63575 - "GET /stats HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [27340]
+~/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-jf_fgjtv'}
+  warnings.warn(

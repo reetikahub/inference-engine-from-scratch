@@ -1,0 +1,1144 @@
+##### phase env (17:05:17)
+name, memory.total [MiB], driver_version
+NVIDIA H100 80GB HBM3, 81559 MiB, 595.112.07
+{"torch": "2.15.0+cu132", "gpu": "NVIDIA H100 80GB HBM3"}
+Using CPython 3.12.3 interpreter at: /usr/local/bin/python
+Creating virtual environment at: /root/venv-vllm
+Activate with: source /root/venv-vllm/bin/activate
+Using Python 3.12.3 environment at: /root/venv-vllm
+Resolved 200 packages in 1m 12s
+Downloading torchvision (7.2MiB)
+Downloading nvidia-cudnn-frontend (28.8MiB)
+Downloading nccl4py (3.5MiB)
+Downloading cuda-bindings (8.0MiB)
+Downloading pynvvideocodec (15.5MiB)
+Downloading oss-harmony (3.4MiB)
+Downloading nvidia-cutlass-dsl-libs-base (2.9MiB)
+Downloading anthropic (3.2MiB)
+Downloading nvidia-cusolver (191.6MiB)
+Downloading nvidia-cuda-cccl (3.0MiB)
+Downloading nvidia-cuda-cupti (10.2MiB)
+Downloading llguidance (2.9MiB)
+Downloading nvidia-cuda-nvrtc (86.0MiB)
+Downloading z3-solver (27.9MiB)
+Downloading cryptography (4.7MiB)
+Downloading nvidia-nvvm (58.7MiB)
+Downloading fastsafetensors (2.6MiB)
+Downloading torchcodec (9.5MiB)
+Downloading pycountry (7.7MiB)
+Downloading flashinfer-python (92.4MiB)
+Downloading nvidia-cublas (403.5MiB)
+Downloading uvloop (4.3MiB)
+Downloading kernels (2.5MiB)
+Downloading instanttensor (7.0MiB)
+Downloading transformers (13.1MiB)
+Downloading vllm (204.9MiB)
+Downloading nvidia-cuda-nvcc (35.7MiB)
+Downloading nccl-extensions (25.7MiB)
+Downloading numba (3.6MiB)
+Downloading opencv-python-headless (60.8MiB)
+Downloading cuda-core (6.9MiB)
+Downloading numpy (15.8MiB)
+Downloading triton (236.5MiB)
+Downloading nvidia-cusparse (139.2MiB)
+Downloading tilelang (48.2MiB)
+Downloading nvidia-curand (56.8MiB)
+Downloading torch (528.9MiB)
+Downloading mistral-common (6.3MiB)
+Downloading hf-xet (4.2MiB)
+Downloading nvidia-cufft (204.2MiB)
+Downloading nvidia-cutlass-dsl-libs-cu13 (87.7MiB)
+Downloading nvidia-cudnn-cu13 (527.5MiB)
+Downloading apache-tvm-ffi (2.6MiB)
+Downloading nvidia-cutlass-dsl-libs-cu12 (87.5MiB)
+Downloading tokenspeed-triton (90.7MiB)
+Downloading llvmlite (53.7MiB)
+Downloading grpcio (7.0MiB)
+Downloading nvidia-nvjitlink (45.1MiB)
+Downloading openai (2.7MiB)
+Downloading nvidia-nvshmem-cu13 (57.6MiB)
+ Downloading kernels
+Downloading outlines-core (2.2MiB)
+ Downloading apache-tvm-ffi
+Downloading nvidia-cuda-runtime (2.1MiB)
+ Downloading openai
+Downloading aiohttp (1.8MiB)
+ Downloading fastsafetensors
+Downloading torchaudio (1.7MiB)
+ Downloading nvidia-cutlass-dsl-libs-base
+Downloading sentencepiece (1.6MiB)
+ Downloading llguidance
+Downloading nvidia-cutlass-dsl-libs-core (1.6MiB)
+ Downloading nvidia-cuda-cccl
+Downloading xgrammar (1.3MiB)
+ Downloading anthropic
+Downloading pygments (1.2MiB)
+ Downloading oss-harmony
+ Downloading nccl4py
+Downloading nvidia-cufile (1.2MiB)
+Downloading tiktoken (1.1MiB)
+ Downloading numba
+Downloading setuptools (1.0MiB)
+ Downloading hf-xet
+ Downloading uvloop
+ Downloading xgrammar
+ Downloading pygments
+ Downloading torchaudio
+ Downloading aiohttp
+ Downloading sentencepiece
+ Downloading nvidia-cufile
+ Downloading nvidia-cutlass-dsl-libs-core
+ Downloading tiktoken
+ Downloading nvidia-cuda-runtime
+ Downloading cryptography
+ Downloading setuptools
+ Downloading outlines-core
+ Downloading mistral-common
+ Downloading instanttensor
+ Downloading cuda-core
+ Downloading grpcio
+ Downloading torchvision
+ Downloading pycountry
+ Downloading cuda-bindings
+ Downloading torchcodec
+ Downloading nvidia-cuda-cupti
+ Downloading transformers
+ Downloading pynvvideocodec
+ Downloading numpy
+ Downloading nccl-extensions
+ Downloading z3-solver
+ Downloading nvidia-cudnn-frontend
+ Downloading nvidia-cuda-nvcc
+ Downloading nvidia-nvjitlink
+ Downloading tilelang
+ Downloading llvmlite
+ Downloading nvidia-curand
+ Downloading nvidia-nvshmem-cu13
+ Downloading nvidia-nvvm
+ Downloading opencv-python-headless
+ Downloading nvidia-cuda-nvrtc
+ Downloading nvidia-cutlass-dsl-libs-cu12
+ Downloading nvidia-cutlass-dsl-libs-cu13
+ Downloading tokenspeed-triton
+ Downloading flashinfer-python
+ Downloading nvidia-cusparse
+ Downloading nvidia-cusolver
+ Downloading vllm
+ Downloading nvidia-cufft
+ Downloading triton
+ Downloading nvidia-cublas
+ Downloading nvidia-cudnn-cu13
+ Downloading torch
+Prepared 176 packages in 2m 27s
+Installed 200 packages in 462ms
+ + agent-detector==2.0.0
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.5
+ + aiosignal==1.4.0
+ + annotated-doc==0.0.7
+ + annotated-types==0.9.0
+ + anthropic==2.25.0
+ + anyio==4.16.0
+ + apache-tvm-ffi==0.1.11
+ + astor==0.8.1
+ + attrs==26.1.0
+ + blake3==1.0.12
+ + cachetools==8.0.5
+ + cbor2==6.3.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + compressed-tensors==0.20.1
+ + cryptography==51.0.1
+ + cuda-bindings==13.5.1
+ + cuda-core==1.3.1
+ + cuda-pathfinder==1.10.2
+ + cuda-python==13.5.1
+ + cuda-tile==1.9.0
+ + cuda-toolkit==13.0.3.0
+ + depyf==0.20.0
+ + detect-installer==0.2.1
+ + dill==0.4.1
+ + dnspython==2.9.2
+ + docstring-parser==0.18.0
+ + einops==0.8.2
+ + email-validator==2.4.0
+ + fastapi==0.136.3
+ + fastapi-cli==0.0.35
+ + fastapi-cloud-cli==0.29.3
+ + fastar==0.12.0
+ + fastsafetensors==0.5.0
+ + filelock==4.7.0
+ + flashinfer-python==0.7.6.post1
+ + frozenlist==1.8.0
+ + fsspec==2026.9.0
+ + googleapis-common-protos==1.76.0
+ + grpcio==1.86.1
+ + h11==0.16.0
+ + hf-xet==1.8.2
+ + httpcore==1.0.9
+ + httpcore2==2.18.3
+ + httptools==0.9.0
+ + httpx==0.29.0
+ + httpx2==2.18.3
+ + huggingface-hub==2.8.0
+ + humming-kernels==0.1.20
+ + idna==3.22
+ + ijson==3.6.0
+ + instanttensor==0.2.3
+ + jinja2==3.1.6
+ + jiter==0.21.0
+ + jmespath==1.1.0
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + kernels==0.19.3
+ + lark==1.2.2
+ + llguidance==1.7.6
+ + llvmlite==0.47.0
+ + loguru==0.8.0
+ + markdown-it-py==4.4.0
+ + markupsafe==3.0.4
+ + mcp==2.4.1
+ + mcp-types==2.4.1
+ + mdurl==0.1.2
+ + mistral-common==1.13.1
+ + ml-dtypes==0.7.0
+ + model-hosting-container-standards==0.1.17
+ + mpmath==1.3.0
+ + msgspec==0.23.0
+ + multidict==7.3.0
+ + nccl-extensions==0.3.0
+ + nccl4py==0.7.0
+ + networkx==3.7
+ + ninja==1.13.2
+ + numba==0.65.0
+ + numpy==2.3.5
+ + nvidia-cublas==13.1.1.3
+ + nvidia-cuda-cccl==13.0.85
+ + nvidia-cuda-crt==13.0.88
+ + nvidia-cuda-cupti==13.0.85
+ + nvidia-cuda-nvcc==13.0.88
+ + nvidia-cuda-nvrtc==13.0.88
+ + nvidia-cuda-runtime==13.0.96
+ + nvidia-cudnn-cu13==9.24.0.43
+ + nvidia-cudnn-frontend==1.35.1
+ + nvidia-cufft==12.0.0.61
+ + nvidia-cufile==1.15.1.6
+ + nvidia-curand==10.4.0.35
+ + nvidia-cusolver==12.0.4.66
+ + nvidia-cusparse==12.6.3.3
+ + nvidia-cusparselt-cu13==0.8.1
+ + nvidia-cutlass-dsl==4.8.0
+ + nvidia-cutlass-dsl-libs-base==4.8.0
+ + nvidia-cutlass-dsl-libs-core==4.8.0
+ + nvidia-cutlass-dsl-libs-cu12==4.8.0
+ + nvidia-cutlass-dsl-libs-cu13==4.8.0
+ + nvidia-ml-py==13.620.70
+ + nvidia-nccl-cu13==2.30.7
+ + nvidia-nvjitlink==13.5.79
+ + nvidia-nvshmem-cu13==3.4.5
+ + nvidia-nvtx==13.0.85
+ + nvidia-nvvm==13.0.88
+ + nvtx==0.2.15
+ + openai==3.76.1
+ + opencv-python-headless==5.1.0.95
+ + opentelemetry-api==1.46.2
+ + opentelemetry-exporter-http-transport==0.67b2
+ + opentelemetry-exporter-otlp==1.46.2
+ + opentelemetry-exporter-otlp-common==0.67b2
+ + opentelemetry-exporter-otlp-proto-common==1.46.2
+ + opentelemetry-exporter-otlp-proto-grpc==1.46.2
+ + opentelemetry-exporter-otlp-proto-http==1.46.2
+ + opentelemetry-proto==1.46.2
+ + opentelemetry-sdk==1.46.2
+ + opentelemetry-semantic-conventions==0.67b2
+ + opentelemetry-semantic-conventions-ai==0.5.1
+ + orjson==3.13.0
+ + oss-harmony==0.0.12
+ + outlines-core==0.2.14
+ + packaging==26.4
+ + partial-json-parser==0.2.1.1.post7
+ + pillow==13.0.0
+ + portalocker==4.5.0
+ + prometheus-client==0.27.0
+ + prometheus-fastapi-instrumentator==8.1.1
+ + propcache==0.5.4
+ + protobuf==7.37.1
+ + psutil==7.2.2
+ + py-cpuinfo==9.0.0
+ + pybase64==1.5.4
+ + pycountry==26.2.16
+ + pycparser==3.12
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-extra-types==2.11.1
+ + pydantic-settings==2.16.4
+ + pygments==2.21.1
+ + pyjwt==2.15.1
+ + pynvvideocodec==3.0.0
+ + python-dotenv==1.2.5
+ + python-json-logger==4.2.0
+ + python-multipart==0.0.37
+ + pyyaml==6.0.5
+ + pyzmq==27.3.0
+ + quack-kernels==0.6.5
+ + referencing==0.37.0
+ + regex==2026.12.31
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-toolkit==0.20.6
+ + rignore==0.8.1
+ + rpds-py==2026.12.2
+ + safetensors==0.8.0
+ + sentencepiece==0.2.3
+ + sentry-sdk==3.1.0
+ + setproctitle==1.3.8
+ + setuptools==80.10.2
+ + shellingham==1.5.4
+ + six==1.17.0
+ + sniffio==1.3.1
+ + sse-starlette==5.0.0
+ + starlette==1.11.2
+ + supervisor==4.3.0
+ + sympy==1.14.0
+ + tabulate==0.10.0
+ + tiktoken==0.14.0
+ + tilelang==0.1.12
+ + tokenizers==0.23.3
+ + tokenspeed-mla==2.0.3
+ + tokenspeed-triton==3.9.10.post20261216
+ + tomlkit==0.15.3
+ + torch==2.14.0
+ + torch-c-dlpack-ext==0.1.5
+ + torchaudio==2.11.1
+ + torchcodec==1.0.0
+ + torchvision==0.29.2
+ + tqdm==4.70.2
+ + transformers==5.25.1
+ + triton==3.8.0
+ + truststore==0.10.5
+ + typer==0.30.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+ + uvicorn==0.58.0
+ + uvloop==0.24.0
+ + vllm==0.35.0
+ + watchfiles==1.3.0
+ + websockets==17.4
+ + xgrammar==0.2.9
+ + yarl==1.25.1
+ + z3-solver==4.15.4.0
+0.35.0
+##### phase prefix (17:09:02)
+=== prefix-ours-on: uv run python -m engine.server --model Qwen3-8B --port 8000 --max-blocks-per-seq 640 --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode --num-blocks 20000 --max-num-seqs 256 --max-num-tokens 2048 --chunked-prefill
+warmup: 81 decode buckets compiled and captured in 62 s
+--- sweep-prefix-ours-on-1: --workload multiturn --rate 1 --num-requests 60 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 60 conversations of 6 turns at 1.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 360, failed 0, in 74.4 s
+throughput: 4.84 req/s, 594.1 output tok/s, 5260.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 117.8 | 91.0 | 583.3 |
+| TPOT | 16.5 | 16.7 | 24.8 |
+| ITL | 16.5 | 10.8 | 86.7 |
+| E2E | 2124.5 | 1560.5 | 8376.3 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.84 | 594.1 | 91.0, 583.3 | 16.7, 24.8 |
+   turn1: 60 done, TTFT p50 88.0 p99 767.7 ms, ITL p99 83.6 ms
+   turn2: 60 done, TTFT p50 88.3 p99 596.2 ms, ITL p99 89.7 ms
+   turn3: 60 done, TTFT p50 90.6 p99 348.6 ms, ITL p99 90.2 ms
+   turn4: 60 done, TTFT p50 97.3 p99 221.0 ms, ITL p99 87.8 ms
+   turn5: 60 done, TTFT p50 93.9 p99 238.8 ms, ITL p99 89.4 ms
+   turn6: 60 done, TTFT p50 91.3 p99 178.0 ms, ITL p99 84.1 ms
+server counters during the run: steps 4755, seqs_per_step_sum 44201, prompt_tokens 347135, cached_prompt_tokens 249856, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-1.json
+sweep-prefix-ours-on-1: median TTFT by quarter 0.09 0.09 0.09 0.09 s; backlog 14 -> 1 over 278 arrivals -> keeps up
+--- sweep-prefix-ours-on-1.5: --workload multiturn --rate 1.5 --num-requests 90 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 90 conversations of 6 turns at 1.5 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 540, failed 0, in 81.8 s
+throughput: 6.60 req/s, 817.0 output tok/s, 7129.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 118.7 | 97.2 | 309.9 |
+| TPOT | 20.9 | 21.6 | 38.0 |
+| ITL | 20.8 | 12.0 | 120.5 |
+| E2E | 2669.8 | 1935.3 | 11412.0 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 6.60 | 817.0 | 97.2, 309.9 | 21.6, 38.0 |
+   turn1: 90 done, TTFT p50 90.5 p99 283.1 ms, ITL p99 119.8 ms
+   turn2: 90 done, TTFT p50 105.7 p99 309.2 ms, ITL p99 120.3 ms
+   turn3: 90 done, TTFT p50 97.0 p99 293.1 ms, ITL p99 120.4 ms
+   turn4: 90 done, TTFT p50 97.1 p99 278.9 ms, ITL p99 120.5 ms
+   turn5: 90 done, TTFT p50 98.5 p99 238.1 ms, ITL p99 120.8 ms
+   turn6: 90 done, TTFT p50 103.4 p99 331.2 ms, ITL p99 120.7 ms
+server counters during the run: steps 4600, seqs_per_step_sum 66855, prompt_tokens 516531, cached_prompt_tokens 464624, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-1.5.json
+sweep-prefix-ours-on-1.5: median TTFT by quarter 0.09 0.10 0.12 0.10 s; backlog 27 -> 1 over 406 arrivals -> keeps up
+--- sweep-prefix-ours-on-2: --workload multiturn --rate 2 --num-requests 120 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 120 conversations of 6 turns at 2.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 720, failed 0, in 89.8 s
+throughput: 8.02 req/s, 1020.4 output tok/s, 8867.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 94.2 | 88.6 | 250.9 |
+| TPOT | 21.1 | 20.7 | 34.9 |
+| ITL | 21.3 | 13.1 | 100.4 |
+| E2E | 2773.8 | 1867.6 | 12354.3 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 8.02 | 1020.4 | 88.6, 250.9 | 20.7, 34.9 |
+   turn1: 120 done, TTFT p50 69.0 p99 215.5 ms, ITL p99 97.6 ms
+   turn2: 120 done, TTFT p50 90.1 p99 225.8 ms, ITL p99 113.7 ms
+   turn3: 120 done, TTFT p50 91.5 p99 260.3 ms, ITL p99 92.0 ms
+   turn4: 120 done, TTFT p50 90.9 p99 244.0 ms, ITL p99 123.4 ms
+   turn5: 120 done, TTFT p50 91.4 p99 247.4 ms, ITL p99 123.8 ms
+   turn6: 120 done, TTFT p50 88.9 p99 234.4 ms, ITL p99 123.4 ms
+server counters during the run: steps 5144, seqs_per_step_sum 91623, prompt_tokens 704588, cached_prompt_tokens 646384, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-2.json
+sweep-prefix-ours-on-2: median TTFT by quarter 0.05 0.06 0.10 0.11 s; backlog 25 -> 1 over 515 arrivals -> keeps up
+--- sweep-prefix-ours-on-3: --workload multiturn --rate 3 --num-requests 180 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 180 conversations of 6 turns at 3.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1080, failed 0, in 99.6 s
+throughput: 10.84 req/s, 1394.9 output tok/s, 12008.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 116.1 | 97.5 | 313.0 |
+| TPOT | 36.1 | 34.1 | 64.3 |
+| ITL | 36.7 | 21.2 | 156.4 |
+| E2E | 4788.5 | 3172.2 | 23777.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 10.84 | 1394.9 | 97.5, 313.0 | 34.1, 64.3 |
+   turn1: 180 done, TTFT p50 87.0 p99 291.8 ms, ITL p99 152.5 ms
+   turn2: 180 done, TTFT p50 94.0 p99 307.2 ms, ITL p99 164.2 ms
+   turn3: 180 done, TTFT p50 90.4 p99 381.5 ms, ITL p99 159.3 ms
+   turn4: 180 done, TTFT p50 106.6 p99 293.7 ms, ITL p99 168.2 ms
+   turn5: 180 done, TTFT p50 104.6 p99 352.4 ms, ITL p99 152.5 ms
+   turn6: 180 done, TTFT p50 102.0 p99 263.8 ms, ITL p99 149.9 ms
+server counters during the run: steps 3971, seqs_per_step_sum 138989, prompt_tokens 1.05756e+06, cached_prompt_tokens 917216, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-3.json
+sweep-prefix-ours-on-3: median TTFT by quarter 0.06 0.08 0.15 0.13 s; backlog 51 -> 3 over 776 arrivals -> keeps up
+--- sweep-prefix-ours-on-4: --workload multiturn --rate 4 --num-requests 240 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 240 conversations of 6 turns at 4.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1440, failed 0, in 112.4 s
+throughput: 12.81 req/s, 1646.2 output tok/s, 14128.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 144.0 | 117.3 | 839.9 |
+| TPOT | 49.4 | 49.2 | 91.3 |
+| ITL | 50.0 | 33.4 | 194.0 |
+| E2E | 6512.2 | 4447.6 | 29929.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 12.81 | 1646.2 | 117.3, 839.9 | 49.2, 91.3 |
+   turn1: 240 done, TTFT p50 98.6 p99 300.6 ms, ITL p99 174.4 ms
+   turn2: 240 done, TTFT p50 115.8 p99 681.0 ms, ITL p99 193.7 ms
+   turn3: 240 done, TTFT p50 120.0 p99 887.8 ms, ITL p99 198.2 ms
+   turn4: 240 done, TTFT p50 122.3 p99 836.4 ms, ITL p99 198.9 ms
+   turn5: 240 done, TTFT p50 125.7 p99 842.1 ms, ITL p99 195.3 ms
+   turn6: 240 done, TTFT p50 117.5 p99 418.5 ms, ITL p99 188.7 ms
+server counters during the run: steps 3572, seqs_per_step_sum 185074, prompt_tokens 1.40332e+06, cached_prompt_tokens 1.04608e+06, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-4.json
+sweep-prefix-ours-on-4: median TTFT by quarter 0.07 0.11 0.18 0.14 s; backlog 87 -> 2 over 1014 arrivals -> keeps up
+--- sweep-prefix-ours-on-6: --workload multiturn --rate 6 --num-requests 360 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 360 conversations of 6 turns at 6.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 2160, failed 0, in 154.0 s
+throughput: 14.03 req/s, 1801.5 output tok/s, 15623.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 397.8 | 186.9 | 2366.8 |
+| TPOT | 84.0 | 91.3 | 136.7 |
+| ITL | 85.3 | 72.1 | 266.9 |
+| E2E | 11239.8 | 7739.9 | 52779.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 14.03 | 1801.5 | 186.9, 2366.8 | 91.3, 136.7 |
+   turn1: 360 done, TTFT p50 128.6 p99 2369.4 ms, ITL p99 245.8 ms
+   turn2: 360 done, TTFT p50 158.0 p99 2442.1 ms, ITL p99 281.2 ms
+   turn3: 360 done, TTFT p50 203.8 p99 2392.9 ms, ITL p99 273.8 ms
+   turn4: 360 done, TTFT p50 230.4 p99 2162.0 ms, ITL p99 281.0 ms
+   turn5: 360 done, TTFT p50 206.2 p99 2221.2 ms, ITL p99 268.4 ms
+   turn6: 360 done, TTFT p50 201.3 p99 2202.4 ms, ITL p99 257.1 ms
+server counters during the run: steps 3005, seqs_per_step_sum 277374, prompt_tokens 2.12812e+06, cached_prompt_tokens 1.55142e+06, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-6.json
+sweep-prefix-ours-on-6: median TTFT by quarter 0.09 0.17 0.95 0.21 s; backlog 176 -> 1 over 1374 arrivals -> keeps up
+=== prefix-ours-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --max-blocks-per-seq 640 --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode --num-blocks 20000 --max-num-seqs 256 --max-num-tokens 2048 --chunked-prefill --no-prefix-caching
+warmup: 81 decode buckets compiled and captured in 13 s
+--- sweep-prefix-ours-off-1: --workload multiturn --rate 1 --num-requests 60 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 60 conversations of 6 turns at 1.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 360, failed 0, in 75.2 s
+throughput: 4.78 req/s, 587.5 output tok/s, 5201.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 142.4 | 114.4 | 411.2 |
+| TPOT | 18.1 | 18.3 | 35.1 |
+| ITL | 18.1 | 10.4 | 129.8 |
+| E2E | 2344.1 | 1702.2 | 9771.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.78 | 587.5 | 114.4, 411.2 | 18.3, 35.1 |
+   turn1: 60 done, TTFT p50 86.2 p99 283.4 ms, ITL p99 131.8 ms
+   turn2: 60 done, TTFT p50 92.3 p99 267.6 ms, ITL p99 121.1 ms
+   turn3: 60 done, TTFT p50 98.9 p99 411.2 ms, ITL p99 128.8 ms
+   turn4: 60 done, TTFT p50 118.7 p99 429.3 ms, ITL p99 130.5 ms
+   turn5: 60 done, TTFT p50 122.7 p99 360.9 ms, ITL p99 130.3 ms
+   turn6: 60 done, TTFT p50 148.4 p99 424.5 ms, ITL p99 130.2 ms
+server counters during the run: steps 4609, seqs_per_step_sum 44231, prompt_tokens 347135, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-off-1.json
+sweep-prefix-ours-off-1: median TTFT by quarter 0.09 0.12 0.13 0.12 s; backlog 12 -> 1 over 279 arrivals -> keeps up
+--- sweep-prefix-ours-off-1.5: --workload multiturn --rate 1.5 --num-requests 90 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 90 conversations of 6 turns at 1.5 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 540, failed 0, in 84.1 s
+throughput: 6.42 req/s, 794.6 output tok/s, 6934.1 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 132.1 | 103.8 | 412.1 |
+| TPOT | 20.7 | 20.8 | 40.2 |
+| ITL | 20.6 | 11.3 | 137.7 |
+| E2E | 2658.0 | 1965.4 | 11176.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 6.42 | 794.6 | 103.8, 412.1 | 20.8, 40.2 |
+   turn1: 90 done, TTFT p50 73.3 p99 311.3 ms, ITL p99 135.6 ms
+   turn2: 90 done, TTFT p50 83.1 p99 288.4 ms, ITL p99 139.7 ms
+   turn3: 90 done, TTFT p50 92.4 p99 341.3 ms, ITL p99 137.5 ms
+   turn4: 90 done, TTFT p50 113.8 p99 341.7 ms, ITL p99 139.6 ms
+   turn5: 90 done, TTFT p50 117.5 p99 510.8 ms, ITL p99 142.4 ms
+   turn6: 90 done, TTFT p50 133.7 p99 460.5 ms, ITL p99 136.6 ms
+server counters during the run: steps 4767, seqs_per_step_sum 66906, prompt_tokens 516531, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-off-1.5.json
+sweep-prefix-ours-off-1.5: median TTFT by quarter 0.07 0.08 0.13 0.15 s; backlog 21 -> 1 over 394 arrivals -> keeps up
+--- sweep-prefix-ours-off-2: --workload multiturn --rate 2 --num-requests 120 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 120 conversations of 6 turns at 2.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 720, failed 0, in 94.9 s
+throughput: 7.59 req/s, 965.5 output tok/s, 8390.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 172.4 | 117.1 | 641.3 |
+| TPOT | 27.6 | 27.0 | 56.6 |
+| ITL | 27.7 | 13.3 | 174.3 |
+| E2E | 3655.6 | 2500.9 | 16725.3 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.59 | 965.5 | 117.1, 641.3 | 27.0, 56.6 |
+   turn1: 120 done, TTFT p50 86.0 p99 575.9 ms, ITL p99 174.1 ms
+   turn2: 120 done, TTFT p50 95.7 p99 613.2 ms, ITL p99 174.0 ms
+   turn3: 120 done, TTFT p50 105.5 p99 644.4 ms, ITL p99 174.0 ms
+   turn4: 120 done, TTFT p50 123.4 p99 615.1 ms, ITL p99 174.0 ms
+   turn5: 120 done, TTFT p50 132.9 p99 686.1 ms, ITL p99 174.3 ms
+   turn6: 120 done, TTFT p50 149.8 p99 630.9 ms, ITL p99 175.1 ms
+server counters during the run: steps 4459, seqs_per_step_sum 91727, prompt_tokens 704588, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-off-2.json
+sweep-prefix-ours-off-2: median TTFT by quarter 0.07 0.11 0.15 0.17 s; backlog 36 -> 1 over 517 arrivals -> keeps up
+--- sweep-prefix-ours-off-3: --workload multiturn --rate 3 --num-requests 180 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 180 conversations of 6 turns at 3.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1080, failed 0, in 119.0 s
+throughput: 9.08 req/s, 1168.4 output tok/s, 10058.9 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 279.7 | 207.8 | 926.4 |
+| TPOT | 57.0 | 59.9 | 110.5 |
+| ITL | 57.1 | 22.5 | 219.6 |
+| E2E | 7561.6 | 5327.9 | 35958.1 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 9.08 | 1168.4 | 207.8, 926.4 | 59.9, 110.5 |
+   turn1: 180 done, TTFT p50 159.2 p99 926.4 ms, ITL p99 217.9 ms
+   turn2: 180 done, TTFT p50 168.9 p99 944.8 ms, ITL p99 219.6 ms
+   turn3: 180 done, TTFT p50 221.2 p99 918.4 ms, ITL p99 220.4 ms
+   turn4: 180 done, TTFT p50 230.5 p99 883.5 ms, ITL p99 220.5 ms
+   turn5: 180 done, TTFT p50 245.3 p99 908.8 ms, ITL p99 219.2 ms
+   turn6: 180 done, TTFT p50 237.7 p99 818.1 ms, ITL p99 219.5 ms
+server counters during the run: steps 3455, seqs_per_step_sum 139265, prompt_tokens 1.05756e+06, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-off-3.json
+sweep-prefix-ours-off-3: median TTFT by quarter 0.09 0.23 0.33 0.26 s; backlog 61 -> 3 over 755 arrivals -> keeps up
+--- sweep-prefix-ours-off-4: --workload multiturn --rate 4 --num-requests 240 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 240 conversations of 6 turns at 4.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1440, failed 0, in 148.4 s
+throughput: 9.70 req/s, 1246.9 output tok/s, 10701.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 452.7 | 380.8 | 1407.3 |
+| TPOT | 87.4 | 94.9 | 162.4 |
+| ITL | 88.2 | 69.0 | 234.5 |
+| E2E | 11678.8 | 7898.6 | 53887.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 9.70 | 1246.9 | 380.8, 1407.3 | 94.9, 162.4 |
+   turn1: 240 done, TTFT p50 246.2 p99 1289.6 ms, ITL p99 238.3 ms
+   turn2: 240 done, TTFT p50 340.0 p99 1311.0 ms, ITL p99 239.9 ms
+   turn3: 240 done, TTFT p50 425.8 p99 1364.7 ms, ITL p99 236.8 ms
+   turn4: 240 done, TTFT p50 414.8 p99 1414.1 ms, ITL p99 233.4 ms
+   turn5: 240 done, TTFT p50 421.2 p99 1409.6 ms, ITL p99 232.8 ms
+   turn6: 240 done, TTFT p50 416.0 p99 1504.4 ms, ITL p99 230.1 ms
+server counters during the run: steps 3066, seqs_per_step_sum 185563, prompt_tokens 1.40332e+06, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-off-4.json
+sweep-prefix-ours-off-4: median TTFT by quarter 0.11 0.47 0.61 0.39 s; backlog 136 -> 6 over 955 arrivals -> keeps up
+--- sweep-prefix-ours-off-6: --workload multiturn --rate 6 --num-requests 360 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 360 conversations of 6 turns at 6.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 2160, failed 0, in 215.6 s
+throughput: 10.02 req/s, 1286.3 output tok/s, 11155.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 2999.0 | 1709.1 | 7552.7 |
+| TPOT | 133.2 | 153.8 | 180.5 |
+| ITL | 135.0 | 160.4 | 216.6 |
+| E2E | 20167.7 | 15754.0 | 84406.0 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 10.02 | 1286.3 | 1709.1, 7552.7 | 153.8, 180.5 |
+   turn1: 360 done, TTFT p50 540.3 p99 5590.8 ms, ITL p99 237.6 ms
+   turn2: 360 done, TTFT p50 949.8 p99 7553.0 ms, ITL p99 236.0 ms
+   turn3: 360 done, TTFT p50 5071.4 p99 7440.3 ms, ITL p99 227.6 ms
+   turn4: 360 done, TTFT p50 5398.7 p99 7568.5 ms, ITL p99 216.2 ms
+   turn5: 360 done, TTFT p50 3986.4 p99 7574.0 ms, ITL p99 214.2 ms
+   turn6: 360 done, TTFT p50 2028.4 p99 7551.8 ms, ITL p99 211.2 ms
+server counters during the run: steps 2719, seqs_per_step_sum 278349, prompt_tokens 2.12812e+06, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-off-6.json
+sweep-prefix-ours-off-6: median TTFT by quarter 0.21 1.33 6.31 2.15 s; backlog 297 -> 1 over 1273 arrivals -> keeps up
+=== prefix-vllm-on: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-num-seqs 256 --max-model-len 8192 --max-num-batched-tokens 2048
+--- sweep-prefix-vllm-on-1: --workload multiturn --rate 1 --num-requests 60 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 60 conversations of 6 turns at 1.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 360, failed 0, in 67.8 s
+throughput: 5.31 req/s, 651.8 output tok/s, 5771.1 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 25.8 | 25.3 | 38.0 |
+| TPOT | 7.3 | 7.2 | 7.9 |
+| ITL | 7.3 | 7.1 | 12.2 |
+| E2E | 910.8 | 654.2 | 3672.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 5.31 | 651.8 | 25.3, 38.0 | 7.2, 7.9 |
+   turn1: 60 done, TTFT p50 26.4 p99 41.3 ms, ITL p99 11.5 ms
+   turn2: 60 done, TTFT p50 24.9 p99 35.5 ms, ITL p99 12.2 ms
+   turn3: 60 done, TTFT p50 24.4 p99 37.1 ms, ITL p99 13.4 ms
+   turn4: 60 done, TTFT p50 25.5 p99 36.9 ms, ITL p99 12.1 ms
+   turn5: 60 done, TTFT p50 25.6 p99 36.8 ms, ITL p99 12.6 ms
+   turn6: 60 done, TTFT p50 25.1 p99 35.2 ms, ITL p99 11.9 ms
+server counters during the run: vllm:prefix_cache_queries_total 347135, vllm:prefix_cache_hits_total 243008, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 9224, vllm:iteration_tokens_total_sum 148328, vllm:request_num_preemptions_count 360, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-on-1.json
+sweep-prefix-vllm-on-1: median TTFT by quarter 0.03 0.02 0.03 0.02 s; backlog 6 -> 1 over 268 arrivals -> keeps up
+--- sweep-prefix-vllm-on-2: --workload multiturn --rate 2 --num-requests 120 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 120 conversations of 6 turns at 2.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 720, failed 0, in 74.4 s
+throughput: 9.68 req/s, 1231.6 output tok/s, 10703.0 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 25.0 | 24.7 | 35.7 |
+| TPOT | 7.6 | 7.7 | 8.2 |
+| ITL | 7.6 | 7.5 | 12.8 |
+| E2E | 987.7 | 711.6 | 3954.9 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 9.68 | 1231.6 | 24.7, 35.7 | 7.7, 8.2 |
+   turn1: 120 done, TTFT p50 24.4 p99 33.3 ms, ITL p99 12.9 ms
+   turn2: 120 done, TTFT p50 24.3 p99 34.6 ms, ITL p99 12.9 ms
+   turn3: 120 done, TTFT p50 24.5 p99 35.4 ms, ITL p99 12.7 ms
+   turn4: 120 done, TTFT p50 24.9 p99 39.9 ms, ITL p99 12.9 ms
+   turn5: 120 done, TTFT p50 24.6 p99 35.8 ms, ITL p99 13.0 ms
+   turn6: 120 done, TTFT p50 25.3 p99 34.0 ms, ITL p99 12.5 ms
+server counters during the run: vllm:prefix_cache_queries_total 704588, vllm:prefix_cache_hits_total 583104, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 9944, vllm:iteration_tokens_total_sum 213107, vllm:request_num_preemptions_count 720, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-on-2.json
+sweep-prefix-vllm-on-2: median TTFT by quarter 0.02 0.02 0.03 0.03 s; backlog 15 -> 2 over 528 arrivals -> keeps up
+--- sweep-prefix-vllm-on-3: --workload multiturn --rate 3 --num-requests 180 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 180 conversations of 6 turns at 3.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1080, failed 0, in 73.2 s
+throughput: 14.76 req/s, 1899.3 output tok/s, 16350.9 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 26.2 | 25.4 | 41.8 |
+| TPOT | 8.2 | 8.0 | 9.7 |
+| ITL | 8.2 | 7.9 | 14.5 |
+| E2E | 1074.1 | 783.5 | 4078.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 14.76 | 1899.3 | 25.4, 41.8 | 8.0, 9.7 |
+   turn1: 180 done, TTFT p50 24.9 p99 40.1 ms, ITL p99 14.4 ms
+   turn2: 180 done, TTFT p50 25.3 p99 40.8 ms, ITL p99 14.4 ms
+   turn3: 180 done, TTFT p50 25.3 p99 38.3 ms, ITL p99 14.5 ms
+   turn4: 180 done, TTFT p50 24.9 p99 42.1 ms, ITL p99 14.7 ms
+   turn5: 180 done, TTFT p50 25.9 p99 42.4 ms, ITL p99 14.6 ms
+   turn6: 180 done, TTFT p50 26.1 p99 40.8 ms, ITL p99 14.3 ms
+server counters during the run: vllm:prefix_cache_queries_total 1.05756e+06, vllm:prefix_cache_hits_total 925248, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 9142, vllm:iteration_tokens_total_sum 271301, vllm:request_num_preemptions_count 1080, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-on-3.json
+sweep-prefix-vllm-on-3: median TTFT by quarter 0.02 0.02 0.03 0.03 s; backlog 18 -> 1 over 817 arrivals -> keeps up
+--- sweep-prefix-vllm-on-4: --workload multiturn --rate 4 --num-requests 240 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 240 conversations of 6 turns at 4.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1440, failed 0, in 72.9 s
+throughput: 19.76 req/s, 2540.1 output tok/s, 21800.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 27.9 | 27.3 | 45.1 |
+| TPOT | 8.5 | 8.5 | 9.7 |
+| ITL | 8.6 | 8.3 | 14.7 |
+| E2E | 1117.9 | 835.2 | 4242.9 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 19.76 | 2540.1 | 27.3, 45.1 | 8.5, 9.7 |
+   turn1: 240 done, TTFT p50 25.9 p99 44.0 ms, ITL p99 14.7 ms
+   turn2: 240 done, TTFT p50 26.6 p99 42.0 ms, ITL p99 14.5 ms
+   turn3: 240 done, TTFT p50 27.3 p99 45.7 ms, ITL p99 14.6 ms
+   turn4: 240 done, TTFT p50 27.1 p99 42.1 ms, ITL p99 14.8 ms
+   turn5: 240 done, TTFT p50 27.9 p99 45.0 ms, ITL p99 14.7 ms
+   turn6: 240 done, TTFT p50 28.6 p99 45.8 ms, ITL p99 15.0 ms
+server counters during the run: vllm:prefix_cache_queries_total 1.40332e+06, vllm:prefix_cache_hits_total 1.22931e+06, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 8853, vllm:iteration_tokens_total_sum 359076, vllm:request_num_preemptions_count 1440, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-on-4.json
+sweep-prefix-vllm-on-4: median TTFT by quarter 0.02 0.03 0.03 0.03 s; backlog 28 -> 4 over 1100 arrivals -> keeps up
+--- sweep-prefix-vllm-on-6: --workload multiturn --rate 6 --num-requests 360 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 360 conversations of 6 turns at 6.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 2160, failed 0, in 78.9 s
+throughput: 27.38 req/s, 3515.5 output tok/s, 30489.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 39.7 | 37.9 | 71.1 |
+| TPOT | 11.0 | 11.1 | 13.4 |
+| ITL | 11.0 | 10.0 | 25.1 |
+| E2E | 1437.9 | 1053.6 | 5803.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 27.38 | 3515.5 | 37.9, 71.1 | 11.1, 13.4 |
+   turn1: 360 done, TTFT p50 37.6 p99 64.5 ms, ITL p99 24.7 ms
+   turn2: 360 done, TTFT p50 37.8 p99 70.2 ms, ITL p99 25.4 ms
+   turn3: 360 done, TTFT p50 38.7 p99 73.0 ms, ITL p99 25.5 ms
+   turn4: 360 done, TTFT p50 38.3 p99 68.2 ms, ITL p99 25.2 ms
+   turn5: 360 done, TTFT p50 38.2 p99 69.4 ms, ITL p99 25.6 ms
+   turn6: 360 done, TTFT p50 37.5 p99 72.8 ms, ITL p99 24.9 ms
+server counters during the run: vllm:prefix_cache_queries_total 2.12812e+06, vllm:prefix_cache_hits_total 1.5079e+06, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 7507, vllm:iteration_tokens_total_sum 897577, vllm:request_num_preemptions_count 2160, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-on-6.json
+sweep-prefix-vllm-on-6: median TTFT by quarter 0.03 0.04 0.04 0.04 s; backlog 35 -> 1 over 1644 arrivals -> keeps up
+--- sweep-prefix-vllm-on-8: --workload multiturn --rate 8 --num-requests 480 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 480 conversations of 6 turns at 8.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 2880, failed 0, in 79.9 s
+throughput: 36.04 req/s, 4502.3 output tok/s, 39631.1 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 55.3 | 53.7 | 100.9 |
+| TPOT | 14.8 | 15.7 | 19.8 |
+| ITL | 14.9 | 12.9 | 38.6 |
+| E2E | 1896.9 | 1378.3 | 7926.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 36.04 | 4502.3 | 53.7, 100.9 | 15.7, 19.8 |
+   turn1: 480 done, TTFT p50 53.5 p99 101.7 ms, ITL p99 38.6 ms
+   turn2: 480 done, TTFT p50 51.8 p99 101.9 ms, ITL p99 38.7 ms
+   turn3: 480 done, TTFT p50 54.8 p99 93.3 ms, ITL p99 38.7 ms
+   turn4: 480 done, TTFT p50 55.1 p99 100.0 ms, ITL p99 38.5 ms
+   turn5: 480 done, TTFT p50 53.9 p99 97.8 ms, ITL p99 38.4 ms
+   turn6: 480 done, TTFT p50 54.0 p99 107.2 ms, ITL p99 38.6 ms
+server counters during the run: vllm:prefix_cache_queries_total 2.80695e+06, vllm:prefix_cache_hits_total 1.96154e+06, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 6432, vllm:iteration_tokens_total_sum 1.20516e+06, vllm:request_num_preemptions_count 2880, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-on-8.json
+sweep-prefix-vllm-on-8: median TTFT by quarter 0.04 0.06 0.06 0.05 s; backlog 82 -> 1 over 2200 arrivals -> keeps up
+--- sweep-prefix-vllm-on-12: --workload multiturn --rate 12 --num-requests 720 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 720 conversations of 6 turns at 12.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 4320, failed 0, in 100.4 s
+throughput: 43.02 req/s, 5378.6 output tok/s, 47521.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 737.9 | 133.7 | 7551.6 |
+| TPOT | 28.7 | 31.0 | 47.5 |
+| ITL | 28.2 | 25.7 | 68.6 |
+| E2E | 4242.3 | 3174.9 | 16467.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 43.02 | 5378.6 | 133.7, 7551.6 | 31.0, 47.5 |
+   turn1: 720 done, TTFT p50 105.4 p99 1945.9 ms, ITL p99 66.6 ms
+   turn2: 720 done, TTFT p50 122.0 p99 2298.1 ms, ITL p99 68.7 ms
+   turn3: 720 done, TTFT p50 159.5 p99 7724.4 ms, ITL p99 69.2 ms
+   turn4: 720 done, TTFT p50 215.3 p99 7734.7 ms, ITL p99 71.2 ms
+   turn5: 720 done, TTFT p50 195.0 p99 8340.2 ms, ITL p99 69.0 ms
+   turn6: 720 done, TTFT p50 137.2 p99 7564.8 ms, ITL p99 68.9 ms
+server counters during the run: vllm:prefix_cache_queries_total 4.23232e+06, vllm:prefix_cache_hits_total 2.87994e+06, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 5721, vllm:iteration_tokens_total_sum 1.89254e+06, vllm:request_num_preemptions_count 4320, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-on-12.json
+sweep-prefix-vllm-on-12: median TTFT by quarter 0.06 0.11 0.64 1.25 s; backlog 181 -> 1 over 3141 arrivals -> saturated
+saturated at 12 conversations/s
+=== prefix-vllm-off: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-num-seqs 256 --max-model-len 8192 --max-num-batched-tokens 2048 --no-enable-prefix-caching
+--- sweep-prefix-vllm-off-1: --workload multiturn --rate 1 --num-requests 60 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 60 conversations of 6 turns at 1.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 360, failed 0, in 68.4 s
+throughput: 5.26 req/s, 645.9 output tok/s, 5718.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 42.6 | 40.7 | 91.1 |
+| TPOT | 8.0 | 7.9 | 9.9 |
+| ITL | 8.0 | 7.2 | 29.3 |
+| E2E | 1014.6 | 734.2 | 4127.8 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 5.26 | 645.9 | 40.7, 91.1 | 7.9, 9.9 |
+   turn1: 60 done, TTFT p50 27.3 p99 56.4 ms, ITL p99 28.3 ms
+   turn2: 60 done, TTFT p50 30.9 p99 90.7 ms, ITL p99 26.7 ms
+   turn3: 60 done, TTFT p50 37.0 p99 80.9 ms, ITL p99 29.5 ms
+   turn4: 60 done, TTFT p50 41.9 p99 80.4 ms, ITL p99 30.3 ms
+   turn5: 60 done, TTFT p50 47.4 p99 82.5 ms, ITL p99 29.9 ms
+   turn6: 60 done, TTFT p50 50.8 p99 103.1 ms, ITL p99 29.4 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 8582, vllm:iteration_tokens_total_sum 391336, vllm:request_num_preemptions_count 360, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-1.json
+sweep-prefix-vllm-off-1: median TTFT by quarter 0.04 0.03 0.05 0.04 s; backlog 5 -> 1 over 270 arrivals -> keeps up
+--- sweep-prefix-vllm-off-2: --workload multiturn --rate 2 --num-requests 120 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 120 conversations of 6 turns at 2.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 720, failed 0, in 75.9 s
+throughput: 9.49 req/s, 1207.1 output tok/s, 10490.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 47.2 | 44.6 | 110.1 |
+| TPOT | 9.3 | 9.3 | 12.3 |
+| ITL | 9.2 | 7.7 | 38.6 |
+| E2E | 1212.5 | 886.1 | 4876.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 9.49 | 1207.1 | 44.6, 110.1 | 9.3, 12.3 |
+   turn1: 120 done, TTFT p50 28.5 p99 76.0 ms, ITL p99 38.8 ms
+   turn2: 120 done, TTFT p50 34.6 p99 94.1 ms, ITL p99 39.0 ms
+   turn3: 120 done, TTFT p50 41.3 p99 89.4 ms, ITL p99 37.9 ms
+   turn4: 120 done, TTFT p50 44.8 p99 96.5 ms, ITL p99 39.0 ms
+   turn5: 120 done, TTFT p50 53.1 p99 98.9 ms, ITL p99 38.1 ms
+   turn6: 120 done, TTFT p50 57.3 p99 134.4 ms, ITL p99 38.3 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 8540, vllm:iteration_tokens_total_sum 796211, vllm:request_num_preemptions_count 720, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-2.json
+sweep-prefix-vllm-off-2: median TTFT by quarter 0.04 0.05 0.04 0.05 s; backlog 17 -> 1 over 532 arrivals -> keeps up
+--- sweep-prefix-vllm-off-3: --workload multiturn --rate 3 --num-requests 180 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 180 conversations of 6 turns at 3.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1080, failed 0, in 75.5 s
+throughput: 14.30 req/s, 1841.0 output tok/s, 15848.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 62.9 | 55.2 | 161.7 |
+| TPOT | 12.2 | 11.7 | 19.7 |
+| ITL | 12.2 | 8.6 | 49.9 |
+| E2E | 1623.7 | 1193.1 | 6271.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 14.30 | 1841.0 | 55.2, 161.7 | 11.7, 19.7 |
+   turn1: 180 done, TTFT p50 36.4 p99 113.2 ms, ITL p99 49.3 ms
+   turn2: 180 done, TTFT p50 43.8 p99 159.5 ms, ITL p99 50.1 ms
+   turn3: 180 done, TTFT p50 49.9 p99 149.5 ms, ITL p99 50.0 ms
+   turn4: 180 done, TTFT p50 56.3 p99 156.7 ms, ITL p99 50.3 ms
+   turn5: 180 done, TTFT p50 64.0 p99 171.9 ms, ITL p99 50.1 ms
+   turn6: 180 done, TTFT p50 70.9 p99 211.3 ms, ITL p99 49.5 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 6879, vllm:iteration_tokens_total_sum 1.19655e+06, vllm:request_num_preemptions_count 1080, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-3.json
+sweep-prefix-vllm-off-3: median TTFT by quarter 0.04 0.05 0.06 0.07 s; backlog 26 -> 1 over 826 arrivals -> keeps up
+--- sweep-prefix-vllm-off-4: --workload multiturn --rate 4 --num-requests 240 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 240 conversations of 6 turns at 4.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 1440, failed 0, in 78.0 s
+throughput: 18.47 req/s, 2373.2 output tok/s, 20368.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 77.8 | 68.0 | 225.5 |
+| TPOT | 15.8 | 15.2 | 25.9 |
+| ITL | 15.8 | 10.2 | 54.6 |
+| E2E | 2082.8 | 1507.4 | 8196.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 18.47 | 2373.2 | 68.0, 225.5 | 15.2, 25.9 |
+   turn1: 240 done, TTFT p50 52.6 p99 180.5 ms, ITL p99 54.2 ms
+   turn2: 240 done, TTFT p50 58.7 p99 191.8 ms, ITL p99 54.2 ms
+   turn3: 240 done, TTFT p50 63.8 p99 190.7 ms, ITL p99 54.9 ms
+   turn4: 240 done, TTFT p50 67.0 p99 225.2 ms, ITL p99 54.8 ms
+   turn5: 240 done, TTFT p50 78.4 p99 236.4 ms, ITL p99 54.6 ms
+   turn6: 240 done, TTFT p50 85.5 p99 235.4 ms, ITL p99 54.7 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 6013, vllm:iteration_tokens_total_sum 1.58839e+06, vllm:request_num_preemptions_count 1440, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-4.json
+sweep-prefix-vllm-off-4: median TTFT by quarter 0.05 0.07 0.09 0.07 s; backlog 31 -> 2 over 1110 arrivals -> keeps up
+--- sweep-prefix-vllm-off-6: --workload multiturn --rate 6 --num-requests 360 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 360 conversations of 6 turns at 6.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 2160, failed 0, in 98.0 s
+throughput: 22.05 req/s, 2831.1 output tok/s, 24553.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 137.7 | 116.4 | 423.3 |
+| TPOT | 28.5 | 30.1 | 46.0 |
+| ITL | 28.7 | 19.7 | 62.2 |
+| E2E | 3795.4 | 2642.0 | 17292.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 22.05 | 2831.1 | 116.4, 423.3 | 30.1, 46.0 |
+   turn1: 360 done, TTFT p50 99.2 p99 377.6 ms, ITL p99 62.1 ms
+   turn2: 360 done, TTFT p50 100.1 p99 414.4 ms, ITL p99 62.2 ms
+   turn3: 360 done, TTFT p50 107.6 p99 410.5 ms, ITL p99 62.2 ms
+   turn4: 360 done, TTFT p50 124.5 p99 428.0 ms, ITL p99 62.2 ms
+   turn5: 360 done, TTFT p50 136.5 p99 430.9 ms, ITL p99 62.1 ms
+   turn6: 360 done, TTFT p50 130.2 p99 451.8 ms, ITL p99 62.0 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 4506, vllm:iteration_tokens_total_sum 2.40548e+06, vllm:request_num_preemptions_count 2160, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-6.json
+sweep-prefix-vllm-off-6: median TTFT by quarter 0.06 0.11 0.15 0.15 s; backlog 88 -> 1 over 1552 arrivals -> keeps up
+--- sweep-prefix-vllm-off-8: --workload multiturn --rate 8 --num-requests 480 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 480 conversations of 6 turns at 8.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 2880, failed 0, in 110.9 s
+throughput: 25.97 req/s, 3243.5 output tok/s, 28551.0 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 581.7 | 387.9 | 1784.0 |
+| TPOT | 46.5 | 53.6 | 63.9 |
+| ITL | 46.8 | 58.1 | 70.5 |
+| E2E | 6370.8 | 4649.2 | 28148.2 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 25.97 | 3243.5 | 387.9, 1784.0 | 53.6, 63.9 |
+   turn1: 480 done, TTFT p50 165.3 p99 1234.3 ms, ITL p99 69.8 ms
+   turn2: 480 done, TTFT p50 224.7 p99 1791.7 ms, ITL p99 70.6 ms
+   turn3: 480 done, TTFT p50 465.2 p99 1811.6 ms, ITL p99 70.9 ms
+   turn4: 480 done, TTFT p50 588.6 p99 1782.7 ms, ITL p99 71.1 ms
+   turn5: 480 done, TTFT p50 590.8 p99 1819.3 ms, ITL p99 70.8 ms
+   turn6: 480 done, TTFT p50 559.3 p99 1740.4 ms, ITL p99 70.2 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 4025, vllm:iteration_tokens_total_sum 3.1667e+06, vllm:request_num_preemptions_count 2880, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-8.json
+sweep-prefix-vllm-off-8: median TTFT by quarter 0.10 0.22 0.97 1.01 s; backlog 165 -> 1 over 2041 arrivals -> keeps up
+--- sweep-prefix-vllm-off-12: --workload multiturn --rate 12 --num-requests 720 --turns 6 --prompt-mean 512 --msg-mean 128 --output-mean 128 --max-len 512 --think-time 1.0
+Qwen3-8B at http://127.0.0.1:8000: 720 conversations of 6 turns at 12.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 4320, failed 0, in 155.6 s
+throughput: 27.77 req/s, 3471.7 output tok/s, 30673.7 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 5397.2 | 5783.0 | 10581.9 |
+| TPOT | 53.7 | 57.9 | 63.8 |
+| ITL | 54.1 | 60.8 | 71.6 |
+| E2E | 12103.6 | 11835.4 | 37679.5 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 27.77 | 3471.7 | 5783.0, 10581.9 | 57.9, 63.8 |
+   turn1: 720 done, TTFT p50 1150.8 p99 8525.3 ms, ITL p99 69.6 ms
+   turn2: 720 done, TTFT p50 3537.5 p99 10415.9 ms, ITL p99 72.7 ms
+   turn3: 720 done, TTFT p50 6576.9 p99 10569.0 ms, ITL p99 72.9 ms
+   turn4: 720 done, TTFT p50 8863.9 p99 10609.0 ms, ITL p99 72.7 ms
+   turn5: 720 done, TTFT p50 8293.4 p99 10671.3 ms, ITL p99 71.8 ms
+   turn6: 720 done, TTFT p50 6881.0 p99 10600.6 ms, ITL p99 70.8 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 3986, vllm:iteration_tokens_total_sum 4.77248e+06, vllm:request_num_preemptions_count 4320, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-12.json
+sweep-prefix-vllm-off-12: median TTFT by quarter 0.17 4.22 9.93 9.63 s; backlog 376 -> 1 over 2786 arrivals -> saturated
+saturated at 12 conversations/s
+##### phase chunked (17:55:49)
+=== chunked-ours-on: uv run python -m engine.server --model Qwen3-8B --port 8000 --max-blocks-per-seq 640 --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode --num-blocks 20000 --max-num-seqs 256 --max-num-tokens 2048 --chunked-prefill
+warmup: 81 decode buckets compiled and captured in 14 s
+--- feat-chunked-ours-on: --workload mixed --rate 4 --num-requests 240 --prompt-mean 512 --output-mean 128 --max-len 1024 --long-frac 0.1 --long-len 8000
+Qwen3-8B at http://127.0.0.1:8000: 240 mixed requests at 4.0 req/s, chat prompt mean 512, 10% long prompts of 8000 tokens, output 128
+
+completed 240, failed 0, in 59.8 s
+throughput: 4.01 req/s, 484.5 output tok/s, 6155.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 358.8 | 152.4 | 1548.0 |
+| TPOT | 34.4 | 31.5 | 112.0 |
+| ITL | 32.2 | 16.7 | 197.2 |
+| E2E | 4207.5 | 3196.0 | 18575.0 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.01 | 484.5 | 152.4, 1548.0 | 31.5, 112.0 |
+    chat: 210 done, TTFT p50 120.9 p99 1505.9 ms, ITL p99 196.7 ms
+    long: 30 done, TTFT p50 681.7 p99 1633.6 ms, ITL p99 209.4 ms
+server counters during the run: steps 2497, seqs_per_step_sum 29097, tokens_per_step_sum 367939, prompt_tokens 339198, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/feat-chunked-ours-on.json
+=== chunked-ours-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --max-blocks-per-seq 640 --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode --num-blocks 20000 --max-num-seqs 256 --max-num-tokens 10240
+warmup: 81 decode buckets compiled and captured in 13 s
+--- feat-chunked-ours-off: --workload mixed --rate 4 --num-requests 240 --prompt-mean 512 --output-mean 128 --max-len 1024 --long-frac 0.1 --long-len 8000
+Qwen3-8B at http://127.0.0.1:8000: 240 mixed requests at 4.0 req/s, chat prompt mean 512, 10% long prompts of 8000 tokens, output 128
+
+completed 240, failed 0, in 59.8 s
+throughput: 4.01 req/s, 484.7 output tok/s, 6157.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 217.5 | 113.3 | 838.9 |
+| TPOT | 27.8 | 26.3 | 82.8 |
+| ITL | 26.6 | 15.4 | 399.7 |
+| E2E | 3396.8 | 2426.5 | 15468.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.01 | 484.7 | 113.3, 838.9 | 26.3, 82.8 |
+    chat: 210 done, TTFT p50 106.1 p99 792.3 ms, ITL p99 399.4 ms
+    long: 30 done, TTFT p50 427.1 p99 1083.2 ms, ITL p99 401.2 ms
+server counters during the run: steps 2899, seqs_per_step_sum 28981, tokens_per_step_sum 367939, prompt_tokens 339198, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/feat-chunked-ours-off.json
+=== chunked-vllm-on: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-num-seqs 256 --max-model-len 10240 --max-num-batched-tokens 2048
+--- feat-chunked-vllm-on: --workload mixed --rate 4 --num-requests 240 --prompt-mean 512 --output-mean 128 --max-len 1024 --long-frac 0.1 --long-len 8000
+Qwen3-8B at http://127.0.0.1:8000: 240 mixed requests at 4.0 req/s, chat prompt mean 512, 10% long prompts of 8000 tokens, output 128
+
+completed 240, failed 0, in 59.2 s
+throughput: 4.06 req/s, 489.7 output tok/s, 6221.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 68.4 | 32.5 | 326.6 |
+| TPOT | 8.2 | 7.6 | 14.4 |
+| ITL | 8.3 | 7.1 | 54.1 |
+| E2E | 1063.6 | 820.4 | 4056.7 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.06 | 489.7 | 32.5, 326.6 | 7.6, 14.4 |
+    chat: 210 done, TTFT p50 30.1 p99 236.0 ms, ITL p99 54.1 ms
+    long: 30 done, TTFT p50 232.6 p99 477.2 ms, ITL p99 55.2 ms
+server counters during the run: vllm:prefix_cache_queries_total 339198, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 7237, vllm:iteration_tokens_total_sum 368179, vllm:request_num_preemptions_count 240, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/feat-chunked-vllm-on.json
+=== chunked-vllm-off: /root/venv-vllm/bin/vllm serve weights/Qwen3-8B --served-model-name Qwen3-8B --port 8000 --max-num-seqs 256 --max-model-len 10240 --max-num-batched-tokens 10240 --no-enable-chunked-prefill
+--- feat-chunked-vllm-off: --workload mixed --rate 4 --num-requests 240 --prompt-mean 512 --output-mean 128 --max-len 1024 --long-frac 0.1 --long-len 8000
+Qwen3-8B at http://127.0.0.1:8000: 240 mixed requests at 4.0 req/s, chat prompt mean 512, 10% long prompts of 8000 tokens, output 128
+
+completed 240, failed 0, in 59.2 s
+throughput: 4.05 req/s, 489.3 output tok/s, 6216.6 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 66.7 | 32.0 | 298.0 |
+| TPOT | 8.6 | 7.7 | 16.3 |
+| ITL | 8.6 | 7.3 | 19.5 |
+| E2E | 1094.4 | 833.2 | 4158.3 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 4.05 | 489.3 | 32.0, 298.0 | 7.7, 16.3 |
+    chat: 210 done, TTFT p50 30.2 p99 223.1 ms, ITL p99 19.4 ms
+    long: 30 done, TTFT p50 224.0 p99 452.2 ms, ITL p99 20.8 ms
+server counters during the run: vllm:prefix_cache_queries_total 339198, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 7043, vllm:iteration_tokens_total_sum 368179, vllm:request_num_preemptions_count 240, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/feat-chunked-vllm-off.json
+##### phase preempt (18:02:38)
+=== preempt-on: uv run python -m engine.server --model Qwen3-8B --port 8000 --max-blocks-per-seq 640 --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode --num-blocks 3000 --max-num-seqs 256 --max-num-tokens 2048 --chunked-prefill --preemption
+warmup: 81 decode buckets compiled and captured in 59 s
+--- feat-preempt-on: --workload sharegpt --rate 8 --num-requests 480 --prompt-mean 512 --output-mean 128 --max-len 1024 --reserve-max-tokens 1024
+Qwen3-8B at http://127.0.0.1:8000: 480 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+(each asks for max_tokens 1024 and stops at its own length)
+
+completed 480, failed 0, in 67.3 s
+throughput: 7.14 req/s, 952.3 output tok/s, 4339.2 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 126.7 | 103.2 | 326.8 |
+| TPOT | 21.8 | 19.6 | 59.0 |
+| ITL | 20.4 | 11.0 | 131.6 |
+| E2E | 2831.0 | 2158.9 | 11284.6 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.14 | 952.3 | 103.2, 326.8 | 19.6, 59.0 |
+server counters during the run: steps 3828, seqs_per_step_sum 64068, tokens_per_step_sum 291420, prompt_tokens 227836, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/feat-preempt-on.json
+=== preempt-off: uv run python -m engine.server --model Qwen3-8B --port 8000 --max-blocks-per-seq 640 --max-num-seqs 256 --decode-attention triton2 --prefill-attention sdpa --compile-decode --num-blocks 3000 --max-num-seqs 256 --max-num-tokens 2048 --chunked-prefill
+warmup: 81 decode buckets compiled and captured in 14 s
+--- feat-preempt-off: --workload sharegpt --rate 8 --num-requests 480 --prompt-mean 512 --output-mean 128 --max-len 1024 --reserve-max-tokens 1024
+Qwen3-8B at http://127.0.0.1:8000: 480 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+(each asks for max_tokens 1024 and stops at its own length)
+
+completed 480, failed 0, in 67.3 s
+throughput: 7.14 req/s, 952.4 output tok/s, 4339.4 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 224.4 | 106.8 | 1590.9 |
+| TPOT | 20.3 | 18.8 | 41.6 |
+| ITL | 19.4 | 10.8 | 117.2 |
+| E2E | 2786.0 | 2125.5 | 10853.8 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.14 | 952.4 | 106.8, 1590.9 | 18.8, 41.6 |
+server counters during the run: steps 3923, seqs_per_step_sum 64066, tokens_per_step_sum 291420, prompt_tokens 227836, cached_prompt_tokens 0, num_preemptions 0
+saved results/raw/scheduler/feat-preempt-off.json
+
+sched:
+  prefix:
+    ttft_p50_on_ours: "91.4"
+    ttft_p99_on_ours: "246"
+    capacity_on_ours: "6"
+    hit_pct: "72"
+    conversations: "60"
+    turns: "6"
+    rate: "1"
+    ttft_p50_off_ours: "119"
+    ttft_p99_off_ours: "412"
+    capacity_off_ours: "6"
+    ttft_x_ours: "1.3"
+    ttft_p50_on_vllm: "25.1"
+    ttft_p99_on_vllm: "37.8"
+    capacity_on_vllm: "8"
+    hit_pct_vllm: "70"
+    ttft_p50_off_vllm: "43.1"
+    ttft_p99_off_vllm: "93.9"
+    capacity_off_vllm: "8"
+    ttft_x_vllm: "1.7"
+  chunked:
+    itl_p99_on_ms: "197"
+    ttft_long_on_ms: "1,634"
+    ttft_chat_on_ms: "1,506"
+    long_prompt: "8,000"
+    long_frac_pct: "10"
+    rate: "4"
+    itl_p99_off_ms: "399"
+    ttft_long_off_ms: "1,083"
+    ttft_chat_off_ms: "792"
+    itl_p99_on_vllm: "54.1"
+    ttft_long_on_vllm: "477"
+    ttft_chat_on_vllm: "236"
+    itl_p99_off_vllm: "19.4"
+    ttft_long_off_vllm: "452"
+    ttft_chat_off_vllm: "223"
+    budget: "2,048"
+  preempt:
+    running_off: "16.3"
+    tok_s_off: "952"
+    ttft_p99_off: "1,591"
+    running_on: "16.7"
+    tok_s_on: "952"
+    ttft_p99_on: "327"
+    count: "0"
+    rate: "8"
+    reserve: "1,024"
+    running_x: "1"
+    blocks: "3,000"
+scheduler run done: rsync results/ back to the M1, then DELETE THE POD
+EXIT 0

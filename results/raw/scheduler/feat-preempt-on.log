@@ -1,0 +1,17 @@
+Qwen3-8B at http://127.0.0.1:8000: 480 sharegpt requests at 8.0 req/s, mean prompt 512 and output 128 tokens
+(each asks for max_tokens 1024 and stops at its own length)
+
+completed 480, failed 0, in 67.6 s
+throughput: 7.10 req/s, 948.1 output tok/s, 4320.1 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 373.3 | 139.3 | 2504.8 |
+| TPOT | 22.6 | 21.0 | 45.0 |
+| ITL | 21.5 | 11.1 | 144.4 |
+| E2E | 3219.6 | 2470.5 | 11669.3 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 7.10 | 948.1 | 139.3, 2504.8 | 21.0, 45.0 |
+server counters during the run: steps 3600, seqs_per_step_sum 64069, tokens_per_step_sum 295152, prompt_tokens 227836, cached_prompt_tokens 10400, num_preemptions 26
+saved results/raw/scheduler/feat-preempt-on.json

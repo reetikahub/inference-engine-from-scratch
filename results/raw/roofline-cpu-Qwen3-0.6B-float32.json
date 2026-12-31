@@ -1,0 +1,81 @@
+{
+ "gpu": "cpu",
+ "model": "Qwen3-0.6B",
+ "dtype": "torch.float32",
+ "peaks": null,
+ "args": {
+  "model": "Qwen3-0.6B",
+  "device": "cpu",
+  "dtype": null,
+  "impl": [
+   "engine"
+  ],
+  "prompt": [
+   128,
+   256
+  ],
+  "batch": [
+   1,
+   4
+  ],
+  "context": 256,
+  "hf_attn": "sdpa",
+  "warmup": 2,
+  "repeat": 3,
+  "quick": true
+ },
+ "rows": [
+  {
+   "impl": "engine",
+   "phase": "prefill",
+   "length": 128,
+   "batch": 1,
+   "seconds": 0.37668554100673646,
+   "flops": 154451050496.0,
+   "bytes": 2413297664,
+   "tflops": 0.4100264907519715,
+   "gbs": 6.406663917999555,
+   "intensity": 64.0,
+   "tok_s": 339.8059815566717
+  },
+  {
+   "impl": "engine",
+   "phase": "prefill",
+   "length": 256,
+   "batch": 1,
+   "seconds": 0.6346711249789223,
+   "flops": 312660197376.0,
+   "bytes": 2442657792,
+   "tflops": 0.49263340503537734,
+   "gbs": 3.8486984768388854,
+   "intensity": 128.0,
+   "tok_s": 403.3585110847793
+  },
+  {
+   "impl": "engine",
+   "phase": "decode",
+   "length": 256,
+   "batch": 1,
+   "seconds": 0.09988524997606874,
+   "flops": 1250918400,
+   "bytes": 2442887168,
+   "tflops": 0.012523554782109515,
+   "gbs": 24.45693601993573,
+   "intensity": 0.5120655658542475,
+   "tok_s": 10.011488185088265
+  },
+  {
+   "impl": "engine",
+   "phase": "decode",
+   "length": 256,
+   "batch": 4,
+   "seconds": 0.253660999936983,
+   "flops": 5003673600,
+   "bytes": 2619736064,
+   "tflops": 0.019725829359826946,
+   "gbs": 10.327705341581169,
+   "intensity": 1.9099914944714065,
+   "tok_s": 15.769077631144402
+  }
+ ]
+}

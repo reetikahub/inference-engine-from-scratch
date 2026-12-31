@@ -1,0 +1,22 @@
+Qwen3-8B at http://127.0.0.1:8000: 600 conversations of 6 turns at 10.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 3600, failed 0, in 132.5 s
+throughput: 27.17 req/s, 3389.7 output tok/s, 29960.5 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 2711.4 | 2483.3 | 6184.6 |
+| TPOT | 51.1 | 58.5 | 63.2 |
+| ITL | 51.6 | 59.6 | 78.2 |
+| E2E | 9082.9 | 7986.7 | 32037.4 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 27.17 | 3389.7 | 2483.3, 6184.6 | 58.5, 63.2 |
+   turn1: 600 done, TTFT p50 468.3 p99 5517.1 ms, ITL p99 79.7 ms
+   turn2: 600 done, TTFT p50 1506.3 p99 6119.8 ms, ITL p99 80.4 ms
+   turn3: 600 done, TTFT p50 2929.1 p99 6181.3 ms, ITL p99 80.3 ms
+   turn4: 600 done, TTFT p50 4276.4 p99 6212.9 ms, ITL p99 77.9 ms
+   turn5: 600 done, TTFT p50 4461.1 p99 6191.8 ms, ITL p99 76.7 ms
+   turn6: 600 done, TTFT p50 3762.6 p99 6184.6 ms, ITL p99 75.4 ms
+server counters during the run: vllm:prefix_cache_queries_total 0, vllm:prefix_cache_hits_total 0, vllm:external_prefix_cache_queries_total 0, vllm:external_prefix_cache_hits_total 0, vllm:num_preemptions_total 0, vllm:iteration_tokens_total_count 3843, vllm:iteration_tokens_total_sum 3.96926e+06, vllm:request_num_preemptions_count 3600, vllm:request_num_preemptions_sum 0
+saved results/raw/scheduler/sweep-prefix-vllm-off-10.json

@@ -1,0 +1,22 @@
+Qwen3-8B at http://127.0.0.1:8000: 120 conversations of 6 turns at 2.0 conversations/s, first message 512, later 128, replies 128 tokens, think time 1.0 s
+
+completed 720, failed 0, in 89.8 s
+throughput: 8.02 req/s, 1020.4 output tok/s, 8867.3 total tok/s
+
+| Metric (ms) | Mean | p50 | p99 |
+|---|---|---|---|
+| TTFT | 94.2 | 88.6 | 250.9 |
+| TPOT | 21.1 | 20.7 | 34.9 |
+| ITL | 21.3 | 13.1 | 100.4 |
+| E2E | 2773.8 | 1867.6 | 12354.3 |
+
+results.md row (req/s | output tok/s | p50, p99 TTFT | p50, p99 TPOT, ms):
+| 8.02 | 1020.4 | 88.6, 250.9 | 20.7, 34.9 |
+   turn1: 120 done, TTFT p50 69.0 p99 215.5 ms, ITL p99 97.6 ms
+   turn2: 120 done, TTFT p50 90.1 p99 225.8 ms, ITL p99 113.7 ms
+   turn3: 120 done, TTFT p50 91.5 p99 260.3 ms, ITL p99 92.0 ms
+   turn4: 120 done, TTFT p50 90.9 p99 244.0 ms, ITL p99 123.4 ms
+   turn5: 120 done, TTFT p50 91.4 p99 247.4 ms, ITL p99 123.8 ms
+   turn6: 120 done, TTFT p50 88.9 p99 234.4 ms, ITL p99 123.4 ms
+server counters during the run: steps 5144, seqs_per_step_sum 91623, prompt_tokens 704588, cached_prompt_tokens 646384, num_preemptions 0
+saved results/raw/scheduler/sweep-prefix-ours-on-2.json

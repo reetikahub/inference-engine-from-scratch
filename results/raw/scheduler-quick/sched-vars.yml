@@ -1,0 +1,50 @@
+sched:
+  prefix:
+    ttft_p50_on_ours: "2,451"
+    ttft_p99_on_ours: "2,776"
+    capacity_on_ours: "2"
+    hit_pct: "42.1"
+    conversations: "4"
+    turns: "3"
+    rate: "1"
+    ttft_p50_off_ours: "3,330"
+    ttft_p99_off_ours: "4,520"
+    capacity_off_ours: "2"
+    ttft_x_ours: "1.4"
+    ttft_p50_on_vllm: TBD
+    ttft_p99_on_vllm: TBD
+    capacity_on_vllm: TBD
+    ttft_p50_off_vllm: TBD
+    ttft_p99_off_vllm: TBD
+    capacity_off_vllm: TBD
+    ttft_x_vllm: TBD
+    hit_pct_vllm: TBD
+  chunked:
+    itl_p99_on_ms: "3,296"
+    ttft_long_on_ms: "17,660"
+    ttft_chat_on_ms: "18,559"
+    long_prompt: "200"
+    long_frac_pct: "25"
+    rate: "2"
+    itl_p99_off_ms: "2,773"
+    ttft_long_off_ms: "4,987"
+    ttft_chat_off_ms: "4,485"
+    itl_p99_on_vllm: TBD
+    ttft_long_on_vllm: TBD
+    ttft_chat_on_vllm: TBD
+    itl_p99_off_vllm: TBD
+    ttft_long_off_vllm: TBD
+    ttft_chat_off_vllm: TBD
+    budget: "64"
+  preempt:
+    running_off: "1.8"
+    tok_s_off: "8.3"
+    ttft_p99_off: "12,776"
+    running_on: "2.4"
+    tok_s_on: "10.7"
+    ttft_p99_on: "2,777"
+    count: "1"
+    rate: "4"
+    reserve: "64"
+    running_x: "1.3"
+    blocks: "12"
